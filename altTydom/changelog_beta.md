@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.60] - 2026-11-28
+
+- Correction définitive de l'allumage via HomeKit / Homebridge : Homebridge n'envoyant pas la commande « Allumer » (`LIGHT_ON`) mais directement « Variateur = 100 % » (`LIGHT_SLIDER = 100`) lorsqu'on allume une lampe éteinte dans l'application *Maison*, le démon convertit désormais cet ordre « 100 % depuis l'état éteint » en commande matérielle `levelCmd = ON` afin que le micromodule s'allume sur son dernier niveau mémorisé (et remet bien `Niveau = 0 %` à l'extinction pour que HomeKit n'affiche jamais une lampe éteinte comme allumée).
+
 ## [0.1.0-beta.59] - 2026-11-27
 
 - Conservation du dernier niveau de luminosité avant extinction sur la commande `Niveau / Intensité` (`LIGHT_BRIGHTNESS`) lorsque la lampe est éteinte (`État` = `0`), alignant le comportement HomeKit / Homebridge sur celui des équipements natifs HomeKit (Twinkly, Hue, Govee) pour que HomeKit garde en mémoire le dernier pourcentage même lampe éteinte.
