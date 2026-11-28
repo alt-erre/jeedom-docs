@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.61] - 2026-11-28
+
+- Correction de la détection d'état éteint (`was_off`) lors d'un allumage via HomeKit / Homebridge : maintien d'une fenêtre protégée de 4 secondes lors du passage de l'état éteint à l'état allumé afin que le second ordre `Variateur = 100 %` envoyé par Homebridge juste après `Allumer` (qui avait déjà fait passer `État` à `1`) soit toujours converti en `levelCmd = ON` (et jamais en `level = 100 %`), y compris à travers un Virtuel.
+
 ## [0.1.0-beta.60] - 2026-11-28
 
 - Correction définitive de l'allumage via HomeKit / Homebridge : Homebridge n'envoyant pas la commande « Allumer » (`LIGHT_ON`) mais directement « Variateur = 100 % » (`LIGHT_SLIDER = 100`) lorsqu'on allume une lampe éteinte dans l'application *Maison*, le démon convertit désormais cet ordre « 100 % depuis l'état éteint » en commande matérielle `levelCmd = ON` afin que le micromodule s'allume sur son dernier niveau mémorisé (et remet bien `Niveau = 0 %` à l'extinction pour que HomeKit n'affiche jamais une lampe éteinte comme allumée).
