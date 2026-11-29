@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.64] - 2026-11-29
+
+- Suppression du mécanisme de « Reprise automatique X3D » post-commande : l'interrogation `GET /devices/data` pendant la rampe d'allumage progressif du variateur TYXIA lisait un état transitoire encore à `0 %` et renvoyait une seconde impulsion `levelCmd = TOGGLE`, interprétée par le micromodule Delta Dore comme un double-appui de montée à 100 %.
+
 ## [0.1.0-beta.63] - 2026-11-29
 
 - Fiabilisation des commandes de pièce à 3 interrupteurs ou plus (« Allume les lumières », « Éteins les lumières », « Mets les lumières à 5 % ») et élimination des passages résiduels à 100 % : suppression du filtrage de rafale qui écartait le 3e interrupteur lors d'une commande groupée, harmonisation de la fenêtre de coalescence à 0,45 s sur tous les éclairages de la pièce, protection anti-100 % sur les lampes déjà allumées d'une pièce, et ajustement du cadencement radio X3D 868 MHz (280 ms entre micromodules voisins) pour éviter les collisions radio.
