@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.62] - 2026-11-29
+
+- Correction définitive de l'allumage via HomeKit / Homebridge : remplacement de l'ordre `levelCmd = ON` (interprété par le micromodule Tydom comme « Pleine puissance 100 % ») par `levelCmd = TOGGLE` lorsque la lampe est éteinte (identique au bouton central Ampoule du widget Jeedom et à l'interrupteur physique mural), et correction de l'avertissement de boucle `asyncio` dans `_put_queue_worker`.
+
 ## [0.1.0-beta.61] - 2026-11-28
 
 - Correction de la détection d'état éteint (`was_off`) lors d'un allumage via HomeKit / Homebridge : maintien d'une fenêtre protégée de 4 secondes lors du passage de l'état éteint à l'état allumé afin que le second ordre `Variateur = 100 %` envoyé par Homebridge juste après `Allumer` (qui avait déjà fait passer `État` à `1`) soit toujours converti en `levelCmd = ON` (et jamais en `level = 100 %`), y compris à travers un Virtuel.
