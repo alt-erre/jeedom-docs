@@ -1,5 +1,14 @@
 # Changelog Beta - Alt Éclairages, Rubans RGBIC & Ambiances (Govee) (`altGovee`)
 
+## [0.1.0-beta.11] - 2026-11-29
+
+- **Correction de l'exécution des couleurs, fresques RGBIC, scènes et animations sur les rideaux Curtain Lights Pro** :
+  - Correction du pilotage des fresques RGBIC, ambiances et scènes matérielles Govee (envoi systématique via l'API Govee v2 lorsqu'elle est configurée et animation chromatique locale directe sur le réseau LAN).
+  - Arrêt immédiat de toute animation en cours dès qu'un bouton de blanc (`2200K`..`6500K`), une couleur ou une scène est sélectionné sur le widget.
+- **Ajout du sélecteur « Scènes DIY & Studio » et d'un retour visuel de clic sur le widget** :
+  - Ajout de la liste déroulante **`🎨 Scènes DIY & Studio...`** directement sur le widget (Dashboard et Mobile) pour lancer vos créations DIY Govee Home synchronisées.
+  - Ajout d'un retour visuel instantané sur chaque bouton et menu du widget (**`⏳ Envoi...`** puis **`✓ Appliqué`** avec halo lumineux) confirmant la prise en compte de chaque clic.
+
 ## [0.1.0-beta.10] - 2026-11-27
 
 - **Clarification de l'interface du Studio GIF 90×32 et de la documentation** :
