@@ -8,7 +8,7 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 ## [0.1.0-beta.52] - 2026-11-29
 
 - Correction définitive des reconnexions 2FA par e-mail toutes les 2 heures (`09:06 -> 11:07 -> 13:08 -> ...`) :
-  - Restauration de l'enregistrement officiel du « Navigateur de Confiance 14 jours » (`startPairing` au format `pyaarlo`) après validation d'un code 2FA (et automatiquement dès le démarrage du démon sur la session en cours), permettant de renouveler le jeton toutes les 2 heures de façon 100 % silencieuse sans aucun envoi d'e-mail ni de SMS pendant 14 jours ;
+  - Restauration de l'enregistrement officiel du « Navigateur de Confiance 14 jours » (`startPairing` du portail Web `my.arlo.com`) après validation d'un code 2FA (et automatiquement dès le démarrage du démon sur la session en cours), permettant de renouveler le jeton toutes les 2 heures de façon 100 % silencieuse sans aucun envoi d'e-mail ni de SMS pendant 14 jours ;
   - Maintien continu du flux temps réel SSE (avec acquittement bidirectionnel toutes les 90 s et partage des cookies de session, sans coupure ni réouverture périodique toutes les 15 minutes).
 
 ## [0.1.0-beta.51] - 2026-11-26
