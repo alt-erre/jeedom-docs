@@ -45,6 +45,47 @@ Le plugin **Alt Éclairages, Rubans RGBIC & Ambiances (Govee) (`altGovee`)** per
 
 ---
 
+## Configuration de la Clé API Govee (OpenAPI v2) & Répartition LAN Local vs Cloud
+
+### 1. Comment récupérer votre clé API Govee (gratuit, en 1 minute)
+
+La clé API officielle Govee s'obtient directement depuis l'application mobile **Govee Home** :
+
+1. Ouvrez l'application **Govee Home** sur votre smartphone.
+2. Appuyez sur l'onglet **Mon Profil** (l'icône de personnage tout en bas à droite).
+3. Appuyez sur l'**icône d'engrenage** (Paramètres) en haut à droite.
+4. Appuyez sur **`Demander une clé API`** (*Apply for API Key*).
+5. Remplissez les deux champs demandés :
+   - **Nom** (*Name*) : votre prénom ou pseudo.
+   - **Raison** (*Reason*) : saisissez simplement `Home automation` ou `Jeedom`.
+6. Cochez la case d'acceptation et appuyez sur **Soumettre** (*Submit*).
+7. Vous recevez **instantanément par e-mail** (sur l'adresse associée à votre compte Govee) votre clé API sous la forme d'un identifiant de 36 caractères (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`).
+8. Dans Jeedom, ouvrez **`Plugins` -> `Gestion des plugins` -> `Alt Éclairages, Rubans RGBIC & Ambiances (Govee)` -> `Configuration`**, collez cette clé dans **`Clé API Govee OpenAPI v2`** et cliquez sur **Sauvegarder**.
+9. Rendez-vous ensuite sur la fiche de votre équipement et cliquez sur le bouton bleu **`Synchroniser Profil & Scènes Govee`** pour importer automatiquement vos scènes DIY, le catalogue de scènes matérielles et les modes musicaux de votre modèle.
+
+### 2. Avec cette clé API, restons-nous en local ?
+
+**Oui pour l'intégralité du pilotage quotidien et du retour d'état.** Dans le mode par défaut **`Auto (LAN UDP prioritaire + Fallback OpenAPI v2)`**, le plugin exécute **100 % en local sur votre réseau LAN (UDP ports `4001` / `4002` / `4003`)** tout ce que le firmware Govee autorise en local, et n'appelle l'OpenAPI v2 HTTPS (`openapi.api.govee.com`) que pour les fonctions avancées que Govee n'a pas ouvertes sur le protocole UDP local :
+
+| Fonctionnalité | Canal utilisé avec la clé API | Fonctionne sans Internet ? |
+| :--- | :--- | :---: |
+| **Allumer / Éteindre / Basculer (`On` / `Off` / `Toggle`)** | **100 % Local** (UDP port `4003` -> `turn`) | Oui |
+| **Luminosité (`0–100 %`) & Plafond dynamique `Max %`** | **100 % Local** (UDP port `4003` -> `brightness`) | Oui |
+| **Couleur unie RVB & Blancs calibrés (`2200K` à `6500K`)** | **100 % Local** (UDP port `4003` -> `colorwc`) | Oui |
+| **Retour d'état temps réel & Découverte réseau (`scan`)** | **100 % Local** (UDP ports `4001` / `4002` -> `devStatus`) | Oui |
+| **Animations locales du démon Jeedom (`altGoveed`)** | **100 % Local** (UDP port `4003`) | Oui |
+| **Import & lancement de vos Scènes DIY Govee Home** | **OpenAPI v2 HTTPS** (`diyScene`) | Nécessite la clé API |
+| **Catalogue des Scènes matérielles Govee & Mode Musical** | **OpenAPI v2 HTTPS** (`lightScene` / `musicMode`) | Nécessite la clé API |
+| **Coloriage par segments adressables (`segmentedColorRgb`)** | **OpenAPI v2 HTTPS** (avec fallback local `colorwc` si hors-ligne) | Hybride (OpenAPI + Fallback local) |
+
+> [!NOTE]
+> **Pourquoi cette répartition sur le Govee Curtain Lights Pro (`H70B3` / `H70B4` / `H70B5`) ?**
+> Le protocole officiel **Govee LAN API** embarqué dans le firmware des rideaux Govee n'implémente que 4 commandes sur le port UDP local `4003` : `turn`, `brightness`, `colorwc` et `devStatus`.
+> Govee n'a exposé aucune commande UDP locale permettant de lister ou d'appeler par le réseau local l'identifiant d'une **Scène DIY** ou d'une **Scène matérielle officielle** : vos animations DIY sont rattachées à votre compte Govee Home et le contrôleur du rideau attend un ordre signé de l'OpenAPI v2 (`openapi.api.govee.com`) pour charger l'animation DIY ou la scène dans sa mémoire.
+> En conservant le mode **`Auto (LAN UDP prioritaire + Fallback OpenAPI v2)`**, vos commandes courantes (`On/Off`, `Luminosité`, `Couleurs`, `Blancs`, `État`) restent **100 % en local sans latence**, tout en débloquant le lancement de vos **Scènes DIY**, **Scènes matérielles Govee** et **Segments RGBIC** depuis le widget et vos scénarios Jeedom.
+
+---
+
 ## Fonctionnalités Détaillées
 
 ### 1. Découverte Automatique 1-Clic & Assemblage de 3 Rideaux Curtain Lights Pro (`90×32 - 2880 LEDs`)
@@ -80,8 +121,17 @@ L'onglet **`Studio GIF 90x32 & Animations Jeedom`** de la fiche équipement vous
 
 | Mode de diffusion | Rendu visuel sur le rideau | Nécessite l'app Govee Home ? | Procédure d'utilisation |
 | :--- | :--- | :---: | :--- |
-| **Mode 1 : Dessin 2D Pixel par Pixel (`90×32 = 2880 LEDs`) via Govee Home DIY** | **Dessin 2D complet au pixel près** (personnage qui marche, texte défilant lisible lettre par lettre, logo pixel-art sur les 2880 gouttes LED) | **Oui, 1 seule fois** (lors de l'import initial du `.gif` dans Govee Home DIY) | 1. Créez, dessinez, générez un texte défilant ou importez un GIF dans le Studio 90×32.<br>2. Cliquez sur **`Exporter le .GIF 90x32 (pour Govee Home DIY)`** pour télécharger le fichier `.gif` calibré au pixel près.<br>3. Importez ce `.gif` dans l'application **Govee Home** (*DIY -> Créer -> Mode GIF*).<br>4. Dans Jeedom, cliquez sur **`Synchroniser Profil & Scènes Govee`** (avec votre clé OpenAPI v2 Govee) : votre création 2D apparaît dans la commande **`Lancer une Scène DIY`** (et vous pouvez reporter son **`ID Slot DIY Matériel`** dans le Studio). |
+| **Mode 1 : Dessin 2D Pixel par Pixel (`90×32 = 2880 LEDs`) via Govee Home DIY** | **Dessin 2D complet au pixel près** (personnage qui marche, texte défilant lisible lettre par lettre, logo pixel-art sur les 2880 gouttes LED) | **Oui, 1 seule fois** (lors de l'import initial du `.gif` dans Govee Home DIY) | 1. Créez, dessinez, générez un texte défilant ou importez un GIF dans le Studio 90×32.<br>2. Cliquez sur **`Exporter le .GIF 90x32 (pour Govee Home DIY)`** pour télécharger le fichier `.gif` calibré au pixel près.<br>3. Importez ce `.gif` dans l'application **Govee Home** (*DIY -> Créer -> Mode GIF*).<br>4. Dans Jeedom, cliquez sur **`Synchroniser Profil & Scènes Govee`** (avec votre clé OpenAPI v2 Govee) : votre création 2D apparaît dans la commande **`Lancer une Scène DIY`** et dans le menu **`🎨 Scènes DIY & Studio...`** du widget. |
 | **Mode 2 : Streaming 100 % Local LAN UDP (`15 Zones RGBIC`) via le démon `altGoveed`** | **Ondes et bandes chromatiques dynamiques (15 zones RGBIC)** animées aux couleurs vives dominantes extraites de chaque frame du GIF (*sans dessin 2D pixel par pixel*) | **Non (100 % Local sans Cloud)** | 1. Importez un GIF ou choisissez l'un des 6 modèles dans le Studio 90×32 (en laissant `ID Slot DIY Matériel = 0`).<br>2. Cliquez sur **`Sauvegarder dans Jeedom & Diffuser (15 zones LAN)`**.<br>3. L'animation est enregistrée sur votre box Jeedom et ajoutée aux commandes **`Ambiance / Fresque Panoramique`** et **`Lancer une Scène DIY`** (`custom_<id>`). |
+
+#### Où importer votre fichier `.gif` dans l'application mobile Govee Home ?
+1. Ouvrez l'application **Govee Home** et appuyez sur votre équipement **Rideau lumineux** (le groupe assemblé de vos rideaux).
+2. Assurez-vous que le rideau est **allumé** (les menus d'édition sont masqués lorsqu'il est éteint).
+3. Dans la grille des modes au centre de l'écran (*Couleur*, *Scène*, *DIY*, *Musique*), appuyez sur **`DIY`**.
+4. Appuyez sur le bouton **`+`** (ou **`Créer`**) en bas à droite pour créer un nouvel effet DIY (choisissez le mode **`Par défaut / Multicouche`** si l'application vous propose *Doigt / Multicouche*).
+5. Dans l'éditeur de calques qui s'ouvre, appuyez sur l'onglet **`GIF`** (à côté de *Graffiti / Texte / Galerie*), puis sur **`Importer un GIF` / `Album photo`** et sélectionnez votre fichier `.gif` (enregistré dans la photothèque de votre téléphone).
+6. Choisissez le mode d'affichage (plein écran sur les 3 panneaux ou défilement), donnez un nom à votre création et appuyez sur **`Enregistrer`**.
+7. De retour dans Jeedom, cliquez sur **`Synchroniser Profil & Scènes Govee`** sur la fiche de l'équipement : votre animation DIY est immédiatement sélectionnable dans la liste **`🎨 Scènes DIY & Studio...`** du widget et dans vos scénarios !
 
 ### 4. Plafond Dynamique de Luminosité par Mode (`brightness_max` / `brightness_max_set`)
 - Commandes **`Luminosité maximum`** (`brightness_max`, `0–100 %`) et **`Luminosité maximum niveau`** (`brightness_max_set`) avec protection à 3 niveaux :
