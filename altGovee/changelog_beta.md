@@ -1,5 +1,13 @@
 # Changelog Beta - Alt Éclairages, Rubans RGBIC & Ambiances (Govee) (`altGovee`)
 
+## [0.1.0-beta.12] - 2026-11-29
+
+- **Optimisation critique des mises à jour et de la charge système sur box Jeedom (Luna / Atlas / Smart)** :
+  - Suppression de la réinstallation automatique de l'environnement Python (`apt-get` / `pip`) lors des mises à jour du plugin : le démon temps réel utilise désormais exclusivement la bibliothèque standard Python 3 préinstallée sur Jeedom, rendant les mises à jour du plugin instantanées (moins d'une seconde).
+  - Suppression des vérifications système bloquantes et des écritures en base de données redondantes lors des clics rapides sur le widget et pendant les animations.
+- **Enrichissement de la documentation** :
+  - Ajout du guide pas-à-pas pour récupérer gratuitement la clé API Govee (OpenAPI v2), du tableau récapitulatif des fonctions 100 % locales (LAN UDP) vs OpenAPI v2, et du tutoriel d'import d'un fichier `.gif` dans l'application Govee Home.
+
 ## [0.1.0-beta.11] - 2026-11-29
 
 - **Correction de l'exécution des couleurs, fresques RGBIC, scènes et animations sur les rideaux Curtain Lights Pro** :
