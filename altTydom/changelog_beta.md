@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.63] - 2026-11-29
+
+- Fiabilisation des commandes de pièce à 3 interrupteurs ou plus (« Allume les lumières », « Éteins les lumières », « Mets les lumières à 5 % ») et élimination des passages résiduels à 100 % : suppression du filtrage de rafale qui écartait le 3e interrupteur lors d'une commande groupée, harmonisation de la fenêtre de coalescence à 0,45 s sur tous les éclairages de la pièce, protection anti-100 % sur les lampes déjà allumées d'une pièce, et ajustement du cadencement radio X3D 868 MHz (280 ms entre micromodules voisins) pour éviter les collisions radio.
+
 ## [0.1.0-beta.62] - 2026-11-29
 
 - Correction définitive de l'allumage via HomeKit / Homebridge : remplacement de l'ordre `levelCmd = ON` (interprété par le micromodule Tydom comme « Pleine puissance 100 % ») par `levelCmd = TOGGLE` lorsque la lampe est éteinte (identique au bouton central Ampoule du widget Jeedom et à l'interrupteur physique mural), et correction de l'avertissement de boucle `asyncio` dans `_put_queue_worker`.
