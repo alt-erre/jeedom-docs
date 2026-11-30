@@ -5,6 +5,12 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.53] - 2026-11-30
+
+- Correction définitive des reconnexions 2FA par e-mail toutes les 2 heures (`01:38 -> 03:41 -> 05:45 -> 07:48 -> 09:50`) :
+  - Correction du paramètre de type d'appareil lors de la demande initiale de code 2FA et de la capture des cookies de session d'authentification afin que les serveurs Arlo délivrent et conservent systématiquement le jeton d'appairage « Navigateur de Confiance » valable 14 jours ;
+  - Suppression des appels de vérification redondants (`session/v2` toutes les 90 s et `validateAccessToken` toutes les 45 min) tant que le flux temps réel SSE et ses battements de cœur (`keep-alive`) avec le SmartHub sont actifs.
+
 ## [0.1.0-beta.52] - 2026-11-29
 
 - Correction définitive des reconnexions 2FA par e-mail toutes les 2 heures (`09:06 -> 11:07 -> 13:08 -> ...`) :
