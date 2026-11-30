@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.65] - 2026-11-30
+
+- Allumage direct à un faible pourcentage (ex. `5 %`) depuis l'état éteint dans HomeKit / Siri sans passer par l'ancien niveau mémorisé (ex. `80 %`) : élargissement de la fenêtre d'attente de `LIGHT_ON` (`1,65 s` pour les appels API Homebridge, `0 s` depuis l'interface Jeedom) afin que la consigne `set_level(5 %)` annule le `TOGGLE` préalable avant tout envoi radio et commande directement `level = 5 %` au variateur (avec exécution anticipée dès réception du `100 %` absorbé lors d'un appui simple sur la tuile *Maison*).
+
 ## [0.1.0-beta.64] - 2026-11-29
 
 - Suppression du mécanisme de « Reprise automatique X3D » post-commande : l'interrogation `GET /devices/data` pendant la rampe d'allumage progressif du variateur TYXIA lisait un état transitoire encore à `0 %` et renvoyait une seconde impulsion `levelCmd = TOGGLE`, interprétée par le micromodule Delta Dore comme un double-appui de montée à 100 %.
