@@ -13,6 +13,25 @@ Conçu **100 % en Python 3 natif asynchrone** (sans aucun binaire `.NET` lourd n
 
 ---
 
+### 📸 Aperçu de l'Interface & des Fonctionnalités Clés
+
+![Dashboard global de supervision Tydom (Mode Sombre)](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altTydom/assets/altTydom_market_01_dashboard_global.png)
+*Dashboard global dédié (Mode Sombre) : 6 cartes KPI temps réel, navigation par famille ou par pièce et vue Synthèse compacte.*
+
+![Widgets Combinés Volets + Ouvrants K-Line & Sécurité anti-collision](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altTydom/assets/altTydom_market_02_widgets_combines_securite.png)
+*Widgets « Dark Glass » : fusion Volet + Ouvrant K-Line avec verrouillage anti-collision sur vantail ouvert, ouvrants passifs épurés et variateurs avec plafond dynamique de luminosité.*
+
+![Chauffage multi-zones, Alarme Tyxal+ 8 zones & Suivi énergétique](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altTydom/assets/altTydom_market_03_climat_alarme_energie.png)
+*Thermostats multi-zones & sondes extérieures, centrale d'alarme Tyxal+ (8 zones, code PIN, DAAF) et comptage énergétique Tywatt / Linky.*
+
+![Mode Clair haute lisibilité & Classement par pièces](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altTydom/assets/altTydom_market_04_mode_clair_pieces.png)
+*Thème « Light Glass » haute lisibilité (contraste WCAG AAA) et classement automatique par pièces Jeedom avec température ambiante.*
+
+![Assistant de Migration & Synchronisation Automatique](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altTydom/assets/altTydom_market_05_assistant_migration.png)
+*Assistant de migration automatique en 1 clic : reprise des scénarios, virtuels, designs, historiques de courbes et configuration vocale sans aucun élément orphelin.*
+
+---
+
 ## 1. Prérequis, Passerelles & Matériels Testés
 
 - **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
