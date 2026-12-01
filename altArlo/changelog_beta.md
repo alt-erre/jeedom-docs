@@ -5,6 +5,11 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.54] - 2026-12-01
+
+- Correction de l'adresse d'enregistrement du « Navigateur de Confiance 14 jours » auprès d'Arlo (`startPairingFactor` au lieu de `startPairing`, qui renvoyait une erreur 404 invisible et obligeait le démon à redemander un code 2FA par e-mail toutes les 2 heures).
+- Prise en compte immédiate de la finalisation directe du jeton lors du renouvellement silencieux et fiabilisation de l'arrêt/relance automatique du démon lors des mises à jour du plugin.
+
 ## [0.1.0-beta.53] - 2026-11-30
 
 - Correction définitive des reconnexions 2FA par e-mail toutes les 2 heures (`01:38 -> 03:41 -> 05:45 -> 07:48 -> 09:50`) :
