@@ -48,7 +48,7 @@ Plugin pour **Jeedom** permettant le suivi complet de la vie scolaire **Educarta
 
 ## Prérequis, Compatibilités & Environnement de Test
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12).
 - **Prérequis compte & système :**
   - Disposer d'un **compte Parent Educartable / Edumoov** actif (`app.educartable.com`) rattaché à une ou plusieurs classes utilisatrices d'Educartable (Maternelle *TPS à GS* et Élémentaire *CP à CM2*).
   - **Python 3** (`>= 3.9`) avec `python3-venv` et accès Internet HTTPS sortant vers les serveurs Edumoov / Educartable.

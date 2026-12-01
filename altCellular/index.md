@@ -9,7 +9,7 @@
   - Génère localement et hors-ligne (sans dépendre d'Internet) un message vocal en français via **PicoTTS (`pico2wave`)** ou **eSpeak-NG**, et l'injecte directement dans l'appel dès que vous décrochez.
   - Décode en temps réel les touches pressées sur le clavier de votre téléphone (**DTMF `0–9`, `*`, `#`** via `AT+QTONEDET`) avec validation optionnelle d'un **Code PIN DTMF** pour acquitter une alarme ou ouvrir un accès à distance.
 - **Envoi de MMS Photos (Captures de caméras)** :
-  - Compresse et assainit automatiquement vos captures de caméras (`Pillow` $\le 250\text{ Ko}$) et les expédie par MMS via un double moteur : **encapsulation binaire OMA MMS (`M-Send.req`)** avec profils MMSC pré-configurés (**Orange / Sosh**, **Free Mobile**, **SFR / RED**, **Bouygues Telecom / B&You**) et **pile matérielle Quectel (`AT+QMMS*`)**.
+  - Compresse et assainit automatiquement vos captures de caméras (`Pillow` ≤ 250 Ko) et les expédie par MMS via un double moteur : **encapsulation binaire OMA MMS (`M-Send.req`)** avec profils MMSC pré-configurés (**Orange / Sosh**, **Free Mobile**, **SFR / RED**, **Bouygues Telecom / B&You**) et **pile matérielle Quectel (`AT+QMMS*`)**.
 - **Cohabitation transparente avec le plugin `SMS` officiel et `ModemManager` (Jeedom Luna 4G)** :
   - Détecte automatiquement les ports AT libres du modem Quectel (`/dev/ttyUSB2` / `/dev/ttyUSB3`).
   - Intègre l'envoi et la réception de **SMS sécurisés en mode PDU hexadécimal (`AT+CMGF=0`)**, avec une option dédiée permettant de **désactiver la partie SMS** pour laisser le plugin `SMS` officiel gérer vos SMS en parallèle sans aucun conflit.
@@ -27,7 +27,7 @@
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** Développé et testé en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (équipée du modem cellulaire interne **Quectel EC25 / EG25-G**). Compatible avec **Jeedom $\ge$ 4.2** sur Jeedom Luna 4G ou toute box Jeedom (Atlas, Smart, Raspberry Pi, VM/machine physique Debian 11 / 12) équipée d'un modem 4G/GSM USB compatible commandes AT.
+- **Plateforme Jeedom de référence :** Développé et testé en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (équipée du modem cellulaire interne **Quectel EC25 / EG25-G**). Compatible avec **Jeedom ≥ 4.2** sur Jeedom Luna 4G ou toute box Jeedom (Atlas, Smart, Raspberry Pi, VM/machine physique Debian 11 / 12) équipée d'un modem 4G/GSM USB compatible commandes AT.
 - **Prérequis matériels & abonnement SIM :**
   - Modem 4G/GSM accessible en port série (`/dev/ttyUSB*`) avec code PIN SIM renseigné (ou désactivé).
   - Carte SIM active avec voix/SMS (et option Data/MMS activée chez l'opérateur si vous utilisez l'envoi de photos par MMS).

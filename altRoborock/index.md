@@ -32,7 +32,7 @@ Comme les plugins `altCambridgeAudio` et `altSiemens`, il repose sur un démon P
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis application & réseau :**
   - Le robot doit être appairé à l'application mobile officielle **Roborock** afin de permettre l'extraction unique de sa clé de chiffrement locale (`localKey`).
   - Robot et box Jeedom connectés au même réseau local (dialogue 100 % local sur le port TCP `58867` et découverte UDP `58866`).

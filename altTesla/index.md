@@ -20,7 +20,7 @@ Il communique directement de votre contrôleur Bluetooth Linux (`hci0` / `hciX`)
 
 ## 1. Prérequis, Véhicules & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, Mini-PC Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, Mini-PC Debian 11 / 12, Python ≥ 3.9).
 - **Véhicule cible de référence :**
   - **Tesla Model X millésime 2023 (Palladium / Hardware 4 - HW4)** *(adaptateur USB Bluetooth BLE externe pour la Jeedom Luna en cours de sélection/validation parmi les chipsets supportés par BlueZ ARM64)*.
 
@@ -95,13 +95,13 @@ Déclencheur : changement de votre mesure locale de surplus photovoltaïque (ex.
 
 1. **`SI`** `#[Garage][Ma Tesla][Présente au garage]# == 1` **`ET`** `#[Garage][Ma Tesla][Câble branché]# == 1` **`ET`** `#[Garage][Ma Tesla][Batterie]# < #[Garage][Ma Tesla][Limite de charge]#` :
    - Calculer l'intensité disponible : `floor(#surplus_watts# / 230)` (en monophasé `230 V`).
-   - **`SI`** intensité $\ge 5\,\text{A}$ :
+   - **`SI`** intensité ≥ 5 A :
      - Si `#[Garage][Ma Tesla][État de charge]# != "Charging"`, exécuter `#[Garage][Ma Tesla][Démarrer la charge]#`.
      - Exécuter `#[Garage][Ma Tesla][Régler intensité de charge]#` avec `min(32, max(5, floor(#surplus_watts# / 230)))`.
    - **`SINON`** (surplus insuffisant pendant plus de 5 min) :
      - Exécuter `#[Garage][Ma Tesla][Arrêter la charge]#`.
 
-Toute la boucle (compteur d'énergie local $\rightarrow$ Jeedom $\rightarrow$ Bluetooth BLE $\rightarrow$ chargeur embarqué de la voiture) fonctionne **même en cas de coupure totale de fibre/Internet ou d'indisponibilité des serveurs Tesla**.
+Toute la boucle (compteur d'énergie local → Jeedom → Bluetooth BLE → chargeur embarqué de la voiture) fonctionne **même en cas de coupure totale de fibre/Internet ou d'indisponibilité des serveurs Tesla**.
 
 ---
 

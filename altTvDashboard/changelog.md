@@ -11,7 +11,7 @@ Tableau de bord 10-Foot UI & Galerie d'Art plein écran pour Smart TV, Samsung T
 
 ### Fonctionnalités majeures et améliorations générales
 - Interface plein écran « 10-Foot UI » & Galerie d'Art.
-- Adaptation automatique Paysage $\leftrightarrow$ Portrait & Support motorisé Samsung.
+- Adaptation automatique Paysage ↔ Portrait & Support motorisé Samsung.
 - **Agrégation native de l'écosystème alt-erre et des équipements génériques Jeedom** répartis en **8 vues thématiques**.
 - Mode Veille Galerie / Tableau d'Art.
 - Notifications Toast / Picture-in-Picture.

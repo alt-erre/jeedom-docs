@@ -15,7 +15,7 @@ Plugin permettant de superviser et piloter le Temps d'Écran et le Contrôle Par
 - Canal 2 - Cloud Apple iCloud.
 - Canal 3 - Scanner & Détection 100 % Locale LAN Apple.
 - Stockage des profils, jetons Webhook, clés secrètes SHA-256 et sessions iCloud dans data/profiles/ verrouillé en chmod 0600 et protégé par .htaccess.
-- Communication PHP $\to$ Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après exécution : zéro secret dans ps aux ni dans les logs.
+- Communication PHP → Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après exécution : zéro secret dans ps aux ni dans les logs.
 - Widgets personnalisés Dashboard et Mobile au design Dark Glass / Light Glass (9 thèmes de couleur et coloration par catégorie Jeedom).
 - Compatibilité native avec l'interface grand écran Kiosk TV (Alt Dashboard & Kiosk TV).
 - Typage sémantique automatique des équipements et des commandes pour l'intégration Jeedom Core.

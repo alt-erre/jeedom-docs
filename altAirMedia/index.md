@@ -21,10 +21,10 @@ Il a été spécialement pensé pour offrir **une empreinte mémoire minimale (~
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis réseau :**
   - Box Jeedom et équipements Apple sur le même réseau local (LAN / VLAN avec flux Multicast/mDNS `UDP 5353` autorisé pour la découverte, ou connexion directe par adresse IP fixe).
-  - Sur HomePod / HomePod mini, vérifier dans l'application *Maison (Home)* (*Réglages du domicile $\rightarrow$ Haut-parleurs et téléviseurs*) que l'accès est réglé sur *« Toutes les personnes sur le même réseau »*.
+  - Sur HomePod / HomePod mini, vérifier dans l'application *Maison (Home)* (*Réglages du domicile → Haut-parleurs et téléviseurs*) que l'accès est réglé sur *« Toutes les personnes sur le même réseau »*.
 - **Matériels physiquement testés et validés par l'auteur :**
   - **2 × Apple TV 4K**
   - **HomePod (1re génération)**

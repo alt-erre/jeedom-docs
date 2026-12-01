@@ -14,7 +14,7 @@ Plugin permettant de superviser et piloter le Contrôle Parental des consoles Ni
 - Assistant d'Appairage OAuth2 PKCE Nintendo.
 - 37 Commandes Jeedom par console.
 - Stockage du session_token dans data/profiles/ verrouillé en chmod 0600 et protégé par .htaccess.
-- Communication PHP $\to$ Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après exécution : zéro secret, jeton ou clé API dans ps aux ni dans les logs.
+- Communication PHP → Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après exécution : zéro secret, jeton ou clé API dans ps aux ni dans les logs.
 - Widgets personnalisés Dashboard et Mobile au design Dark Glass / Light Glass (9 thèmes de couleur et coloration par catégorie Jeedom).
 - Compatibilité native avec l'interface grand écran Kiosk TV (Alt Dashboard & Kiosk TV).
 - Typage sémantique automatique des équipements et des commandes pour l'intégration Jeedom Core.

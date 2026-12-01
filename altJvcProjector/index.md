@@ -29,7 +29,7 @@ Le plugin **Alt JVC Projector (`altJvcProjector`)** permet de piloter et supervi
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis réseau & projecteur :**
   - Vidéoprojecteur JVC connecté en Ethernet RJ45 au même réseau local (LAN) que Jeedom (port TCP `20554` PJTalk).
   - Mot de passe réseau JVC (`Network Password` sur les séries DLA-NZ / NP5) renseigné dans la configuration de l'équipement. *Note : le contrôleur réseau JVC n'acceptant qu'une seule connexion TCP simultanée, n'interrogez pas le port `20554` avec un second automate en même temps.*

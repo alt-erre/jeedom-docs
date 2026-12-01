@@ -21,7 +21,7 @@
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis réseau & passerelle :**
   - **Soit un Nuki Bridge** sur le même réseau local que Jeedom (API HTTP locale port `8080` + Webhook local vers le port `55100` de Jeedom).
   - **Soit un broker MQTT local** (ex. Mosquitto sur `127.0.0.1:1883`) pour les serrures dotées du Wi-Fi / Thread intégré (*Smart Lock 3.0 Pro, 4.0, 4.0 Pro, Ultra*). *Rappel : sur les Smart Lock 3.0 Pro et 4.0 Pro, l'activation du Wi-Fi intégré désactive la liaison avec le Nuki Bridge.*
@@ -104,7 +104,7 @@ Le plugin gère **deux types de claviers complémentaires** :
 2. **Le pavé numérique virtuel intégré au Widget Jeedom (Dashboard / Mobile / Tablette murale Kiosk)** :
    - Accessible en cliquant sur le bouton **`Code PIN`** du widget Jeedom.
    - Il utilise la colonne **« Code PIN Local Jeedom (SHA-256) »** (et les dates de validité optionnelles *Valide du ... au ...*) de l'onglet **Clavier Nuki Keypad & Utilisateurs**.
-   - Ce pavé virtuel est vérifié localement par Jeedom et **fonctionne aussi bien avec le Nuki Bridge qu'en MQTT Local** : il est idéal pour déverrouiller la porte depuis une tablette murale d'entrée et gère une alerte d'intrusion (`keypad_tamper_alert`) après $N$ codes erronés (3 par défaut).
+   - Ce pavé virtuel est vérifié localement par Jeedom et **fonctionne aussi bien avec le Nuki Bridge qu'en MQTT Local** : il est idéal pour déverrouiller la porte depuis une tablette murale d'entrée et gère une alerte d'intrusion (`keypad_tamper_alert`) après N codes erronés (3 par défaut).
 
 ---
 

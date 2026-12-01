@@ -19,7 +19,7 @@ Conçu dans la même philosophie et la même architecture qu'`altCambridgeAudio`
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis réseau :**
   - Téléviseur Samsung et box Jeedom sur le même réseau local (ports TCP `8001`, `8002` WebSocket TLS, `9197` UPnP Volume et broadcast UDP Wake-on-LAN).
   - Autorisation unique de la connexion Jeedom à valider avec la télécommande sur l'écran du téléviseur lors du premier appairage.

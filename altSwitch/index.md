@@ -27,7 +27,7 @@ Grâce à son **Assistant d'Appairage OAuth2 PKCE officiel**, le plugin découvr
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis compte Nintendo :**
   - Disposer d'un **compte Nintendo Parent** sur lequel l'application officielle *Contrôle parental Nintendo Switch* est configurée et associée à votre ou vos consoles.
 - **Matériels physiquement testés et validés par l'auteur :**
@@ -43,7 +43,7 @@ Grâce à son **Assistant d'Appairage OAuth2 PKCE officiel**, le plugin découvr
 1. **Suivi du Temps d'Écran & des Quotas Journaliers** :
    - `Temps joué aujourd'hui` (en minutes et formaté `1h 15m`) et `Temps restant aujourd'hui` (en minutes et formaté).
    - `Limite quotidienne active` (en minutes ou `Illimité`) et `Temps bonus accordé aujourd'hui`.
-   - Statut synthétique temps réel : *Prête à jouer*, *Temps disponible*, *Bientôt écoulé ($\le 15\text{ min}$)*, *Temps écoulé (Suspendue / Alarme)*, *Heure du coucher*, *Console verrouillée (0 min)*, *Temps libre (Sans limite)*.
+   - Statut synthétique temps réel : *Prête à jouer*, *Temps disponible*, *Bientôt écoulé (≤ 15 min)*, *Temps écoulé (Suspendue / Alarme)*, *Heure du coucher*, *Console verrouillée (0 min)*, *Temps libre (Sans limite)*.
 
 2. **Pilotage Instantané & Temps Bonus (Scénarios & Dashboard)** :
    - **Boutons de temps bonus** : `Bonus +15 min`, `Bonus +30 min`, `Bonus +60 min`, `Ajouter temps bonus (slider)` et **`Mode illimité aujourd'hui`**.
@@ -69,12 +69,12 @@ Grâce à son **Assistant d'Appairage OAuth2 PKCE officiel**, le plugin découvr
 
 ## Appairage Rapide OAuth2 PKCE Nintendo (3 étapes)
 
-1. Dans Jeedom (*Plugins $\to$ Multimédia $\to$ Alt Contrôle Parental (Nintendo Switch)*), cliquez sur **Assistant Compte Nintendo**.
+1. Dans Jeedom (*Plugins → Multimédia → Alt Contrôle Parental (Nintendo Switch)*), cliquez sur **Assistant Compte Nintendo**.
 2. Cliquez sur **« 1. Générer & Ouvrir la page de connexion Nintendo »** et connectez-vous sur `accounts.nintendo.com` avec votre **compte Nintendo Parent** (celui lié à l'application mobile *Contrôle parental Nintendo Switch*).
 3. Sur la page Nintendo *« Associer un compte »*, récupérez l'adresse du bouton rouge **« Sélectionner »** (`npf54789befb391a838://auth#session_token_code=...`) :
-   - **Sur Ordinateur (Mac / PC)** : **Clic droit** sur le bouton rouge **« Sélectionner »** $\to$ **« Copier l'adresse du lien »**, puis collez-le dans Jeedom.
+   - **Sur Ordinateur (Mac / PC)** : **Clic droit** sur le bouton rouge **« Sélectionner »** → **« Copier l'adresse du lien »**, puis collez-le dans Jeedom.
    - **Sur iPad / iPhone (iOS / iPadOS)** : Safari bloquant le menu *Copier* sur les liens d'applications (`npf...://`), maintenez votre doigt sur le bouton rouge **« Sélectionner »** et **faites-le glisser légèrement (Glisser-Déposer)** jusqu'à ce qu'il se détache sous votre doigt. Fermez la fenêtre Nintendo avec un second doigt (bouton `X`) et **lâchez directement le bouton dans le champ de l'Étape 2 de Jeedom** (ou glissez-le dans la barre d'adresse de Safari).
-   - **Sur Android (Chrome)** : **Appui long** sur le bouton rouge **« Sélectionner »** $\to$ **« Copier l'adresse du lien »**.
+   - **Sur Android (Chrome)** : **Appui long** sur le bouton rouge **« Sélectionner »** → **« Copier l'adresse du lien »**.
 4. Cliquez sur **« 2. Valider & Découvrir mes Consoles Switch / Switch 2 »** : toutes vos consoles (**Switch, Switch Lite, Switch OLED, Switch 2**) sont automatiquement créées et synchronisées dans Jeedom !
 
 ---

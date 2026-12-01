@@ -14,7 +14,7 @@ Plugin permettant d'intégrer le suivi de vie scolaire PRONOTE (comptes Élève 
 - Assistant d'Appairage par QR Code Mobile & Jeton Rotatif.
 - 4 Modules fonctionnels complets.
 - Stockage du jeton rotatif dans data/profiles/eq_<id>.json verrouillé en chmod 0600 et protégé par .htaccess.
-- Communication PHP $\to$ Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après lecture : zéro secret, mot de passe, code PIN ou clé API dans ps aux ni dans les logs.
+- Communication PHP → Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après lecture : zéro secret, mot de passe, code PIN ou clé API dans ps aux ni dans les logs.
 - Widgets personnalisés Dashboard et Mobile au design Dark Glass / Light Glass (9 thèmes de couleur et coloration par catégorie Jeedom).
 - Compatibilité native avec l'interface grand écran Kiosk TV (Alt Dashboard & Kiosk TV).
 - Typage sémantique automatique des équipements et des commandes pour l'intégration Jeedom Core.

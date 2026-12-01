@@ -14,7 +14,7 @@ Le plugin **Alt Contrôle Parental (iPhone & iPad)** (`altIos`) permet d'intégr
 - **iPad Air & iPad Pro**
 - **Mac** *(MacBook Air, MacBook Pro, iMac & Mac mini)*
 
-Conçu selon une **architecture Hybride 100 % Autonome (Apple $\leftrightarrow$ Jeedom, sans aucun service tiers)** en **3 canaux complémentaires**, le plugin remonte en temps réel le **temps d'écran passé aujourd'hui**, le **temps restant**, l'**application ou le jeu ouvert en direct (avec son icône officielle haute résolution Apple App Store)**, le **niveau de batterie (`%`)** et l'**état de charge**, et vous permet d'**agir instantanément depuis Jeedom ou vos scénarios** (ajout de temps bonus `+15 / +30 / +60 min`, mode illimité pour la journée, verrouillage immédiat de l'écran `0 min`, heure du coucher, sonnerie à distance *iCloud Find My* même en mode silencieux, cache de déplacement hors-ligne scellé **`SHA-256`** et **Bouclier Anti-Sabotage** protégeant l'application *Raccourcis*).
+Conçu selon une **architecture Hybride 100 % Autonome (Apple ↔ Jeedom, sans aucun service tiers)** en **3 canaux complémentaires**, le plugin remonte en temps réel le **temps d'écran passé aujourd'hui**, le **temps restant**, l'**application ou le jeu ouvert en direct (avec son icône officielle haute résolution Apple App Store)**, le **niveau de batterie (`%`)** et l'**état de charge**, et vous permet d'**agir instantanément depuis Jeedom ou vos scénarios** (ajout de temps bonus `+15 / +30 / +60 min`, mode illimité pour la journée, verrouillage immédiat de l'écran `0 min`, heure du coucher, sonnerie à distance *iCloud Find My* même en mode silencieux, cache de déplacement hors-ligne scellé **`SHA-256`** et **Bouclier Anti-Sabotage** protégeant l'application *Raccourcis*).
 
 ### 🌟 Atouts Exclusifs & Architecture Différenciante
 
@@ -30,7 +30,7 @@ Conçu selon une **architecture Hybride 100 % Autonome (Apple $\leftrightarrow$ 
 
 ## Prérequis, Compatibilités & Environnement de Test
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis sur les appareils Apple supervisés :**
   - **iPhone** ou **iPad** sous **iOS / iPadOS 16.4 ou supérieur** (requis pour disposer de l'action native *« Verrouiller l'écran »* et de l'option *« Exécuter immédiatement sans notifier »* dans l'application officielle **Raccourcis / Shortcuts**).
   - Accès HTTP/HTTPS de l'appareil vers la box Jeedom (en Wi-Fi local LAN ou via votre accès externe DNS Jeedom en 4G/5G ; un mode hors-ligne scellé `SHA-256` prend le relais en déplacement sans réseau).
@@ -43,7 +43,7 @@ Conçu selon une **architecture Hybride 100 % Autonome (Apple $\leftrightarrow$ 
 1. **Suivi du Temps d'Écran & des Quotas Journaliers** :
    - `Temps d'écran aujourd'hui` (en minutes et formaté `1h 30m`) et `Temps restant aujourd'hui` (en minutes et formaté).
    - `Limite quotidienne active` (en minutes ou `Illimité`) et `Temps bonus accordé aujourd'hui`.
-   - Statut synthétique temps réel : *Temps disponible*, *En cours : [Application]*, *Bientôt écoulé ($\le 15\text{ min}$)*, *Temps écoulé (Verrouillage écran / Alerte seule)*, *Heure du coucher*, *Appareil verrouillé (0 min)*, *Bloqué (Alerte sécurité SHA-256)*, *Temps libre (Illimité)*.
+   - Statut synthétique temps réel : *Temps disponible*, *En cours : [Application]*, *Bientôt écoulé (≤ 15 min)*, *Temps écoulé (Verrouillage écran / Alerte seule)*, *Heure du coucher*, *Appareil verrouillé (0 min)*, *Bloqué (Alerte sécurité SHA-256)*, *Temps libre (Illimité)*.
 
 2. **Pilotage Instantané, Temps Bonus & Actions Parentales (Scénarios & Dashboard)** :
    - **Boutons de temps bonus** : `Bonus +15 min`, `Bonus +30 min`, `Bonus +60 min`, `Ajouter temps bonus (slider)` et **`Mode illimité aujourd'hui`**.
@@ -68,13 +68,13 @@ Conçu selon une **architecture Hybride 100 % Autonome (Apple $\leftrightarrow$ 
 
 ---
 
-## Architecture Hybride 100 % Autonome en 3 Canaux (Apple $\leftrightarrow$ Jeedom)
+## Architecture Hybride 100 % Autonome en 3 Canaux (Apple ↔ Jeedom)
 
 Contrairement aux consoles de jeux, Apple chiffre son système interne *Screen Time* de bout en bout sans API Web directe. Le plugin **Alt Contrôle Parental (iPhone & iPad)** combine **3 canaux natifs 100 % autonomes** (sans dépendre d'aucun service tiers) :
 
 ### 📱 Canal 1 - Le Pont « Raccourcis iOS / iPadOS » (*Apple Shortcuts Bridge*) & Sceau `SHA-256`
 - **Suivi temps réel & Verrouillage d'écran natif (`Lock Screen`)** :
-  - Utilise l'application officielle **Raccourcis (*Shortcuts*)** préinstallée sur tous les iPhone et iPad (avec une automatisation silencieuse *« Quand l'app est ouverte »* $\to$ *« Exécuter immédiatement sans notifier »*).
+  - Utilise l'application officielle **Raccourcis (*Shortcuts*)** préinstallée sur tous les iPhone et iPad (avec une automatisation silencieuse *« Quand l'app est ouverte »* → *« Exécuter immédiatement sans notifier »*).
   - À chaque ouverture d'application, l'iPhone/iPad interroge en `< 50 ms` le Webhook local ou externe de votre box Jeedom (`jeeIos.php`).
   - Si le quota journalier est épuisé, si l'appareil est verrouillé (`0 min`) ou si l'heure du coucher est atteinte, Jeedom répond `"lock_screen": true` et le Raccourci exécute immédiatement l'action native iOS **`Verrouiller l'écran`**.
 - **Parade Anti-Mode Avion & Bouclier Anti-Sabotage (`Raccourcis` / `Fichiers`)** :
@@ -82,7 +82,7 @@ Contrairement aux consoles de jeux, Apple chiffre son système interne *Screen T
   - En incluant l'application **`Raccourcis`** et **`Fichiers`** dans la liste des applications déclenchant l'automatisation, toute tentative de l'enfant d'ouvrir *Raccourcis* (en ligne comme hors-ligne) verrouille instantanément l'écran en `< 0,1 s` tant que le parent n'a pas cliqué sur **`Déverrouiller Maintenance Parent (5 min)`** dans Jeedom !
 - **Mode Déplacement Hors-Ligne (Voiture / Train / iPad Wi-Fi seul) scellé par empreinte `SHA-256`** :
   - En mode normal (Wi-Fi maison ou 4G/5G), **aucun fichier local n'est requis** : seul le compteur du serveur Jeedom fait foi.
-  - Pour les déplacements hors réseau (ex. iPad Wi-Fi en voiture), Jeedom génère un paquet de quota signé par une empreinte cryptographique **`SHA-256`** ($\text{SHA-256}(\text{Clé secrète} \mid \text{Date} \mid \text{Limite} \mid \text{Temps joué})$).
+  - Pour les déplacements hors réseau (ex. iPad Wi-Fi en voiture), Jeedom génère un paquet de quota signé par une empreinte cryptographique **`SHA-256`** (`SHA-256(Clé secrète | Date | Limite | Temps joué)`).
   - En voyage sans connexion, le Raccourci iOS vérifie et recalcule cette empreinte via la brique native d'Apple **`Générer le hachage (SHA-256)`**. Si l'enfant modifie un seul chiffre dans le fichier JSON local, la signature `SHA-256` devient invalide : le Raccourci verrouille immédiatement l'iPad et remonte une **`Alerte falsification SHA-256`** à Jeedom dès le retour du Wi-Fi !
 
 ### ☁️ Canal 2 - Le Cloud Apple iCloud (`Localiser / Find My` & Partage Familial)

@@ -15,7 +15,7 @@ Conçu selon l'architecture **« Dark Glass »** signature `alt-erre`, il agrèg
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12). Aucune dépendance externe ni démon requis.
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12). Aucune dépendance externe ni démon requis.
 - **Matériels d'affichage physiquement testés et validés par l'auteur :**
   - **Téléviseur Samsung The Frame 75" (`QE75LS03A`)** en format Paysage `16:9`.
   - **Téléviseur Samsung The Frame 55" (`TQ55LS03B`) équipé du support sur pied motorisé rotatif (`VG-ARAB43STD`)** en formats Paysage `16:9` et Portrait `9:16` avec rotation automatique.
@@ -105,16 +105,16 @@ Chaque équipement Kiosk TV dispose de sa propre sélection d'affichage (vous po
 Le Kiosk TV fonctionne selon une architecture **10-Foot UI** à deux niveaux :
 1. **Niveau 1 - Widgets Kiosk par Défaut (par Lot / Catégorie)** :
    - Pour tout équipement Jeedom (plugin tiers, Virtuel, Zigbee, Z-Wave, MQTT, Fil Pilote…), `altTvDashboard` inspecte automatiquement **toutes les commandes visibles (`isVisible == 1`)** de l'équipement :
-     - **`action / other`** $\rightarrow$ grands boutons d'action 10-Foot dans la modale (et aperçu sur la carte).
-     - **`action / slider`** $\rightarrow$ jauge sur la carte et barre de paliers rapides (`-`, `+`, `0 % / 25 % / 50 % / 75 % / 100 %` ou `°C`) dans la modale.
-     - **`action / select`** $\rightarrow$ rangées de puces sélectionnables à la télécommande générées depuis `listValue`.
-     - **`action / color`** $\rightarrow$ palette de couleurs rapide.
-     - **`info` visibles** $\rightarrow$ pastilles d'indicateurs sur la carte et grille **« Informations & Mesures »** dans la modale.
+     - **`action / other`** → grands boutons d'action 10-Foot dans la modale (et aperçu sur la carte).
+     - **`action / slider`** → jauge sur la carte et barre de paliers rapides (`-`, `+`, `0 % / 25 % / 50 % / 75 % / 100 %` ou `°C`) dans la modale.
+     - **`action / select`** → rangées de puces sélectionnables à la télécommande générées depuis `listValue`.
+     - **`action / color`** → palette de couleurs rapide.
+     - **`info` visibles** → pastilles d'indicateurs sur la carte et grille **« Informations & Mesures »** dans la modale.
 2. **Niveau 2 - Widgets Kiosk Spécialisés fournis par les Plugins (`getKioskWidgetData()`)** :
    - Tout plugin respectant la *Charte de Compatibilité Kiosk TV* peut implémenter la méthode publique `$eqLogic->getKioskWidgetData(array $kioskContext)` afin de fournir ses propres contrôles métier, indicateurs ou vues modales 10-Foot sur-mesure tout en bénéficiant nativement de la navigation télécommande D-Pad, du code PIN et des 9 thèmes *Dark Glass*.
 
 ### 7. Mode « Veille Galerie / Tableau d'Art » & Notifications Picture-in-Picture (PiP)
-- **Mode Veille Galerie (Ambient Screensaver)** : après $N$ minutes d'inactivité de la télécommande (ou sur appui du bouton *Galerie*), le dashboard laisse place à l'œuvre d'art en plein écran dans son passe-partout, accompagnée d'une horloge typographique fine, de la météo et du titre musical en écoute (avec *pixel-shift* anti-marquage). Un simple appui sur la télécommande réveille le dashboard.
+- **Mode Veille Galerie (Ambient Screensaver)** : après N minutes d'inactivité de la télécommande (ou sur appui du bouton *Galerie*), le dashboard laisse place à l'œuvre d'art en plein écran dans son passe-partout, accompagnée d'une horloge typographique fine, de la météo et du titre musical en écoute (avec *pixel-shift* anti-marquage). Un simple appui sur la télécommande réveille le dashboard.
 - **Notifications Toast / Caméra PiP** : envoyez depuis n'importe quel scénario Jeedom une alerte visuelle sur l'écran de la TV (avec possibilité d'inclure l'aperçu d'une caméra `altArlo`, ex : `Mouvement portail | arlo=14 | level=alert`).
 
 ---

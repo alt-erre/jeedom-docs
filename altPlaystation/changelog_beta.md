@@ -38,4 +38,4 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 - 43 Commandes Jeedom par équipement.
 - Widgets personnalisés Dashboard & Mobile.
 - Stockage des jetons npsso et OAuth2 dans data/profiles/ verrouillé en chmod 0600 et protégé par .htaccess.
-- Communication PHP $\to$ Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après exécution : zéro secret, jeton ou clé API dans ps aux ni dans les logs.
+- Communication PHP → Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après exécution : zéro secret, jeton ou clé API dans ps aux ni dans les logs.

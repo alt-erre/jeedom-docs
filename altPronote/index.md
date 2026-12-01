@@ -26,7 +26,7 @@ Grâce à son **Assistant d'Appairage par QR Code Mobile**, le plugin est **comp
 
 ## Prérequis, Compatibilités & Environnement de Test
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis compte PRONOTE :**
   - Disposer d'un accès **PRONOTE Élève ou Parent** actif (collège, lycée ou enseignement supérieur).
   - Générer une seule fois un **QR Code d'application mobile** depuis l'interface Web PRONOTE ou l'application mobile PRONOTE (ce qui permet de fonctionner avec **tous les ENT et ÉduConnect** sans saisir d'identifiants académiques dans Jeedom).
@@ -69,8 +69,8 @@ Grâce à son **Assistant d'Appairage par QR Code Mobile**, le plugin est **comp
 ## Appairage Rapide par QR Code Mobile PRONOTE
 
 1. Connectez-vous à votre espace PRONOTE habituel (Web ou application mobile) avec votre compte **Élève** ou **Parent**.
-2. Cliquez sur l'icône **QR Code** en haut à droite (ou dans *Mon compte $\to$ Générer un QR Code*) et définissez un **code PIN temporaire à 4 chiffres** (ex. `1234`).
-3. Dans Jeedom (*Plugins $\to$ Organisation $\to$ Alt Vie Scolaire (Pronote)*), cliquez sur **Assistant QR Code & Compte**.
+2. Cliquez sur l'icône **QR Code** en haut à droite (ou dans *Mon compte → Générer un QR Code*) et définissez un **code PIN temporaire à 4 chiffres** (ex. `1234`).
+3. Dans Jeedom (*Plugins → Organisation → Alt Vie Scolaire (Pronote)*), cliquez sur **Assistant QR Code & Compte**.
 4. **Faites une capture d'écran du QR Code PRONOTE** et collez-la directement avec **`Cmd+V` / `Ctrl+V`** dans l'assistant (ou sélectionnez le fichier image `.png`/`.jpg`), saisissez le code PIN à 4 chiffres et cliquez sur **Appairer le QR Code & Synchroniser l'élève**.
    > **Note importante (iPhone / Android) :** Ne scannez pas le QR Code avec l'appareil photo de votre téléphone pour cliquer sur *« Ouvrir dans Safari »* : l'appareil photo n'ouvre que l'URL Web sans le jeton JSON interne et redirige vers la page SAML2 d'ÉduConnect (`educonnect.education.gouv.fr/idp/profile/SAML2/POST/SSO`). Utilisez directement une capture d'écran de l'image du QR Code dans Jeedom.
 5. Vous pouvez à tout moment exporter une sauvegarde `.json` de votre profil de jeton depuis la fiche de l'équipement.

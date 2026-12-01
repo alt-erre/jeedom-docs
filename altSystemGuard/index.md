@@ -20,7 +20,7 @@
 
 - **Plateforme Jeedom de référence :** Développé et testé en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64 Rockchip, 2 Go de RAM, mémoire flash eMMC 16 Go).
 - **Compatibilité système :**
-  - Toutes installations **Jeedom $\ge$ 4.0 / 4.2** sous Linux Debian 11 / 12 (**Jeedom Luna**, **Jeedom Atlas**, **Jeedom Smart**, Raspberry Pi sur MicroSD/SSD/NVMe, Mini-PC, VM Proxmox et Docker).
+  - Toutes installations **Jeedom ≥ 4.0 / 4.2** sous Linux Debian 11 / 12 (**Jeedom Luna**, **Jeedom Atlas**, **Jeedom Smart**, Raspberry Pi sur MicroSD/SSD/NVMe, Mini-PC, VM Proxmox et Docker).
   - Le plugin détecte automatiquement la nature du support de stockage (`Flash eMMC`, `Carte MicroSD`, `SSD NVMe`, `Disque SSD`, `Disque Virtuel VM`). La lecture matérielle des registres d'usure **JEDEC eMMC 5.0/5.1** (`/sys/block/mmcblk*/device/life_time` et `pre_eol_info`) s'active automatiquement sur toutes les box équipées d'une puce eMMC (Luna, Atlas, Smart) ; toutes les autres métriques (I/O par plugin, RAM PSS, Swap, `tmpfs`, CPU, SQL MariaDB, logs) fonctionnent sur l'ensemble des plateformes Linux.
 
 ---

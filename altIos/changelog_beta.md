@@ -33,4 +33,4 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 - Canal 3 - Scanner & Détection 100 % Locale LAN Apple.
 - Widgets personnalisés « Dark Glass » Dashboard, Mobile & Compatibilité Kiosk TV 10-Foot.
 - Stockage des profils, jetons Webhook, clés secrètes SHA-256 et sessions iCloud dans data/profiles/ verrouillé en chmod 0600 et protégé par .htaccess.
-- Communication PHP $\to$ Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après exécution : zéro secret dans ps aux ni dans les logs.
+- Communication PHP → Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après exécution : zéro secret dans ps aux ni dans les logs.

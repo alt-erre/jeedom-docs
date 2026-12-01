@@ -19,7 +19,7 @@
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis matériels & réseau :**
   - **Pont Philips Hue v2 (boîtier carré `BSB002`)** connecté au même réseau local que Jeedom (HTTPS port TCP `443`). *Note : le pont rond de 1re génération (`BSB001`, arrêté en 2020) ne prend pas en charge l'API locale HTTPS CLIP v2.*
 - **Matériels physiquement testés et validés par l'auteur :**
@@ -39,7 +39,7 @@ Le plugin **Alt Éclairage & Ambiance (Philips Hue)** (`altHue`) permet de pilot
    - Prise en charge native des **Hue Play Lightbar** (simple, double, rallonge), **Hue Play Gradient Lightstrip (TV 55"/65"/75" & PC 24–34")**, **Hue Play Gradient Light Tube**, **Hue Gradient Signe**, **Hue Centris**, **Hue Go** et **Hue Iris**.
    - **Studio Hue Play Gradient intégré au Widget** : définissez de **2 à 5 couleurs simultanées** (`gradient.points` en coordonnées CIE 1931 `xy`) ou lancez en 1 clic l'une des **8 ambiances Gradient préconfigurées** (*Cyberpunk*, *Coucher de soleil*, *Aurore Boréale*, *Cinéma Bias Warm*, *Arcade Néon*, *Feu & Glace*, *Océan Profond*, *Forêt Enchantée*) avec choix du mode de diffusion (*Palette interpolée fluide*, *Palette en miroir*, *Pixels aléatoires*).
 2. **Ampoules, Spots, Rubans & Prises Connectées Philips Hue (`light`)** :
-   - Pilotage complet : **On / Off / Bascule**, **Luminosité (`0..100 %`)**, **Couleur HEX (`#RRGGBB` $\leftrightarrow$ CIE 1931 Wide RGB D65)**, **Température de Blanc (`2000 K..6500 K` / `153..500 mirek`)** et **5 Ambiances Blanches rapides** (*Détente 2200 K*, *Blanc Chaud 2700 K*, *Lecture 2900 K*, *Concentration 4300 K*, *Énergie 6500 K*).
+   - Pilotage complet : **On / Off / Bascule**, **Luminosité (`0..100 %`)**, **Couleur HEX (`#RRGGBB` ↔ CIE 1931 Wide RGB D65)**, **Température de Blanc (`2000 K..6500 K` / `153..500 mirek`)** et **5 Ambiances Blanches rapides** (*Détente 2200 K*, *Blanc Chaud 2700 K*, *Lecture 2900 K*, *Concentration 4300 K*, *Énergie 6500 K*).
    - **Effets dynamiques natifs Hue** : *Bougie (`candle`)*, *Feu de cheminée (`fire`)*, *Prisme (`prism`)*, *Étincelles (`sparkle`)*, *Opale (`opal`)*, *Scintillement (`glisten`)*, *Sous l'eau (`underwater`)*, *Cosmos (`cosmos`)*, *Rayon de soleil (`sunbeam`)*, *Enchantement (`enchant`)* et **Flash d'alerte lumineuse (`breathe`)**.
 3. **Pièces (`room`), Zones (`zone`) & Scènes Dynamiques (`grouped_light`)** :
    - Pilotage groupé synchrone sans décalage Zigbee.

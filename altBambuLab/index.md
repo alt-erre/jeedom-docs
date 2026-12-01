@@ -29,7 +29,7 @@ Dans la continuité des plugins `altSiemens`, `altCambridgeAudio`, `altJvcProjec
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis réseau & firmware :**
   - Imprimante Bambu Lab connectée au même réseau local (LAN/Wi-Fi) que Jeedom (ports locaux TLS `8883` MQTT, `6000` Caméra et `990` FTPS), avec adresse IP fixe recommandée.
   - **Code d'accès (`Access Code`)** à 8 caractères et **Numéro de série** (affichés dans le menu *WLAN / Réseau* de l'imprimante).
@@ -89,10 +89,10 @@ Dans la continuité des plugins `altSiemens`, `altCambridgeAudio`, `altJvcProjec
 
 ## Configuration sur la Bambu Lab P1S
 
-1. Sur l'écran de votre **Bambu Lab P1S**, ouvrez **Paramètres (icône écrou) $\rightarrow$ WLAN / Réseau** :
+1. Sur l'écran de votre **Bambu Lab P1S**, ouvrez **Paramètres (icône écrou) → WLAN / Réseau** :
    - Notez l'**Adresse IP** locale (configurez de préférence un bail DHCP fixe sur votre routeur).
    - Notez le **Code d'accès (`Access Code`)** à 8 caractères ainsi que le **Numéro de série**.
-2. Dans Jeedom (*Plugins $\rightarrow$ Objets connectés $\rightarrow$ Alt Bambu Lab*), cliquez sur **Scanner le réseau (SSDP)** (ou sur **Ajouter**), puis renseignez le **Code d'accès LAN** à 8 caractères et sauvegardez.
+2. Dans Jeedom (*Plugins → Objets connectés → Alt Bambu Lab*), cliquez sur **Scanner le réseau (SSDP)** (ou sur **Ajouter**), puis renseignez le **Code d'accès LAN** à 8 caractères et sauvegardez.
 3. **Note sur les firmwares Bambu Lab récents (2025+) :**
    - La supervision complète en temps réel (état MQTT, AMS, caméra port `6000`, vignettes FTPS port `990`) fonctionne même lorsque l'imprimante reste connectée au Cloud Bambu Handy.
    - Pour autoriser les commandes d'écriture locales (Pause/Stop, LED, ventilateurs, consignes thermiques) sur les firmwares dotés du contrôle d'autorisation, activez le **Mode LAN Only (+ Mode Développeur)** dans les paramètres réseau de l'imprimante.

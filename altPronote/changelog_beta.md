@@ -52,4 +52,4 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 - 4 Modules fonctionnels complets.
 - Widgets personnalisés Dashboard & Mobile.
 - Stockage du jeton rotatif dans data/profiles/eq_<id>.json verrouillé en chmod 0600 et protégé par .htaccess.
-- Communication PHP $\to$ Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après lecture : zéro secret, mot de passe, code PIN ou clé API dans ps aux ni dans les logs.
+- Communication PHP → Python exclusivement temporaire 0600 dans jeedom::getTmpFolder supprimé immédiatement après lecture : zéro secret, mot de passe, code PIN ou clé API dans ps aux ni dans les logs.

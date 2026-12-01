@@ -27,10 +27,10 @@ Le plugin **Alt Denon (`altDenon`)** permet de piloter et superviser **100 % en 
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis réseau :**
   - Amplificateur connecté au même réseau local (LAN/Wi-Fi) que Jeedom (ports locaux TCP `23` AVR Control, HTTP `80`/`8080` et TCP `1255` HEOS CLI).
-  - Dans le menu de l'amplificateur (*Réseau $\rightarrow$ Contrôle réseau*), régler l'option sur **« Toujours activé » (*Always On*)** pour permettre l'allumage à distance.
+  - Dans le menu de l'amplificateur (*Réseau → Contrôle réseau*), régler l'option sur **« Toujours activé » (*Always On*)** pour permettre l'allumage à distance.
 - **Matériel physiquement testé et validé par l'auteur :**
   - **Amplificateur Home-Cinéma 13.2 canaux Denon AVC-X8500HA**.
 - **Autres équipements compatibles (même protocole Denon AVR Control / HEOS) :**

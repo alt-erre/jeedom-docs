@@ -29,7 +29,7 @@ Grâce à son **Assistant d'Appairage SSO Sony (`npsso`)** et son **Scanner Rés
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis :**
   - **Pour les fonctions Cloud (Contrôle Parental PlayStation Family, Trophées, Historique PSN) :** compte Sony PlayStation (Chef de famille / Parent) avec récupération du jeton SSO `npsso` via l'assistant intégré.
   - **Pour les fonctions 100 % Locales LAN (état électrique temps réel, détection du jeu en direct, réveil WoL et mise en veille Standby LAN) :** console sur le même réseau local que Jeedom (UDP port `9302` sur PS5 / `987` sur PS4) et option *Lecture à distance (Remote Play)* activée sur la console pour l'association PIN locale.
@@ -45,7 +45,7 @@ Grâce à son **Assistant d'Appairage SSO Sony (`npsso`)** et son **Scanner Rés
 1. **Suivi du Temps d'Écran & des Quotas Journaliers (PlayStation Family & PSN)** :
    - `Temps joué aujourd'hui` (en minutes et formaté `1h 30m`) et `Temps restant aujourd'hui` (en minutes et formaté).
    - `Limite quotidienne active` (en minutes ou `Illimité`) et `Temps bonus accordé aujourd'hui`.
-   - Statut synthétique temps réel : *Prête à jouer*, *En session de jeu*, *Temps disponible*, *Bientôt écoulé ($\le 15\text{ min}$)*, *Temps écoulé (Déconnexion auto / Notification)*, *Heure du coucher atteinte*, *Console verrouillée (0 min)*, *Temps libre (Sans limite)*.
+   - Statut synthétique temps réel : *Prête à jouer*, *En session de jeu*, *Temps disponible*, *Bientôt écoulé (≤ 15 min)*, *Temps écoulé (Déconnexion auto / Notification)*, *Heure du coucher atteinte*, *Console verrouillée (0 min)*, *Temps libre (Sans limite)*.
 
 2. **Pilotage Instantané & Temps Bonus (Scénarios & Dashboard)** :
    - **Boutons de temps bonus** : `Bonus +15 min`, `Bonus +30 min`, `Bonus +60 min`, `Ajouter temps bonus (slider)` et **`Mode illimité aujourd'hui`**.
@@ -90,7 +90,7 @@ Lorsque l'adresse IP locale de la console PS5 / PS4 est renseignée (ou découve
 - **Identification matérielle locale** : récupération du nom d'hôte (`host-name`), du modèle (`host-type` : `PS5` / `PS4`), de l'identifiant matériel (`host-id` / numéro de série) et de la version système (`system-version`).
 - **Réveil à distance de la console (`wake_console`)** : envoi local du *Magic Packet Wake-on-LAN* (UDP ports `9` et `7`) et du paquet `DDP WAKEUP` authentifié (UDP ports `9302` et `987`).
 - **Association locale par Code PIN à 8 chiffres (*Lecture à distance / Remote Play LAN*) & Mise en veille (`standby_console`)** :
-  - Depuis l'onglet 2 de l'**Assistant Compte PlayStation** (*Paramètres $\to$ Système $\to$ Lecture à distance $\to$ Associer un périphérique* sur la PS5 / PS4), associez une seule fois la console avec son code PIN à 8 chiffres.
+  - Depuis l'onglet 2 de l'**Assistant Compte PlayStation** (*Paramètres → Système → Lecture à distance → Associer un périphérique* sur la PS5 / PS4), associez une seule fois la console avec son code PIN à 8 chiffres.
   - Active la commande **`Mettre en veille la console (Standby LAN)`** (`standby_console`) et le bouton **Veille (<i class="fas fa-moon"></i>)** du widget sur **tous les comptes (Adultes comme Enfants, sans dépendre de PlayStation Family)**.
   - Active la **mise en veille automatique sur le LAN** dès que le temps restant journalier tombe à `0 min`, que l'heure du coucher est atteinte ou lors d'un clic sur **`Verrouiller aujourd'hui (0 min)`** !
 - **Compteur de temps de jeu & règles parentales locales (Mode LAN autonome / Repli hors-ligne)** : suivi du temps joué dans la journée par mesure des sessions actives DDP sur le LAN, calcul du temps restant, gestion des quotas locaux, ajout de temps bonus (`+15 / +30 / +60 min`), verrouillage `0 min` et alarme d'heure du coucher.
@@ -134,7 +134,7 @@ Si votre connexion Internet ou les serveurs Sony PlayStation Network deviennent 
 
 ## Appairage Rapide Compte PlayStation (3 étapes)
 
-1. Dans Jeedom (*Plugins $\to$ Multimédia $\to$ Alt Contrôle Parental (PlayStation)*), cliquez sur **Assistant Compte PlayStation**.
+1. Dans Jeedom (*Plugins → Multimédia → Alt Contrôle Parental (PlayStation)*), cliquez sur **Assistant Compte PlayStation**.
 2. Cliquez sur **« 1. Ouvrir PlayStation.com et me connecter »** et connectez-vous avec votre **compte Chef de Famille / Parent PlayStation** (celui lié à l'application mobile *PlayStation Family* ou *PlayStation App*).
 3. Cliquez sur **« 2. Ouvrir la page du jeton SSO Sony (`ca.account.sony.com/api/v1/ssocookie`) »**, copiez la ligne JSON affichée (`{"npsso":"..."}`), collez-la dans l'Étape 3 de Jeedom et cliquez sur **« 3. Valider & Découvrir mes Profils / Consoles PlayStation »**.
 

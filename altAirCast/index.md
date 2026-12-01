@@ -21,7 +21,7 @@ Contrairement aux plugins de télécommande unitaire, `altAirCast` modélise cha
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis réseau & système :**
   - Box Jeedom et récepteurs audio sur le même réseau local (LAN / VLAN avec diffusion mDNS `UDP 5353` autorisée pour la découverte automatique, ou saisie directe par adresse IP fixe).
   - Dépendances installées automatiquement dans un environnement isolé `resources/venv` (`pyatv`, `aiohttp`, `gTTS`) ainsi que les paquets système `avahi-utils` et `ffmpeg`.
@@ -89,7 +89,7 @@ Contrairement aux plugins de télécommande unitaire, `altAirCast` modélise cha
   - **Briefing Matinal TTS + Webradio** : joue un jingle doux suivi d'un message vocal dynamique (`#heure#`, `#jour#`, `#zone#`), puis enchaîne automatiquement sur votre Webradio favorite.
   - **Webradio seule**, **Son / Carillon Soundboard**, **Briefing TTS seul**, ou **Apple Music (Multiroom AirPlay 2)**.
 - **Montée progressive du volume (Fade-in)** réglable de `0` à `600 secondes` (toujours plafonnée par `volume_max`).
-- **Fonctions `Snooze (+9 min)` et `Extinction automatique`** au bout de $X$ minutes (ex. arrêt automatique de la radio après `45 min`), pilotables directement sur le Widget Dashboard/Mobile et par scénarios Jeedom (`alarm_enable`, `alarm_disable`, `alarm_toggle`, `alarm_set_time`, `alarm_set_temp`, `alarm_clear_temp`, `alarm_trigger_now`, `alarm_snooze`, `alarm_stop`).
+- **Fonctions `Snooze (+9 min)` et `Extinction automatique`** au bout de X minutes (ex. arrêt automatique de la radio après `45 min`), pilotables directement sur le Widget Dashboard/Mobile et par scénarios Jeedom (`alarm_enable`, `alarm_disable`, `alarm_toggle`, `alarm_set_time`, `alarm_set_temp`, `alarm_clear_temp`, `alarm_trigger_now`, `alarm_snooze`, `alarm_stop`).
 - **Modification permanente ou temporaire / datée par scénario Jeedom** :
   - `Régler heure du réveil` (`alarm_set_time`) modifie l'heure permanente du réveil (ou accepte le préfixe `temp` / une date pour un décalage ponctuel).
   - `Programmer réveil temporaire ou daté` (`alarm_set_temp`) permet de décaler uniquement le prochain réveil (`06:15`, `demain 08:30`, `2026-12-25 09:00`) ou de sauter le prochain réveil (`skip` un jour férié) puis revient automatiquement à l'horaire habituel une fois déclenché.

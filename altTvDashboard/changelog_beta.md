@@ -113,7 +113,7 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 - Première version Beta publique.
 - Interface plein écran « 10-Foot UI » & Galerie d'Art.
-- Adaptation automatique Paysage $\leftrightarrow$ Portrait & Support motorisé Samsung.
+- Adaptation automatique Paysage ↔ Portrait & Support motorisé Samsung.
 - **Agrégation native de l'écosystème alt-erre et des équipements génériques Jeedom** répartis en **8 vues thématiques**.
 - Mode Veille Galerie / Tableau d'Art.
 - Notifications Toast / Picture-in-Picture.

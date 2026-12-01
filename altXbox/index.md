@@ -28,9 +28,9 @@ Conçu selon une **architecture Hybride (Cloud Xbox Network + Fallback 100 % Loc
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis console & compte Microsoft :**
-  - Sur la console Xbox (*Paramètres $\rightarrow$ Appareils et connexions $\rightarrow$ Fonctionnalités à distance*) : cocher **« Activer les fonctionnalités à distance »** et régler le mode d'alimentation sur **Veille (*Instant-On*)** pour autoriser l'allumage à distance (UDP `5050` local + Cloud).
+  - Sur la console Xbox (*Paramètres → Appareils et connexions → Fonctionnalités à distance*) : cocher **« Activer les fonctionnalités à distance »** et régler le mode d'alimentation sur **Veille (*Instant-On*)** pour autoriser l'allumage à distance (UDP `5050` local + Cloud).
   - Compte Microsoft Parent (*Microsoft Family Safety*) lié via l'assistant `microsoft.com/link`.
 - **Matériels physiquement testés et validés par l'auteur :**
   - **Console Microsoft Xbox Series X**
@@ -45,7 +45,7 @@ Conçu selon une **architecture Hybride (Cloud Xbox Network + Fallback 100 % Loc
 1. **Suivi du Temps d'Écran & des Quotas Journaliers** :
    - `Temps joué aujourd'hui` (en minutes et formaté `1h 15m`) et `Temps restant aujourd'hui` (en minutes et formaté).
    - `Limite quotidienne active` (en minutes ou `Illimité`) et `Temps bonus accordé aujourd'hui`.
-   - Statut synthétique temps réel : *Prête à jouer*, *Console allumée*, *En jeu sur Xbox*, *Temps disponible*, *Bientôt écoulé ($\le 15\text{ min}$)*, *Temps écoulé (Bloquée / Alarme)*, *Heure du coucher*, *Console verrouillée (0 min)*, *Temps libre (Sans limite)*.
+   - Statut synthétique temps réel : *Prête à jouer*, *Console allumée*, *En jeu sur Xbox*, *Temps disponible*, *Bientôt écoulé (≤ 15 min)*, *Temps écoulé (Bloquée / Alarme)*, *Heure du coucher*, *Console verrouillée (0 min)*, *Temps libre (Sans limite)*.
 
 2. **Pilotage Instantané, Temps Bonus & Alimentation Console (Scénarios & Dashboard)** :
    - **Alimentation à distance (SmartGlass Cloud & Local UDP `5050`)** : commandes `Allumer la console (Wake)`, `Éteindre la console`, `Redémarrer la console`, `Console allumée`, `Joignable en local (UDP 5050)` et `Mode de communication`.
@@ -96,7 +96,7 @@ Les opérations suivantes nécessitent un accès Internet vers les serveurs offi
 | :--- | :--- | :--- |
 | **Appairage initial OAuth2 & Renouvellement périodique du jeton `XSTS`** | `login.live.com`, `user.auth.xboxlive.com`, `xsts.auth.xboxlive.com` | Le plugin ne bloque pas et bascule automatiquement en mode **`100% Local LAN (Hors-ligne)`** jusqu'au retour d'Internet. |
 | **Découverte Cloud des consoles éteintes** (Modèle exact, n° de série, version OS) | `xccs.xboxlive.com/lists/devices` | Remplacé par la découverte Broadcast UDP `5050` sur le LAN (pour les consoles allumées). |
-| **Extinction à distance (`Éteindre la console` / `TurnOff`) & Redémarrage (`Reboot`)** *(ainsi que l'extinction logicielle auto en fin de quota)* | `xccs.xboxlive.com/commands` + Canal local chiffré `UDP 5050` (`0xCC00` $\to$ `0x0039 PowerOff`) | En cas de coupure Internet, le plugin tente d'éteindre directement la console sur le réseau local `UDP 5050` via la session chiffrée SmartGlass (à l'aide du jeton `XSTS` en cache ou en mode anonyme si autorisé dans *Paramètres $\to$ Appareils et connexions $\to$ Fonctionnalités à distance*). |
+| **Extinction à distance (`Éteindre la console` / `TurnOff`) & Redémarrage (`Reboot`)** *(ainsi que l'extinction logicielle auto en fin de quota)* | `xccs.xboxlive.com/commands` + Canal local chiffré `UDP 5050` (`0xCC00` → `0x0039 PowerOff`) | En cas de coupure Internet, le plugin tente d'éteindre directement la console sur le réseau local `UDP 5050` via la session chiffrée SmartGlass (à l'aide du jeton `XSTS` en cache ou en mode anonyme si autorisé dans *Paramètres → Appareils et connexions → Fonctionnalités à distance*). |
 | **Nom du jeu actif en direct (*Presence*)** | `userpresence.xboxlive.com` | Affiche *« Session locale active »* (ou le dernier jeu en cache) tout en continuant de décompter le temps joué via le ping local `UDP 5050`. |
 | **Actualisation du catalogue de jeux, des jaquettes officielles & du profil Gamertag** | `titlehub.xboxlive.com`, `profile.xboxlive.com` & CDN `images-eds-ssl.xboxlive.com` | Conserve et affiche le dernier catalogue de jeux et profil Gamertag mis en cache localement. |
 | **Synchronisation bidirectionnelle avec le vrai Contrôle Parental Microsoft Family Safety** | `mobileaggregator.family.microsoft.com/api` (`/v2/roster`, `/v4/activityreport/deviceScreenTimeUsage`, `/v4/activityReport/appUsage`, `/v4/devicelimits/.../overrides`, `/v4/devicelimits/schedules`) | Lit le temps d'écran réel cumulé sur toutes les Xbox, le temps exact joué aujourd'hui par jeu et pilote le verrouillage/déblocage natif Microsoft Family Safety. En cas de coupure Internet, le moteur local prend le relais sans interruption. |
@@ -107,7 +107,7 @@ Les opérations suivantes nécessitent un accès Internet vers les serveurs offi
 
 Si votre foyer possède **plusieurs consoles Xbox** (ex. *Xbox Series X Salon* + *Xbox Series S Chambre*), le plugin propose deux paramètres dédiés sur chaque équipement :
 1. **Mode de quota de temps (`quotaMode`)** :
-   - **Quota familial partagé multi-Xbox + Microsoft Family Safety (par défaut)** : Le temps joué par votre enfant est **cumulé sur l'ensemble des consoles Xbox** (via l'API officielle *Microsoft Family Safety* `deviceScreenTimeUsage` et la politique familiale partagée). S'il joue $45\text{ min}$ au salon puis passe sur la Xbox de sa chambre, le compteur continue à $45\text{ min}$ et tout ajout de temps bonus (`+15/+30/+60 min`) ou verrouillage s'applique simultanément aux consoles et à Microsoft Family Safety.
+   - **Quota familial partagé multi-Xbox + Microsoft Family Safety (par défaut)** : Le temps joué par votre enfant est **cumulé sur l'ensemble des consoles Xbox** (via l'API officielle *Microsoft Family Safety* `deviceScreenTimeUsage` et la politique familiale partagée). S'il joue 45 min au salon puis passe sur la Xbox de sa chambre, le compteur continue à 45 min et tout ajout de temps bonus (`+15/+30/+60 min`) ou verrouillage s'applique simultanément aux consoles et à Microsoft Family Safety.
    - **Quota indépendant propre à cette console Xbox** : Chaque console gère son propre compteur et son propre quota indépendamment des autres consoles.
 2. **Filtrage des profils sur cette console (`profileFilterMode`)** :
    - **Tous les profils de la famille Microsoft / Xbox** (par défaut), ou **Uniquement les Gamertags listés** dans le champ *Profils Gamertag supplémentaires* si chaque enfant possède sa propre console dédiée.
@@ -116,8 +116,8 @@ Si votre foyer possède **plusieurs consoles Xbox** (ex. *Xbox Series X Salon* +
 
 ## Appairage Rapide Microsoft / Xbox via `microsoft.com/link` (Sans copie d'URL)
 
-1. Sur votre console Xbox (*Paramètres $\to$ Appareils et connexions $\to$ Fonctionnalités à distance*), vérifiez que l'option **« Activer les fonctionnalités à distance »** est cochée et que le mode d'alimentation est sur **Veille (Instant-On)** si vous souhaitez pouvoir l'allumer à distance.
-2. Dans Jeedom (*Plugins $\to$ Multimédia $\to$ Alt Contrôle Parental (Xbox)*), cliquez sur **Assistant Compte Microsoft / Xbox**.
+1. Sur votre console Xbox (*Paramètres → Appareils et connexions → Fonctionnalités à distance*), vérifiez que l'option **« Activer les fonctionnalités à distance »** est cochée et que le mode d'alimentation est sur **Veille (Instant-On)** si vous souhaitez pouvoir l'allumer à distance.
+2. Dans Jeedom (*Plugins → Multimédia → Alt Contrôle Parental (Xbox)*), cliquez sur **Assistant Compte Microsoft / Xbox**.
 3. Dans l'**Onglet 1 (Recommandé)**, cliquez sur **« 1. Générer mon Code d'Appairage & Ouvrir microsoft.com/link »** : un code à 8 caractères s'affiche (et est copié automatiquement) tandis que le portail officiel `https://www.microsoft.com/link` s'ouvre dans un nouvel onglet.
 4. Saisissez ou confirmez ce code sur `microsoft.com/link`, connectez-vous avec votre compte Microsoft associé à la console Xbox et acceptez *(aucune URL n'est à copier)*.
 5. Revenez dans Jeedom et cliquez sur **« 2. J'ai validé le code sur Microsoft - Découvrir mes Consoles Xbox »** : vos consoles sont automatiquement créées et synchronisées dans Jeedom !

@@ -5,7 +5,7 @@
 **Catégorie :** Lumière (`light`)  
 **Protocole :** API Locale **Govee LAN UDP** (`Multicast 239.255.255.250` ports `4001 / 4002 / 4003` + Trames binaires locales `ptReal`) + **OpenAPI v2 Govee** optionnelle (`openapi.api.govee.com`)  
 **Version :** `0.1.0-beta.12`  
-**Compatibilité :** Jeedom $\ge$ 4.2 (Luna, Atlas, Smart, Raspberry Pi, Docker, VM Debian 11 / 12, Python $\ge$ 3.9)
+**Compatibilité :** Jeedom ≥ 4.2 (Luna, Atlas, Smart, Raspberry Pi, Docker, VM Debian 11 / 12, Python ≥ 3.9)
 
 ---
 
@@ -34,7 +34,7 @@ Le plugin **Alt Éclairages, Rubans RGBIC & Ambiances (Govee) (`altGovee`)** per
 
 ## Prérequis, Compatibilités & Matériels Testés
 
-- **Plateforme Jeedom de référence :** Développements et validations réalisés sur box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire flash eMMC avec persistance en RAM `/tmp/jeedom/altGovee` préservant l'usure eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12).
+- **Plateforme Jeedom de référence :** Développements et validations réalisés sur box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire flash eMMC avec persistance en RAM `/tmp/jeedom/altGovee` préservant l'usure eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12).
 - **Prérequis réseau :**
   - Éclairages Govee connectés au même réseau local Wi-Fi (2,4 GHz) que Jeedom, avec l'option **« Contrôle LAN »** activée dans l'application mobile **Govee Home** (*Paramètres de l'appareil -> Contrôle LAN*).
   - Ports UDP locaux utilisés par le protocole Govee LAN : Multicast `239.255.255.250` port `4001` (découverte), port `4002` (écoute des réponses `scan` et `devStatus`) et port `4003` (envoi des commandes locales).
