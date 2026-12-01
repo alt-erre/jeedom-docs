@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.2.0-beta.2] - 2026-12-01
+
+- Correctif immédiat d'une erreur de chargement du plugin apparue sur la mise à jour `0.2.0-beta.1`.
+
 ## [0.2.0-beta.1] - 2026-12-01 (Première version Beta publique)
 
 - **Démon 100 % local ultra-léger (`< 15 Mo` de RAM)** : connexion directe en temps réel (WebSocket TLS local, port 443) aux passerelles **Tydom 1.0, Tydom 2.0, Tydom Home, Tydom Pro et Tywell** sans dépendance Cloud au quotidien (mode distant Delta Dore également pris en charge) et assistant intégré de récupération automatique des identifiants.
