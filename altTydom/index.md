@@ -34,7 +34,7 @@ Conçu **100 % en Python 3 natif asynchrone** (sans aucun binaire `.NET` lourd n
 
 ## 1. Prérequis, Passerelles & Matériels Testés
 
-- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom $\ge$ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python $\ge$ 3.9).
+- **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
 - **Prérequis réseau & authentification :**
   - Passerelle Delta Dore connectée au même réseau local que Jeedom (tunnel WebSocket TLS local port `443`, ou mode distant via `mediation.tydom.com`).
   - Mot de passe de connexion de la passerelle Tydom (récupérable automatiquement via l'assistant intégré à partir du compte Delta Dore) + Code PIN de la centrale d'alarme Tyxal+ si vous souhaitez piloter la mise en/hors service de l'alarme.
@@ -108,7 +108,7 @@ La section **« Association & Fusion de composants Tydom (Widget Combiné) »** 
 - **Zone de Chauffage / Radiateur Fil Pilote + Sonde de température/hygrométrie déportée + Contact(s) de fenêtre** :
   - Affichage de la température/hygrométrie de la sonde sur un radiateur fil pilote qui en est dépourvu et option de **coupure automatique en Hors-Gel** dès l'ouverture d'une fenêtre associée (avec retour automatique au mode précédent à la fermeture).
 - **Éclairage / Prise connectée + Détecteur de mouvement / luminosité ou sous-compteur d'énergie**.
-- **Synchronisation automatique des commandes sur l'équipement hôte** : toutes les informations des composants rattachés (`linked_open_1..3`, synthèse `linked_open_any`, `temperature`, `hygro`, `linked_motion`, `linked_brightness`, `energy_instant`, `energy_index`, `linked_light_state`, `linked_light_toggle`) sont automatiquement créées et tenues à jour en temps réel sur l'équipement principal pour vos scénarios Jeedom, historiques et passerelles vocales/Homebridge, avec option de masquage automatique des équipements secondaires sur le Dashboard.
+- **Synchronisation automatique des commandes sur l'équipement hôte** : toutes les informations des composants rattachés (`linked_open_1..3`, synthèse `linked_open_any`, `temperature`, `hygro`, `linked_motion`, `linked_brightness`, `energy_instant`, `energy_index`, `linked_light_state`, `linked_light_toggle`) sont automatiquement créées et tenues à jour en temps réel sur l'équipement principal pour vos scénarios Jeedom, historiques et passerelles vocales/Homebridge, avec **choix individuel des équipements associés à masquer** sur le Dashboard.
 
 ### Dashboard Global de Supervision (« Accueil → Alt Habitat & Domotique »)
 Le plugin intègre un **Dashboard dédié dans le menu Accueil de Jeedom** (`Accueil → Alt Habitat & Domotique (Delta Dore Tydom)`) offrant une vue d'ensemble esthétique et structurée de toute votre installation Delta Dore :

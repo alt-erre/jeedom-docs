@@ -5,7 +5,7 @@ Pour le suivi des pré-versions et correctifs en cours de test, consultez le [Ch
 
 ---
 
-## Version Stable 1.0.0 *(en préparation - actuellement en Beta `0.1.0-beta.30`)*
+## Version Stable 1.0.0 *(en préparation - actuellement en canal Beta)*
 
 Plugin permettant de piloter et superviser en temps réel tous les équipements domotiques Delta Dore et partenaires (K-Line, Bel'M) via une box Tydom 1.0, 2.0, Home, Pro ou Tywell (en 100 % Local LAN ou à distance) : volets roulants, BSO, stores, chauffage (fil pilote, chaudière, PAC, thermostats Tybox), éclairages, prises, ouvrants, portails, portes de garage, alarme Tyxal+, suivi énergétique Tywatt/Linky et scénarios.
 
