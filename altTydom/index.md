@@ -130,11 +130,12 @@ Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieuseme
   - [Alt Caméras & Sécurité (Arlo)](https://alt-erre.github.io/jeedom-docs/altArlo/) : armement de la vidéosurveillance extérieure.
   - [Alt Robot Vacuum (Roborock)](https://alt-erre.github.io/jeedom-docs/altRoborock/) : aspiration autonome pendant l'absence.
 
-### 2. Optimisation Énergétique & Autoconsommation Solaire
-- **Déclencheur** : Détection d'un surplus d'injection solaire photovoltaïque.
-- **Action & Synergie** : Dérivation du surplus d'injection solaire mesuré par Tydom vers la charge dynamique du véhicule électrique.
+### 2. Soirée Cinéma & Ambiance Tamisée au Salon
+- **Déclencheur** : Allumage du téléviseur, du lecteur multimédia ou du vidéoprojecteur en soirée.
+- **Action & Synergie** : Fermeture automatique des volets roulants du salon (tout en respectant la sécurité anti-collision si une baie vitrée est restée ouverte) et tamisage automatique des variateurs d'éclairage Tydom à 10 %.
 - **Plugins complémentaires associés** :
-  - [Alt Électromobilité & Charge (Tesla)](https://alt-erre.github.io/jeedom-docs/altTesla/) : stockage d'énergie solaire dans la batterie.
+  - [Alt Frame & Smart TV (Samsung)](https://alt-erre.github.io/jeedom-docs/altSamsungTv/) & [Alt Air Média](https://alt-erre.github.io/jeedom-docs/altAirMedia/) : détection automatique du lancement d'un film ou d'une série.
+  - [Alt Multiroom Audio (Sonos)](https://alt-erre.github.io/jeedom-docs/altSonos/) & [Alt AVR Control (Denon / Marantz)](https://alt-erre.github.io/jeedom-docs/altDenon/) : bascule automatique du son Home-Cinéma.
 
 ### 3. Régulation Thermique Estivale Automatisée
 - **Déclencheur** : Température intérieure élevée ou fort ensoleillement estival.
