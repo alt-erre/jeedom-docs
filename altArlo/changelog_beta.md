@@ -5,6 +5,13 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.55] - 2026-12-02
+
+- Rétablissement complet du flux vidéo Direct (Live) **24 IPS Natif** (ainsi que 12, 8 et 6 IPS) sur tous les supports (Mac, PC, iPhone, iPad et application mobile) sans bascule intempestive sur le mode secours « Clichés HD » :
+  - Correction de la négociation du flux vidéo direct auprès des serveurs Arlo et suppression d'un second ordre de réveil qui interrompait le flux tout juste ouvert sur la station SmartHub ;
+  - Correction du dialogue avec les serveurs vidéo Arlo lors de l'ouverture des pistes vidéo et renouvellement silencieux automatique du jeton au lancement d'un Direct après plus de 2 heures (toujours sans aucun envoi d'e-mail 2FA) ;
+  - Suppression de la mise en mémoire tampon du serveur web sur le flux vidéo continu afin d'assurer un affichage immédiat et fluide sur Safari (iOS, iPadOS, macOS), Chrome, Edge et Firefox.
+
 ## [0.1.0-beta.54] - 2026-12-01
 
 - Correction de l'adresse d'enregistrement du « Navigateur de Confiance 14 jours » auprès d'Arlo (`startPairingFactor` au lieu de `startPairing`, qui renvoyait une erreur 404 invisible et obligeait le démon à redemander un code 2FA par e-mail toutes les 2 heures).
