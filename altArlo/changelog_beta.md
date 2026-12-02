@@ -5,6 +5,12 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.56] - 2026-12-02
+
+- Passage du mode **24 IPS Natif** en **vrai flux vidéo matériel temps réel (`< 1 s` de latence)** sans ralentissement ni décalage par rapport au direct :
+  - Suppression du ré-encodage image par image côté box domotique (qui saturait le processeur, plafonnait la cadence sous 24 IPS et accumulait 10 à 25 secondes de retard au ralenti) au profit de la transmission directe du flux vidéo natif de la caméra décodé matériellement par l'écran (Mac, PC, iPhone, iPad, Android) ;
+  - Démarrage calé automatiquement sur l'instant présent du direct avec maintien continu de la synchronisation temps réel (`< 1 s`) et accélération du décodage sur les modes 12, 8 et 6 IPS.
+
 ## [0.1.0-beta.55] - 2026-12-02
 
 - Rétablissement complet du flux vidéo Direct (Live) **24 IPS Natif** (ainsi que 12, 8 et 6 IPS) sur tous les supports (Mac, PC, iPhone, iPad et application mobile) sans bascule intempestive sur le mode secours « Clichés HD » :
