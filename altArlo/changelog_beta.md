@@ -5,6 +5,13 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.57] - 2026-12-02
+
+- Suppression complète des saccades périodiques sur le flux vidéo **24 IPS Natif** :
+  - Calibrage intelligent du tampon de lecture vidéo sur l'intervalle réel des images clés des caméras Arlo afin d'assurer une lecture matérielle continue et parfaitement fluide (sans saut ni micro-gel toutes les 2 secondes) sur navigateur comme sur iPhone, iPad et Mac.
+- Fiabilisation du tout premier lancement du Direct (Live) à froid (notamment juste après une mise à jour ou lorsque la caméra sort d'une veille prolongée) :
+  - Allongement du délai d'accrochage initial pendant le réveil radio de la caméra, rafraîchissement préalable de la session avant le premier appel d'ouverture et relance automatique d'une nouvelle session vidéo directe une fois la caméra réveillée sans retomber sur le mode secours « Clichés HD ».
+
 ## [0.1.0-beta.56] - 2026-12-02
 
 - Passage du mode **24 IPS Natif** en **vrai flux vidéo matériel temps réel (`< 1 s` de latence)** sans ralentissement ni décalage par rapport au direct :
