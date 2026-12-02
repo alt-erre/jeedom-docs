@@ -5,6 +5,12 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.58] - 2026-12-02
+
+- Ajout du **son en direct** dans le mode **24 IPS Natif (Vidéo + Audio)** avec **zéro charge processeur supplémentaire** sur la box Jeedom :
+  - Transmission directe du flux audio natif de la caméra (décodé matériellement par votre navigateur, téléphone, tablette ou ordinateur, sans aucun ré-encodage sur la box domotique) et adaptation automatique si le microphone d'une caméra est désactivé ;
+  - Ajout d'un bouton **`Activer le son` / `Son actif`** dans la fenêtre Direct du Panel et du Widget Dashboard permettant d'activer ou couper l'écoute instantanément sans relancer le flux vidéo.
+
 ## [0.1.0-beta.57] - 2026-12-02
 
 - Suppression complète des saccades périodiques sur le flux vidéo **24 IPS Natif** :
