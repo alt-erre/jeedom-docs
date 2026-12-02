@@ -1,5 +1,12 @@
 # Changelog Beta - Alt Éclairages, Rubans RGBIC & Ambiances (Govee) (`altGovee`)
 
+## [0.1.0-beta.13] - 2026-12-02
+
+- **Alignement complet du design du Panneau d'Accueil (Menu Accueil) sur la charte Dark Glass / Light Glass v1.5 et sur le Widget Dashboard** :
+  - Harmonisation de l'en-tête, des boutons en pilule, des pastilles d'état réseau et des 4 tuiles récapitulatives cliquables (filtrage instantané par famille).
+  - Remplacement des listes déroulantes et curseurs blancs par des composants Dark Glass / Light Glass à remplissage progressif.
+  - Intégration sur chaque carte du panneau de l'ensemble des contrôles du widget : boutons ronds d'action rapide (`Power`, `Flash`, `Rafraîchir`, accès direct au `Studio GIF`), plafond dynamique `Max %`, couleur unie + 4 blancs (`2200K` à `6500K`), Studio RGBIC 3 zones, Ambiances, Scènes Govee, Scènes DIY et Mode Musical avec retour visuel immédiat sans rechargement de page.
+
 ## [0.1.0-beta.12] - 2026-11-29
 
 - **Optimisation critique des mises à jour et de la charge système sur box Jeedom (Luna / Atlas / Smart)** :

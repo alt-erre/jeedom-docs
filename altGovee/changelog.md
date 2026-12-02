@@ -5,7 +5,7 @@ Pour le suivi des pré-versions et correctifs en cours de test, consultez le [Ch
 
 ---
 
-## Version Stable 1.0.0 *(en préparation - actuellement en Beta `0.1.0-beta.12`)*
+## Version Stable 1.0.0 *(en préparation - actuellement en Beta `0.1.0-beta.13`)*
 
 Plugin permettant de découvrir, piloter et superviser en local tous les éclairages connectés et décorations matricielles Govee via l'API LAN UDP (ports `4001/4002/4003`), les trames locales `ptReal` et l'OpenAPI v2 optionnelle : rideaux matriciels Govee Curtain Lights Pro (`30×32 = 960 LEDs` par panneau, y compris groupes assemblés de 2 ou 3 rideaux jusqu'à `2880 LEDs` en `90×32`), rubans RGBIC, néons flexibles, panneaux muraux Glide/Hexa, rétroéclairages TV Envisual/DreamView et lampadaires Lyra.
 
