@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.11] - 2026-12-05
+
+- Meilleure résilience aux micro-coupures Internet ou DNS (nouvelles tentatives automatiques et suppression des alertes intempestives dans le centre de messages Jeedom lors d'incidents réseau passagers).
+
 ## [0.1.0-beta.10] - 2026-11-08
 
 - Amélioration de la lisibilité et des contrastes du thème clair (Blanc / Light Glass) sur les widgets.
