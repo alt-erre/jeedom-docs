@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.17] - 2026-12-05
+
+- Correction du design des widgets sous thème clair Jeedom (listes déroulantes sombres lisibles, curseur de luminosité affiné, boutons et pastilles de couleur arrondis).
+
 ## [0.1.0-beta.16] - 2026-11-23
 
 - Ajout du sélecteur rapide de plafond de luminosité (`Max 10%` à `Max 70%` / `Max 100%`) directement en bout de barre de luminosité sur le widget Dashboard des lampes, Hue Play, pièces et zones.
