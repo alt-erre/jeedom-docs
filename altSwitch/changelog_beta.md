@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.12] - 2026-12-05
+
+- Correction d'une perte de connexion avec les serveurs Nintendo suite à une mise à jour imposée de l'application officielle Contrôle Parental Nintendo Switch, avec adaptation automatique en cas de future évolution serveur.
+
 ## [0.1.0-beta.11] - 2026-11-08
 
 - Amélioration de la lisibilité et des contrastes du thème clair (Blanc / Light Glass) sur les widgets.
