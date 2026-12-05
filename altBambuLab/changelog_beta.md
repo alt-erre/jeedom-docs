@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.13] - 2026-12-05
+
+- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
+
 ## [0.1.0-beta.12] - 2026-11-12
 
 - Extraction automatique du poids de filament, du coût estimé en euros et de la hauteur de couche depuis les fichiers `.3mf`, avec suivi des statistiques cumulées d'impression.

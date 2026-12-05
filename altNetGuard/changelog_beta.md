@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.13] - 2026-12-05
+
+- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
+
 ## [0.1.0-beta.12] - 2026-12-02
 
 - Correction des couleurs et des contrastes du Panel de supervision (suppression des lignes claires illisibles sous le thème clair de Jeedom, harmonisation des badges IP/MAC, des boutons et de la barre de recherche) et ajout d'un sélecteur Mode Sombre / Mode Clair.

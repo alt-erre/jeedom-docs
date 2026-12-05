@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.29] - 2026-12-05
+
+- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
+
 ## [0.1.0-beta.28] - 2026-11-25
 
 - Correction d'une erreur de doublon de nom (`Duplicate entry`) lors de la sauvegarde d'un téléviseur ou vidéoprojecteur découvert dans une pièce où un équipement d'un autre plugin porte déjà le même nom.

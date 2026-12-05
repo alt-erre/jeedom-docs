@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.59] - 2026-12-05
+
+- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
+
 ## [0.1.0-beta.58] - 2026-12-02
 
 - Ajout du **son en direct** dans le mode **24 IPS Natif (Vidéo + Audio)** avec **zéro charge processeur supplémentaire** sur la box Jeedom :

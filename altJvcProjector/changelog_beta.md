@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.21] - 2026-12-05
+
+- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
+
 ## [0.1.0-beta.20] - 2026-11-18
 
 - Correction de la mise à jour en temps réel du widget Dashboard et Mobile : toutes les informations, bascules, listes déroulantes, curseurs et états grisés se mettent désormais à jour automatiquement en direct sans avoir à recharger la page.

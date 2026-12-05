@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.4] - 2026-12-05
+
+- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
+
 ## [0.1.0-beta.3] - 2026-11-14
 
 - Correction de la récupération et de l'affichage de l'horaire de rendez-vous (`RDV`) sur les entraînements, matchs et tournois dans le widget et le Kiosk TV.

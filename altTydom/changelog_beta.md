@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.2.0-beta.4] - 2026-12-05
+
+- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
+
 ## [0.2.0-beta.3] - 2026-12-01
 
 - **Masquage au choix par composant associé dans les Widgets Combinés** : vous pouvez désormais cocher individuellement quels équipements associés doivent être masqués sur le Dashboard Jeedom et dans le Dashboard Tydom (par exemple masquer les contacts de vantaux K-Line tout en gardant visibles le Thermostat ou l'Éclairage associé). Les Thermostats et Éclairages précédemment masqués par l'ancienne option globale sont automatiquement réaffichés lors de la mise à jour.

@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.18] - 2026-12-05
+
+- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
+
 ## [0.1.0-beta.17] - 2026-12-05
 
 - Correction du design des widgets sous thème clair Jeedom (listes déroulantes sombres lisibles, curseur de luminosité affiné, boutons et pastilles de couleur arrondis).
