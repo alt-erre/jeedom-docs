@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.13] - 2026-12-05
+
+- Correction du rendu visuel du curseur « Limite quotidienne » sur le widget Dashboard (piste fine colorée et poignée ronde homogène sur Safari, Chrome et Firefox).
+
 ## [0.1.0-beta.12] - 2026-12-05
 
 - Correction d'une perte de connexion avec les serveurs Nintendo suite à une mise à jour imposée de l'application officielle Contrôle Parental Nintendo Switch, avec adaptation automatique en cas de future évolution serveur.
