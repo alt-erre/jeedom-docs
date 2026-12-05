@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.16] - 2026-12-05
+
+- Extension des paliers du sélecteur de volume maximum sur le widget Dashboard de 0 % à 100 % par pas de 5 %.
+
 ## [0.1.0-beta.15] - 2026-11-12
 
 - Ajout du réglage de la luminosité de l'écran en façade de l'amplificateur (Lumineux, Tamisé, Éteint) avec bouton rapide sur le widget.
