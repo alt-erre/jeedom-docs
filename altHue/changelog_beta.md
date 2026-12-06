@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.19] - 2026-12-06
+
+- Correction d'un bug lors du changement d'effet dynamique sur le widget qui forçait l'effet « Bougie » après plusieurs sélections successives.
+
 ## [0.1.0-beta.18] - 2026-12-05
 
 - Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
