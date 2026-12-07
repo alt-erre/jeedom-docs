@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.16] - 2026-12-07
+
+- Correction d'une erreur au redémarrage du démon lorsque le port local était encore en cours de libération, et amélioration de la propreté de l'arrêt du service.
+
 ## [0.1.0-beta.15] - 2026-12-07
 
 - Optimisation de la vérification périodique de l'état du démon (réduction importante de la charge CPU toutes les 5 minutes, notamment sur Jeedom Luna).
