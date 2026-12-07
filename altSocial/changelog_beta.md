@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.11] - 2026-12-07
+
+- Allègement supplémentaire des tâches planifiées pour réduire encore davantage le temps d'exécution et les accès disque/base de données sur Jeedom Luna.
+
 ## [0.1.0-beta.10] - 2026-12-07
 
 - Optimisation majeure des performances sur Jeedom Luna : les actualisations périodiques s'exécutent désormais en arrière-plan à priorité réduite sans bloquer les tâches planifiées Jeedom, et la collecte des chaînes YouTube a été accélérée.
