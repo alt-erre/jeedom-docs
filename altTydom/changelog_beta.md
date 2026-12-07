@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.2.0-beta.5] - 2026-12-07
+
+- **Compatibilité améliorée avec le plugin officiel Thermostat** : maintien automatique de la date de relevé des sondes et thermostats dont la température reste stable plus de 2 heures (lecture légère du cache mémoire de la box Tydom toutes les 45 minutes, sans solliciter la radio ni les piles, tout en continuant à signaler toute perte réelle de sonde).
+
 ## [0.2.0-beta.4] - 2026-12-05
 
 - Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
