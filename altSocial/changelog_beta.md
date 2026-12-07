@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.10] - 2026-12-07
+
+- Optimisation majeure des performances sur Jeedom Luna : les actualisations périodiques s'exécutent désormais en arrière-plan à priorité réduite sans bloquer les tâches planifiées Jeedom, et la collecte des chaînes YouTube a été accélérée.
+
 ## [0.1.0-beta.9] - 2026-12-05
 
 - Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
