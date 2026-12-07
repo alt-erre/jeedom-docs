@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.16] - 2026-12-07
+
+- Optimisation majeure de la consommation CPU et mémoire RAM du démon local (interrogation adaptative veille/activité, envoi strict par delta vers Jeedom et allègement des bibliothèques chargées en mémoire).
+
 ## [0.1.0-beta.15] - 2026-12-07
 
 - Optimisation de la vérification périodique de l'état du démon (réduction importante de la charge CPU toutes les 5 minutes, notamment sur Jeedom Luna).
