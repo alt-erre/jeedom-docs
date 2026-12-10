@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.22] - 2026-12-10
+
+- Affichage propre des sources HomePod sur le widget (**`Apple Music`** au lieu de `AirMusic` et **`AirPlay`** au lieu de `com.apple.tvairplayd`).
+
 ## [0.1.0-beta.21] - 2026-12-10
 
 - Correction de l'ajout et du retrait d'enceintes AirPlay 2 depuis le widget Dashboard (validation de la liste déroulante par Jeedom et résolution fiable de l'identifiant UUID AirPlay 2 de chaque HomePod).
