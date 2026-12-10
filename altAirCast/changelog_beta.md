@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.27] - 2026-12-11
+
+- Ajout d'une vérification du titre en mémoire avant la reprise automatique sur HomePod / Apple TV : recale la position si la file a été conservée, et évite de lancer un morceau aléatoire Apple Music si le HomePod a vidé sa file après le son.
+
 ## [0.1.0-beta.26] - 2026-12-10
 
 - Ajout de la pause et reprise automatique de la lecture après un son ou une annonce vocale TTS (Webradios en cours et lecture autonome sur HomePod / Apple TV, activable par Zone).
