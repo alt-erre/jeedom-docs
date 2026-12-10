@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.26] - 2026-12-10
+
+- Ajout de la pause et reprise automatique de la lecture après un son ou une annonce vocale TTS (Webradios en cours et lecture autonome sur HomePod / Apple TV, activable par Zone).
+
 ## [0.1.0-beta.25] - 2026-12-05
 
 - Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
