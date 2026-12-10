@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.2.0-beta.7] - 2026-12-10
+
+- **Correctif final fraîcheur température (plugin officiel Thermostat)** : propage désormais également la mise à jour vers les écouteurs Jeedom et la date de valeur lors du rafraîchissement léger toutes les 45 minutes, même lorsque la température n'a pas varié d'un dixième de degré.
+
 ## [0.2.0-beta.6] - 2026-12-10
 
 - **Correctif fraîcheur température (plugin officiel Thermostat)** : garantit désormais la mise à jour effective de la date de collecte Jeedom lorsque la température d'une pièce reste parfaitement stable pendant plus de 2 heures, éliminant les fausses alertes « 120 minutes ».
