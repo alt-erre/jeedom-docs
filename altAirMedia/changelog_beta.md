@@ -5,6 +5,12 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.19] - 2026-12-10
+
+- Affichage de la source active (*Apple Music*, *Podcasts*, *AirPlay*…) sur les HomePod (avec badge et vignette dédiés).
+- Remontée en temps réel et pilotage du groupement Multiroom AirPlay 2 (liste des enceintes groupées, ajout/retrait d'enceintes et badge Multiroom sur le widget).
+- Ajout des boutons de saut rapide `-15 s` / `+15 s` (Dashboard & Mobile) et amélioration de l'application du plafond de volume sur les HomePod au repos.
+
 ## [0.1.0-beta.18] - 2026-12-10
 
 - Élimination des avertissements répétitifs dans le journal du démon en mode « Défaut » (jaquettes absentes et réponses RTSP non sollicitées) et réduction des requêtes réseau inutiles sur les flux sans pochette.
