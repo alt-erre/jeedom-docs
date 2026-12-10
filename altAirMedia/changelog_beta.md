@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.18] - 2026-12-10
+
+- Élimination des avertissements répétitifs dans le journal du démon en mode « Défaut » (jaquettes absentes et réponses RTSP non sollicitées) et réduction des requêtes réseau inutiles sur les flux sans pochette.
+
 ## [0.1.0-beta.17] - 2026-12-07
 
 - Optimisation de la vérification périodique de l'état du démon (réduction importante de la charge CPU toutes les 5 minutes, notamment sur Jeedom Luna).
