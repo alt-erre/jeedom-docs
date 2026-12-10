@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.24] - 2026-12-10
+
+- Correction de l'affichage *« En attente de lecture »* sous le titre d'un morceau en cours de lecture lorsque l'artiste n'est pas renseigné.
+
 ## [0.1.0-beta.23] - 2026-12-10
 
 - Propagation en temps réel de l'état de groupement Multiroom AirPlay 2 sur les widgets des enceintes de destination (badge Multiroom ambré et liste des enceintes groupées visibles aussi sur le HomePod couplé, avec retrait possible depuis l'un ou l'autre).
