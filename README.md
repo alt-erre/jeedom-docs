@@ -13,7 +13,7 @@ Tous les plugins suivent notre [Politique de Numérotation de Version (SemVer)](
 | Plugin | ID Market | Catégorie | Version actuelle | Canal | Liens rapides |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | **Alt Diffusion, Sons & Multiroom (AirPlay)** | `altAirCast` | Multimédia | `0.1.0-beta.24` | `Beta` | [Documentation](altAirCast/) · [Changelog Stable](altAirCast/changelog) · [Changelog Beta](altAirCast/changelog_beta) |
-| **Alt Air Média** | `altAirMedia` | Multimédia | `0.1.0-beta.22` | `Beta` | [Documentation](altAirMedia/) · [Changelog Stable](altAirMedia/changelog) · [Changelog Beta](altAirMedia/changelog_beta) |
+| **Alt Air Média** | `altAirMedia` | Multimédia | `0.1.0-beta.23` | `Beta` | [Documentation](altAirMedia/) · [Changelog Stable](altAirMedia/changelog) · [Changelog Beta](altAirMedia/changelog_beta) |
 | **Alt Caméras & Sécurité (Arlo)** | `altArlo` | Sécurité | `0.1.0-beta.58` | `Beta` | [Documentation](altArlo/) · [Changelog Stable](altArlo/changelog) · [Changelog Beta](altArlo/changelog_beta) |
 | **Alt Print 3D (Bambu Lab)** | `altBambuLab` | Objets connectés | `0.1.0-beta.12` | `Beta` | [Documentation](altBambuLab/) · [Changelog Stable](altBambuLab/changelog) · [Changelog Beta](altBambuLab/changelog_beta) |
 | **Alt Audio (Cambridge)** | `altCambridgeAudio` | Multimédia | `0.1.0-beta.16` | `Beta` | [Documentation](altCambridgeAudio/) · [Changelog Stable](altCambridgeAudio/changelog) · [Changelog Beta](altCambridgeAudio/changelog_beta) |
