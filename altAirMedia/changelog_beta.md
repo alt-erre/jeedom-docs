@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.20] - 2026-12-10
+
+- Ajout d'un bouton et d'un panneau interactif **Multiroom AirPlay 2** directement sur le widget Dashboard pour voir les enceintes groupées et ajouter/retirer une enceinte en 1 clic (avec rafraîchissement automatique du cache widget).
+
 ## [0.1.0-beta.19] - 2026-12-10
 
 - Affichage de la source active (*Apple Music*, *Podcasts*, *AirPlay*…) sur les HomePod (avec badge et vignette dédiés).
