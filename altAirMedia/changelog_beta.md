@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.25] - 2026-12-10
+
+- Filtrage intelligent du panneau Multiroom AirPlay 2 : le menu *« Retirer une enceinte »* n'affiche plus que les enceintes actuellement couplées (masqué si autonome) et *« Ajouter une enceinte »* masque celles déjà dans le groupe.
+
 ## [0.1.0-beta.24] - 2026-12-10
 
 - Correction de l'affichage *« En attente de lecture »* sous le titre d'un morceau en cours de lecture lorsque l'artiste n'est pas renseigné.
