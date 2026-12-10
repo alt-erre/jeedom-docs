@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.2.0-beta.6] - 2026-12-10
+
+- **Correctif fraîcheur température (plugin officiel Thermostat)** : garantit désormais la mise à jour effective de la date de collecte Jeedom lorsque la température d'une pièce reste parfaitement stable pendant plus de 2 heures, éliminant les fausses alertes « 120 minutes ».
+
 ## [0.2.0-beta.5] - 2026-12-07
 
 - **Compatibilité améliorée avec le plugin officiel Thermostat** : maintien automatique de la date de relevé des sondes et thermostats dont la température reste stable plus de 2 heures (lecture légère du cache mémoire de la box Tydom toutes les 45 minutes, sans solliciter la radio ni les piles, tout en continuant à signaler toute perte réelle de sonde).
