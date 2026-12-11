@@ -62,14 +62,16 @@ for plugin in "${PLUGINS[@]}"; do
   echo "Synchronisé : $plugin -> jeedom-docs/$plugin/{index.md,changelog.md,changelog_beta.md}"
 done
 
-# Génère également le manifeste public versions.json (versions courantes par ID de plugin)
-python3 - "$WORKSPACE_ROOT" "$DOCS_ROOT/versions.json" <<'PYEOF'
+# Génère également le manifeste public versions.json et met à jour les versions dans README.md
+python3 - "$WORKSPACE_ROOT" "$DOCS_ROOT/versions.json" "$DOCS_ROOT/README.md" <<'PYEOF'
 import json
 import os
+import re
 import sys
 
 workspace_root = sys.argv[1]
 out_path = sys.argv[2]
+readme_path = sys.argv[3]
 plugins = [
     "altAirCast", "altAirMedia", "altArlo", "altBambuLab", "altCambridgeAudio", "altCellular",
     "altDenon", "altEducartable", "altGovee", "altHue", "altIos", "altJvcProjector",
@@ -98,4 +100,32 @@ with open(out_path, "w", encoding="utf-8") as f:
     json.dump(versions, f, indent=2, ensure_ascii=False)
     f.write("\n")
 print(f"Généré : {out_path} ({len(versions)} plugins)")
+
+if os.path.isfile(readme_path):
+    with open(readme_path, "r", encoding="utf-8") as f:
+        readme_text = f.read()
+
+    updated = 0
+    def replace_row(match):
+        global updated
+        prefix, plugin_id, mid, old_ver, between, old_canal, suffix = match.groups()
+        new_ver = versions.get(plugin_id)
+        if not new_ver:
+            return match.group(0)
+        new_canal = "Beta" if "-beta" in new_ver else "Stable"
+        if old_ver != new_ver or old_canal != new_canal:
+            updated += 1
+        return f"{prefix}`{plugin_id}`{mid}`{new_ver}`{between}`{new_canal}`{suffix}"
+
+    pattern = re.compile(
+        r"^(\|\s*\*\*[^|]+\*\*\s*\|\s*)`([^`]+)`(\s*\|\s*[^|]+\|\s*)`([^`]+)`(\s*\|\s*)`([^`]+)`(\s*\|.*)$",
+        re.MULTILINE,
+    )
+    new_readme = pattern.sub(replace_row, readme_text)
+    if new_readme != readme_text:
+        with open(readme_path, "w", encoding="utf-8") as f:
+            f.write(new_readme)
+        print(f"Mis à jour : {readme_path} ({updated} ligne(s) actualisée(s))")
+    else:
+        print(f"À jour : {readme_path}")
 PYEOF

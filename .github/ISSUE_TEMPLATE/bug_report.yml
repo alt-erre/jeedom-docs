@@ -22,6 +22,7 @@ body:
         - "altCellular (Alt Téléphonie, MMS & Portail GSM)"
         - "altDenon (Alt AVR Control - Denon & Marantz / HEOS)"
         - "altEducartable (Alt Vie Scolaire - Educartable / Edumoov)"
+        - "altGovee (Alt Éclairages, Rubans RGBIC & Ambiances - Govee)"
         - "altHue (Alt Éclairage & Ambiance - Philips Hue)"
         - "altIos (Alt Contrôle Parental - iPhone & iPad)"
         - "altJvcProjector (Alt Ciné Projector - JVC D-ILA)"
