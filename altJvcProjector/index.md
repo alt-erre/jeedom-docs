@@ -16,6 +16,16 @@ Le plugin **Alt JVC Projector (`altJvcProjector`)** permet de piloter et supervi
 - **Série Z1 & Série X :** **DLA-Z1** (`RS4500`), **DLA-X5000 / X7000 / X9000 / X5900 / X7900 / X9900**
 
 ---
+
+## Aperçu du Widget Dashboard & Page Jeedom Market
+
+![Présentation du plugin Alt Ciné Projector (JVC D-ILA) - Widget Dark Glass, Contrôle PJTalk & Garde-fous Matériels](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altJvcProjector/assets/altJvcProjector_market_01_widget_overview.png)
+
+*Widget Dashboard Dark Glass (état Veille avec verrouillage automatique des commandes indisponibles) :*
+
+![Widget Dashboard Alt Ciné Projector (JVC DLA-NZ9)](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altJvcProjector/assets/altJvcProjector_widget_01_dashboard.png)
+
+---
 ### 🌟 Atouts Exclusifs & Architecture Différenciante
 
 - **Authentification native chiffrée SHA-256 PJTalk (100 % local)** : prise en charge native du handshake chiffré SHA-256 (`password` + `JVCKWPJ`) introduit sur les séries Laser **DLA-NZ9 / NZ8 / NZ7 / NP5 / NZ900 / NZ800** (ainsi que NX/N/X), fonctionnant intégralement en réseau local sans dépendance externe.
