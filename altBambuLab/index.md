@@ -27,6 +27,16 @@ Dans la continuité des plugins `altSiemens`, `altCambridgeAudio`, `altJvcProjec
 
 ---
 
+## Aperçu des Widgets (Dashboard Dark Glass)
+
+![Vue d'ensemble des widgets Alt Print 3D (Bambu Lab) : Supervision AMS, Caméra P1S et Maintenance MicroSD](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altBambuLab/assets/altBambuLab_market_01_widgets_overview.png)
+
+| Vue Principale & AMS (4 Bobines) | Tiroir Caméra P1S (Port 6000 TLS) | Tiroir Maintenance, Jogging & MicroSD `.3mf` |
+| :---: | :---: | :---: |
+| ![Widget principal Alt Print 3D (Bambu Lab)](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altBambuLab/assets/altBambuLab_widget_01_principal.png) | ![Widget caméra P1S Alt Print 3D (Bambu Lab)](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altBambuLab/assets/altBambuLab_widget_02_camera.png) | ![Widget maintenance et MicroSD Alt Print 3D (Bambu Lab)](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altBambuLab/assets/altBambuLab_widget_03_maintenance_sd.png) |
+
+---
+
 ## Prérequis, Compatibilités & Matériels Testés
 
 - **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
