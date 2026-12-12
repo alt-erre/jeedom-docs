@@ -16,6 +16,12 @@ Conçu dans la même philosophie que le plugin `altDenon`, il offre le choix ent
 
 ---
 
+## Aperçu du Widget Dashboard
+
+![Aperçu du widget Dashboard Alt Audio (Cambridge)](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altCambridgeAudio/assets/altCambridgeAudio_market_01_widget_dashboard.png)
+
+---
+
 ## Prérequis, Compatibilités & Matériels Testés
 
 - **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
