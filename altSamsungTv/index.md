@@ -17,6 +17,13 @@ Conçu dans la même philosophie et la même architecture qu'`altCambridgeAudio`
 
 ---
 
+### 📸 Aperçu de l'Interface & des Fonctionnalités Clés
+
+![Widget Dashboard Dark Glass Alt Frame & Smart TV (Samsung) : 3 états TV/Art/Veille, télécommande, plafond volume et Studio Galerie](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altSamsungTv/assets/altSamsungTv_market_01_widget_dashboard.png)
+*Widget « Dark Glass » (ici thème Ambre) : pilotage des 3 états (TV / Mode Art / Veille), détection d'orientation Paysage/Portrait, télécommande complète, volume UPnP plafonné et Studio Galerie The Frame (téléversement 4K, renommage, suppression, passe-partout, luminosité, teinte et diaporama).*
+
+---
+
 ## Prérequis, Compatibilités & Matériels Testés
 
 - **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
