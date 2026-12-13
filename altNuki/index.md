@@ -19,6 +19,16 @@
 
 ---
 
+## Aperçu des Widgets (Dashboard Dark Glass)
+
+![Vue d'ensemble des widgets Alt Serrure & Accès (Nuki) : Serrure Smart Lock, Clavier Keypad & Pavé PIN](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altNuki/assets/altNuki_market_01_widgets_overview.png)
+
+| Widget Serrure Nuki Smart Lock | Widget Clavier Nuki Keypad & Pavé PIN |
+| :---: | :---: |
+| ![Widget Serrure Nuki Smart Lock](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altNuki/assets/altNuki_widget_01_smartlock.png) | ![Widget Clavier Nuki Keypad et Pavé PIN](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altNuki/assets/altNuki_widget_02_keypad.png) |
+
+---
+
 ## Prérequis, Compatibilités & Matériels Testés
 
 - **Plateforme Jeedom de référence :** La majorité des tests et développements ont été réalisés en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (ARM64, 2 Go de RAM, mémoire eMMC). Compatible avec **Jeedom ≥ 4.2** (Luna, Atlas, Smart, Raspberry Pi, VM et Docker sous Debian 11 / 12, Python ≥ 3.9).
