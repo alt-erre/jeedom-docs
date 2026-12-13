@@ -69,36 +69,75 @@ Le plugin est spécialement conçu pour préserver le processeur, les **2 Go de 
 
 ---
 
-## 4. Commandes Disponibles par Équipement
+## 4. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
 
-| Commande (`logicalId`) | Type | Description |
-| :--- | :---: | :--- |
-| `refresh` | `action / other` | Actualise immédiatement les passages et l'état du trafic |
-| `online` | `info / binary` | État de joignabilité de la source Open Data (`1` = OK, `0` = erreur) |
-| `last_sync` | `info / string` | Heure de la dernière actualisation (`HH:MM:SS`) |
-| `network_name` | `info / string` | Nom du réseau ou de la métropole |
-| `stop_name` | `info / string` | Nom de l'arrêt ou de la station VLS |
-| `transport_mode` | `info / string` | Mode (`Métro`, `TEOR / BHNS`, `Tramway`, `Bus`, `Vélos Libre-Service`...) |
-| `line_badge` | `info / string` | Indice court de la ligne (`M`, `T1`, `F2`, `VLS`...) |
-| `next_1_min` | `info / numeric` | Délai avant le prochain passage en minutes (`0` = à l'approche, `-1` = fin de service) |
-| `next_1_time` | `info / string` | Heure estimée du prochain passage (`HH:MM`) |
-| `next_1_destination` | `info / string` | Direction / Terminus du prochain passage |
-| `next_1_line` | `info / string` | Ligne du prochain passage |
-| `next_1_realtime` | `info / binary` | `1` si calculé en temps réel GPS/SAE, `0` si horaire théorique |
-| `next_1_delay_min` | `info / numeric` | Écart en minutes par rapport à l'horaire théorique |
-| `next_1_human` | `info / string` | Texte court prêt pour affichage (`À l'approche`, `4 min`, `Fin de service`) |
-| `next_2_min` / `next_2_time` / `next_2_destination` | `info` | Délai, heure et direction du 2e passage |
-| `next_3_min` / `next_3_time` | `info` | Délai et heure du 3e passage |
-| `traffic_status` | `info / string` | État du trafic (`Normal`, `Info trafic`, `Perturbé` ou état station VLS) |
-| `disruption_active` | `info / binary` | `1` lorsqu'une perturbation ou alerte est active sur la ligne / l'arrêt |
-| `alerts_count` / `last_alert_title` | `info` | Nombre d'alertes actives et intitulé de la principale alerte |
-| `bikes_available` / `ebikes_available` / `mechanical_bikes` / `docks_available` | `info / numeric` | Disponibilité temps réel pour les stations VLS (`GBFS` : Lovélo, Vélib'...) |
-| `tts_summary` | `info / string` | Phrase vocale complète prête à diffuser en TTS dans un scénario Jeedom |
+Dans vos scénarios Jeedom, appelez chaque commande par son **nom français exact** via `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** : utilisables en **déclencheurs** (ex. `#[Entrée][Métro Théâtre des Arts][Perturbation en cours]# == 1` ou `#[Entrée][Station Lovélo Palais][Vélos électriques (VAE)]# == 0`) et dans vos conditions **`SI`** (ex. `#[Entrée][Tram T1][Prochain passage (délai)]# >= 0 ET #[Entrée][Tram T1][Prochain passage (délai)]# <= 4`).
+- **Commande `action`** : `#[Objet][Équipement][Rafraîchir]#` dans un bloc **`ACTION`** pour actualiser immédiatement les passages ou les bornes disponibles juste avant une annonce vocale.
+
+Le plugin distingue **2 types d'équipements** configurés via l'Assistant Ville / Arrêt (`equipmentMode`) :
+1. **Arrêt / Ligne de Transports en Commun (`equipmentMode = stop`)** : suivi d'une ligne/direction précise ou d'un panneau multimodal complet (Métro, Tramway, TEOR / BHNS, Bus, RER, Train, Navette).
+2. **Station Vélos Libre-Service (`equipmentMode = bikeshare`)** : suivi temps réel d'une station VLS / `GBFS` (*Vélib'*, *Lovélo Rouen*, *Vélo'v*, *VCub*, *STAR Vélo*, *Bicloo*...).
+
+### Socle Commun aux 2 Types d'Équipements (Statut, Identité & Annonce Vocale TTS)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Rafraîchir** | `refresh` | `action / other` | Force l'actualisation immédiate des prochains passages, de l'info trafic ou de la disponibilité des vélos de l'équipement. |
+| **En ligne** | `online` | `info / binary` | `1` si la source Open Data (`GTFS-RT`, `SIRI-Lite`, `GBFS`) répond correctement, `0` en cas d'indisponibilité réseau. |
+| **Dernière actualisation** | `last_sync` | `info / string` | Heure de la dernière synchronisation appliquée (`HH:MM:SS`). |
+| **Réseau / Métropole** | `network_name` | `info / string` | Nom de l'opérateur ou de la métropole (ex. `Réseau Astuce - Rouen`, `Île-de-France Mobilités`, `Lovélo Rouen`). |
+| **Nom de l'arrêt / station** | `stop_name` | `info / string` | Nom officiel de l'arrêt de transport ou de la station VLS. |
+| **Mode de transport** | `transport_mode` | `info / string` | Mode suivi (`Métro`, `Tramway`, `TEOR / BHNS`, `Bus`, `Train / RER`, `Vélos Libre-Service`...). |
+| **Indice de ligne** | `line_badge` | `info / string` | Indice court de la ligne suivie (`M`, `T1`, `F2`, `14`, `RER A`, ou `VLS` sur une station vélo). |
+| **Couleur officielle ligne** | `line_color` | `info / string` | Code couleur hexadécimal officiel `#RRGGBB` de la ligne (masqué par défaut ; idéal pour piloter la couleur d'un ruban LED ou d'une ampoule connectée). |
+| **Résumé vocal (TTS)** | `tts_summary` | `info / string` | Phrase naturelle complète prête à diffuser en synthèse vocale TTS (prochains départs + alertes trafic sur un arrêt TC, ou vélos électriques/mécaniques + bornes libres sur une station VLS). |
+
+### Type 1 - Arrêt / Ligne de Transports en Commun (Métro, Tramway, Bus, BHNS, RER, Train)
+
+Ces commandes alimentent les horaires temps réel / théoriques des 3 prochains passages ainsi que la surveillance des perturbations réseau sur tout équipement en mode `stop` :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Prochain passage (délai)** | `next_1_min` | `info / numeric` | Temps d'attente avant le 1er départ en `min` (`0` = à l'approche / à quai, `-1` = fin de service ou aucun passage prévu). Attention : tester `>= 0` dans vos conditions `SI` avant `<= N`. |
+| **Prochain passage (heure)** | `next_1_time` | `info / string` | Heure estimée du 1er passage au format `HH:MM`. |
+| **Prochain passage (direction)** | `next_1_destination` | `info / string` | Terminus / direction du 1er véhicule attendu. |
+| **Prochain passage (ligne)** | `next_1_line` | `info / string` | Indice de ligne du 1er véhicule (particulièrement utile sur un arrêt configuré en panneau multimodal). |
+| **Temps réel actif** | `next_1_realtime` | `info / binary` | `1` si l'horaire provient d'une prédiction GPS / SAE temps réel (`GTFS-RT` / `SIRI`), `0` s'il s'agit du repli sur l'horaire théorique local. |
+| **Retard estimé** | `next_1_delay_min` | `info / numeric` | Écart en `min` par rapport à l'horaire théorique (`0` = à l'heure, `> 0` = minutes de retard). |
+| **Prochain passage (texte)** | `next_1_human` | `info / string` | Libellé court prêt à afficher (`À l'approche`, `4 min`, `Fin de service`). |
+| **Passage 2 (délai)** | `next_2_min` | `info / numeric` | Temps d'attente avant le 2e départ en `min` (`-1` si aucun 2e passage). |
+| **Passage 2 (heure)** | `next_2_time` | `info / string` | Heure estimée du 2e passage (`HH:MM`). |
+| **Passage 2 (direction)** | `next_2_destination` | `info / string` | Terminus / direction du 2e passage. |
+| **Passage 2 (ligne)** | `next_2_line` | `info / string` | Indice de ligne du 2e passage (masqué par défaut). |
+| **Passage 3 (délai)** | `next_3_min` | `info / numeric` | Temps d'attente avant le 3e départ en `min` (`-1` si aucun 3e passage). |
+| **Passage 3 (heure)** | `next_3_time` | `info / string` | Heure estimée du 3e passage (`HH:MM`). |
+| **État du trafic** | `traffic_status` | `info / string` | Synthèse de circulation sur la ligne ou l'arrêt (`Normal`, `Info trafic`, `Perturbé`). |
+| **Perturbation en cours** | `disruption_active` | `info / binary` | `1` lorsqu'une perturbation ou alerte `ServiceAlerts` impacte la ligne ou l'arrêt, `0` sinon (déclencheur d'alerte trafic). |
+| **Nombre d'alertes trafic** | `alerts_count` | `info / numeric` | Nombre d'alertes info-trafic actives sur le périmètre suivi. |
+| **Dernière alerte trafic** | `last_alert_title` | `info / string` | Intitulé officiel de la principale perturbation en cours (`Aucune perturbation signalée` sinon). |
+| **Passages détaillés (JSON)** | `departures_json` | `info / string` | Tableau JSON complet des prochains passages pour scripts ou widgets avancés. |
+| **Alertes détaillées (JSON)** | `alerts_json` | `info / string` | Tableau JSON complet des messages d'info trafic et perturbations. |
+
+### Type 2 - Station Vélos Libre-Service (VLS / GBFS : Vélib', Lovélo, Vélo'v...)
+
+Sur un équipement configuré en mode `bikeshare`, ces commandes sont automatiquement rendues visibles et alimentées en temps réel par le flux `GBFS` de la métropole :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Vélos disponibles** | `bikes_available` | `info / numeric` | Nombre total de vélos (électriques + mécaniques) immédiatement louables dans la station (alerte départ si `<= 1`). |
+| **Vélos électriques (VAE)** | `ebikes_available` | `info / numeric` | Nombre de vélos à assistance électrique (`VAE`) disponibles dans la station. |
+| **Vélos mécaniques** | `mechanical_bikes` | `info / numeric` | Nombre de vélos mécaniques classiques disponibles dans la station. |
+| **Bornes libres** | `docks_available` | `info / numeric` | Nombre d'emplacements / diapasons libres pour reposer un vélo à l'arrivée (alerte station saturée si `== 0`). |
+| **Capacité station** | `station_capacity` | `info / numeric` | Nombre total de bornes de la station VLS (masqué par défaut). |
+| **Station ouverte** | `station_open` | `info / binary` | `1` si la station est ouverte à la location/restitution, `0` si elle est fermée ou hors service. |
+| **État du trafic** | `traffic_status` | `info / string` | État synthétique de la station VLS (ex. `Station ouverte`, `Aucun vélo disponible`, `Station pleine`, `Station fermée`). |
+| **Perturbation en cours** | `disruption_active` | `info / binary` | Passe à `1` si la station est fermée (`station_open == 0`) ou indisponible, `0` en fonctionnement normal. |
 
 ### Exemple de Scénario Domotique (Briefing Matinal TTS)
 
 - **Déclencheur programmé** : `07:25` du lundi au vendredi (`1..5`).
-- **Action** : diffuser `#[Entrée][Théâtre des Arts (M -> Technopôle)][Résumé vocal (TTS)]#` sur votre enceinte `altSonos` ou `altAirCast`, et allumer un bandeau LED `altHue` en orange si `#[Entrée][Théâtre des Arts (M -> Technopôle)][Perturbation en cours]# == 1`.
+- **Action** : exécuter `#[Entrée][Théâtre des Arts (M -> Technopôle)][Rafraîchir]#`, diffuser `#[Entrée][Théâtre des Arts (M -> Technopôle)][Résumé vocal (TTS)]#` sur votre enceinte `altSonos` ou `altAirCast`, et allumer un bandeau LED `altHue` en orange si `#[Entrée][Théâtre des Arts (M -> Technopôle)][Perturbation en cours]# == 1`.
 
 ---
 

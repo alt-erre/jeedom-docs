@@ -87,43 +87,87 @@ Les jetons Cloud Arlo ayant une durée de vie limitée côté serveur (~10 à 14
 
 ---
 
-## 3. Commandes par Type d'Équipement
+## 3. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
 
-### A. Station de Base / SmartHub (`basestation` - ex. `VMB5000`)
-| Nom de la commande | Identifiant logique (`logicalId`) | Type / Sous-type | Description |
-| :--- | :--- | :--- | :--- |
-| **État station** | `state` | `info / string` | État de provisioning (`provisioned`, etc.) |
-| **ID Mode actif** | `active_mode` | `info / string` | Identifiant interne du mode actif (`mode0`, `mode1`, `mode2`, `schedule.1`…) |
-| **Mode actif** | `active_mode_label` | `info / string` | Libellé humain du mode actif (*Désarmé*, *Armé*, *Activé à domicile*…) |
-| **État sirène** | `siren_state` | `info / binary` | `1` si la sirène est active, `0` sinon |
-| **Mode : Désarmé** | `mode_mode0` | `action / other` | Désarme la station (`mode0`) |
-| **Mode : Armé** | `mode_mode1` | `action / other` | Arme la station (`mode1`) |
-| **Mode : \<Nom Custom\>** | `mode_mode2`, `mode_mode3`… | `action / other` | Créée automatiquement pour chaque mode personnalisé configuré dans Arlo |
-| **Planning : \<Nom\>** | `mode_schedule.1`… | `action / other` | Active le planning hebdomadaire Arlo |
-| **État stockage local (SD/USB)** | `local_storage_state` | `info / string` | État du support microSD / USB inséré dans la base (`active`, `ready`, `notAvailable`…) |
-| **Enregistrement local SD/USB actif** | `local_storage_enabled` | `info / binary` | `1` si l'enregistrement local sur la base Arlo est activé, `0` sinon |
-| **Activer / Désactiver enregistrement local SD/USB** | `local_storage_on` / `local_storage_off` | `action / other` | Active ou coupe l'enregistrement local sur la carte microSD / clé USB de la base (avec écrasement automatique des plus anciennes vidéos et résolution maximale) |
-| **Sirène ON / OFF** | `siren_on` / `siren_off` | `action / other` | Déclenche ou arrête la sirène |
-| **Rafraîchir** | `refresh` | `action / other` | Interroge l'état temps réel de la station et de ses caméras |
+Dans le moteur de scénarios Jeedom, appelez chaque commande via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** (alimentées en temps réel `< 100 ms` par le flux SSE Arlo) s'utilisent en **déclencheurs** ou dans les blocs conditionnels **`SI`** (ex. `#[Jardin][Caméra Terrasse][Mouvement]# == 1` ou `#[Entrée][Sonnette Arlo][Appui sonnette]# == 1`).
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** sans paramètre (`action / other`) ou avec un curseur numérique `#slider#` de `0` à `100` (`action / slider` pour l'intensité du projecteur / Floodlight).
 
-### B. Caméras, Floodlights & Sonnettes (`camera`, `doorbell`)
-| Nom de la commande | Identifiant logique (`logicalId`) | Type / Sous-type | Description |
+### 3.1. Station de Base / SmartHub (`basestation` - ex. `VMB5000`, `VMB4540`, `VMB4000`, `VMB3010`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
 | :--- | :--- | :--- | :--- |
-| **Disponibilité** | `connection_state` | `info / string` | `available`, `batteryCritical` ou `offline` |
-| **Activité** | `activity_state` | `info / string` | `idle`, `alertStreamActive`, `userStreamActive`, `fullFrameSnapshot` |
-| **Batterie** | `battery` | `info / numeric (%)` | Niveau de batterie (`0–100 %`) synchronisé avec la page Batteries de Jeedom |
-| **Alimentation** | `charger_type` | `info / string` | `Secteur` (`Regular`), `Solaire` (`SolarCharger`) ou `Batterie` (`None`) |
-| **En charge** | `charging` | `info / binary` | `1` lorsque la batterie absorbe activement un courant de charge |
-| **Signal RF** | `signal_strength` | `info / numeric (/4)` | Qualité de liaison radio avec le SmartHub (`0` à `4`) |
-| **Mouvement** | `motion_detected` | `info / binary` | Alerte de détection de mouvement temps réel |
-| **Audio / Bruit** | `audio_detected` | `info / binary` | Alerte de détection sonore temps réel |
-| **Caméra active** | `camera_active` | `info / binary` | `1` si la caméra est active, `0` si elle est en mode confidentialité |
-| **Activer / Désactiver caméra** | `camera_on` / `camera_off` | `action / other` | Active ou coupe la caméra (`privacyActive`) |
-| **Prendre un instantané** | `take_snapshot` | `action / other` | Demande un nouveau snapshot Cloud Arlo et met à jour l'aperçu du widget |
-| **Enregistrer une vidéo** | `record_video` | `action / other` | Enregistre un clip vidéo de 15 s directement dans la Bibliothèque Cloud Arlo |
-| **Projecteur / Floodlight** *(si équipé)* | `light_state`, `light_brightness`, `light_on`, `light_off`, `set_light_brightness` | `info` & `action` | Pilotage ON/OFF et intensité (`0–100 %`) du Spotlight ou Floodlight |
-| **Sirène** *(si équipée)* | `siren_state`, `siren_on`, `siren_off` | `info` & `action` | Pilotage de la sirène intégrée à la caméra |
-| **Sonnette** *(Doorbell)* | `button_pressed`, `silent_mode`, `silent_on`, `silent_off` | `info` & `action` | Événement d'appui bouton et gestion du mode silence |
+| **État station** | `state` | `info / string` | État de connexion et de provisioning de la base (`provisioned`, `unavailable`, etc.). |
+| **ID Mode actif** | `active_mode` | `info / string` | Identifiant technique du mode de sécurité actif (`mode0`, `mode1`, `mode2`..., `schedule.1`...). |
+| **Mode actif** | `active_mode_label` | `info / string` | Libellé humain du mode actif (*Désarmé*, *Armé*, *Activé à domicile*, *Planning : ...*). |
+| **État sirène** | `siren_state` | `info / binary` | `1` si la sirène intégrée à la station SmartHub retentit, `0` sinon. |
+| **Stockage local USB/SD** | `local_storage_state` | `info / string` | État du support microSD ou USB inséré dans le SmartHub (`Actif (SD/USB)`, `ready`, `notAvailable`, `Désactivé`...). |
+| **Enregistrement local actif** | `local_storage_enabled` | `info / binary` | `1` si l'enregistrement vidéo local sur la carte microSD / clé USB de la base est activé, `0` sinon. |
+| **Mode : Désarmé** | `mode_mode0` | `action / other` | Désarme immédiatement la station et toutes ses caméras rattachées (`mode0`). |
+| **Mode : Armé** | `mode_mode1` | `action / other` | Arme la surveillance complète de la station (`mode1`). |
+| **Mode : \<Nom Custom\>** | `mode_mode2`, `mode_mode3`... | `action / other` | Créée dynamiquement pour **chaque mode personnalisé** configuré dans votre application Arlo (ex. *Mode : Nuit*, *Mode : Jardin seul*). |
+| **Planning : \<Nom\>** | `mode_schedule.1`... | `action / other` | Active le planning horaire automatique Arlo correspondant. |
+| **Activer stockage local USB/SD** | `local_storage_on` | `action / other` | Active l'enregistrement local sur le support USB/microSD du SmartHub (avec écrasement circulaire et meilleure résolution locale). |
+| **Désactiver stockage local USB/SD** | `local_storage_off` | `action / other` | Coupe l'enregistrement local sur le support USB/microSD du SmartHub. |
+| **Sirène ON** / **Sirène OFF** | `siren_on` / `siren_off` | `action / other` | Déclenche ou arrête immédiatement la sirène de la station de base. |
+| **Rafraîchir** | `refresh` | `action / other` | Interroge l'état temps réel de la station et de l'ensemble de ses caméras. |
+
+### 3.2. Caméras sans fil & filaires (`camera`, `arloq`)
+
+Commandes communes à toutes les caméras Arlo (*Arlo Wire-Free*, *Pro / Pro 2 / Pro 3 / Pro 4 / Pro 5S*, *Ultra / Ultra 2*, *Essential*, *Arlo Q*, ainsi qu'aux *Floodlights*, *Doorbells* et *Arlo Baby*) :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **État provisioning** | `state` | `info / string` | Statut matériel d'appairage Arlo (`provisioned`, etc.). |
+| **Disponibilité** | `connection_state` | `info / string` | État de joignabilité radio/réseau (`available`, `batteryCritical`, `unavailable`, `offline`). |
+| **Activité** | `activity_state` | `info / string` | Activité flux en cours (`idle`, `alertStreamActive`, `userStreamActive`, `fullFrameSnapshot`). |
+| **Batterie** | `battery` | `info / numeric` | Niveau de batterie de `0` à `100` `%` (forcé à `0 %` si la caméra sur batterie est hors tension / déchargée, synchronisé avec la vue Batteries Jeedom). |
+| **Alimentation** | `charger_type` | `info / string` | Source d'énergie détectée : `Secteur` (`Regular` / `QuickCharger`), `Solaire` (`SolarCharger`) ou `Batterie` (`None`). |
+| **En charge** | `charging` | `info / binary` | `1` lorsque le chargeur ou le panneau solaire recharge activement la cellule, `0` sinon. |
+| **Signal RF** | `signal_strength` | `info / numeric` | Niveau de réception radio avec le SmartHub ou le Wi-Fi sur une échelle de `0` à `4` (`/4`). |
+| **Mouvement** | `motion_detected` | `info / binary` | `1` dès qu'un mouvement PIR est détecté en SSE, `0` à la fin de l'alerte. |
+| **Audio / Bruit** | `audio_detected` | `info / binary` | `1` lors d'une détection sonore au-dessus du seuil configuré, `0` sinon. |
+| **Caméra active** | `camera_active` | `info / binary` | `1` si la caméra est active, `0` si elle est placée en veille / mode confidentialité (`privacyActive`). |
+| **Horodatage Snapshot** | `last_snapshot_ts` | `info / numeric` | Timestamp Unix de la dernière vignette photo capturée dans `data/snapshots/<deviceId>.jpg`. |
+| **Firmware** | `sw_version` | `info / string` | Version logicielle installée sur la caméra. |
+| **Activer caméra** / **Désactiver caméra** | `camera_on` / `camera_off` | `action / other` | Réveille la caméra (`privacyActive = false`) ou la met en mode confidentialité / intimité (`privacyActive = true`). |
+| **Prendre un instantané** | `take_snapshot` | `action / other` | Capture une nouvelle photo haute définition, met à jour l'aperçu du widget et archive le cliché localement (exploitable ensuite en MMS via `altCellular`). |
+| **Enregistrer une vidéo** | `record_video` | `action / other` | Déclenche immédiatement l'enregistrement d'un clip vidéo de `15 s` dans la bibliothèque Arlo / stockage SmartHub et en cache RAM. |
+| **Rafraîchir** | `refresh` | `action / other` | Demande au démon SSE de rafraîchir les propriétés de la caméra. |
+
+### 3.3. Projecteurs Floodlight, Caméras à Spotlight LED & Sirène intégrée (`lights`, `siren`, options `hasFloodlight` / `hasSpotlight` / `hasSiren`)
+
+Sur les projecteurs haute puissance **Arlo Pro 3 Floodlight** (`FB1001B`, libellés préfixés par **`Floodlight`**) et les caméras dotées d'un projecteur LED intégré (*Pro 3/4/5S, Ultra/Ultra 2, Essential*, libellés préfixés par **`Projecteur`**) ou d'une sirène intégrée :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **État Projecteur** *(ou **État Floodlight**)* | `light_state` | `info / binary` | `1` si le projecteur LED ou Floodlight est allumé, `0` s'il est éteint. |
+| **Intensité Projecteur** *(ou **Intensité Floodlight**)* | `light_brightness` | `info / numeric` | Luminosité actuelle du projecteur de `0` à `100` `%`. |
+| **Projecteur ON** *(ou **Floodlight ON**)* | `light_on` | `action / other` | Allume immédiatement le Spotlight LED ou le projecteur Floodlight. |
+| **Projecteur OFF** *(ou **Floodlight OFF**)* | `light_off` | `action / other` | Éteint immédiatement le Spotlight LED ou le projecteur Floodlight. |
+| **Régler intensité Projecteur** *(ou **Régler intensité Floodlight**)* | `set_light_brightness` | `action / slider` | Ajuste la puissance d'éclairage du projecteur (`#slider#` de `0` à `100` `%`, éteint à `0`). |
+| **État sirène** | `siren_state` | `info / binary` | *(Si caméra / sirène équipée)* `1` si la sirène intégrée retentit, `0` sinon. |
+| **Sirène ON** / **Sirène OFF** | `siren_on` / `siren_off` | `action / other` | *(Si caméra / sirène équipée)* Déclenche ou coupe la sirène dissuasive intégrée à la caméra. |
+
+### 3.4. Sonnette Vidéo Arlo (`doorbell` - ex. `AVD1001`, `AVD2001B`)
+
+En complément des commandes de caméra (section 3.2), toute sonnette vidéo Arlo expose les commandes suivantes :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Appui sonnette** | `button_pressed` | `info / binary` | Passe à `1` en temps réel dès qu'un visiteur appuie sur le bouton de la sonnette Arlo, `0` ensuite. Déclencheur idéal pour carillon multiroom ou ouverture de portail. |
+| **Mode silence** | `silent_mode` | `info / binary` | `1` lorsque le carillon traditionnel / appel entrant de la sonnette est mis en sourdine, `0` en fonctionnement normal. |
+| **Mode silence ON** / **Mode silence OFF** | `silent_on` / `silent_off` | `action / other` | Active ou désactive à distance le mode silence de la sonnette (ex. pendant la sieste d'un enfant ou la nuit). |
+
+### 3.5. Caméra Intérieure & Capteurs Environnementaux Arlo Baby (`arlobaby` - `ABC1000`)
+
+En complément des commandes de caméra (section 3.2), la caméra **Arlo Baby** remonte ses sondes d'ambiance de chambre :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Température** | `temperature` | `info / numeric` | Température ambiante mesurée dans la chambre en `°C`. |
+| **Humidité** | `humidity` | `info / numeric` | Taux d'humidité relative mesuré en `%`. |
+| **Qualité de l'air** | `air_quality` | `info / numeric` | Indice / concentration de composés organiques volatils (COV / équivalent CO2) en `ppm`. |
 
 ---
 

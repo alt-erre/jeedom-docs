@@ -99,6 +99,80 @@ Contrairement aux plugins de télécommande unitaire, `altAirCast` modélise cha
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans vos scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** : utilisables comme **déclencheurs** d'un scénario ou dans les expressions conditionnelles **`SI`** (ex. `#[Maison][Zone Rez-de-chaussée][En diffusion]# == 1`).
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** avec leurs paramètres éventuels : curseur numérique (`#slider#`), liste déroulante (`#select#`) ou couple `#title#` / `#message#`.
+- **Bridage acoustique par mode (Jour / Nuit)** : appelez `#[Objet][Zone][Volume maximum niveau]#` (`volume_max_set`, masquée par défaut sur la tuile mais disponible dans le sélecteur de scénario) pour abaisser le plafond à `25` la nuit et le remonter à `100` le matin. Toute diffusion en cours dépassant le nouveau plafond est immédiatement abaissée.
+
+Dans `altAirCast`, chaque équipement représente une **Zone de diffusion Multiroom** regroupant une ou plusieurs enceintes **AirPlay 1 (`RAOP`)** et/ou **AirPlay 2**.
+
+### 1. Zone de Diffusion Multiroom & Enceintes AirPlay - État, Volume & Plafond Dynamique
+
+Ces commandes sont créées sur **toutes les Zones** (qu'elles ciblent une enceinte AirPlay 1 unique ou un groupe multi-pièces AirPlay 1 / AirPlay 2) :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Statut** | `status` | `info / string` | État textuel de la Zone (au repos, diffusion en cours, annonce TTS, réveil actif). |
+| **En diffusion** | `is_playing` | `info / binary` | `1` lorsqu'un flux audio, une annonce TTS ou un son est en cours de diffusion sur la Zone, `0` à l'arrêt. |
+| **Titre en cours** | `current_title` | `info / string` | Libellé du média diffusé (nom de la station Webradio, titre du son Soundboard, texte TTS ou URL). |
+| **Source en cours** | `current_source` | `info / string` | Type de source active sur la Zone (`radio`, `sound`, `tts`, `url`, `alarm`, `apple_music`, ou vide à l'arrêt). |
+| **Enceintes actives** | `active_speakers` | `info / string` | Liste des noms des enceintes AirPlay rattachées à cette Zone (séparés par des virgules). |
+| **Capacités AirPlay Zone** | `airplay_capabilities` | `info / string` | Résumé protocolaire détecté sur la Zone (`AirPlay 1 (RAOP)`, `AirPlay 2 (Multiroom)`, présence d'une source maître). |
+| **Volume** | `volume` | `info / numeric` | Volume maître actuel de la Zone en `%` (`0` à `100 %`, avant application des offsets individuels `-30 %` à `+30 %` par enceinte). |
+| **Volume maximum** | `volume_max` | `info / numeric` | Plafond dynamique de volume actif sur la Zone en `%` (`0` à `100 %`, initialisé à `100`, masqué par défaut). |
+| **Volume niveau** | `volume_set` | `action / slider` | Règle le volume de la Zone (`#slider#` de `0` à `100`, automatiquement plafonné à `volume_max`). |
+| **Volume maximum niveau** | `volume_max_set` | `action / slider` | Modifie le plafond dynamique (`#slider#` de `0` à `100`, masquée par défaut). Abaisse immédiatement le volume actif s'il dépasse ce seuil. |
+| **Volume +** | `volume_up` | `action / other` | Augmente le volume de la Zone par pas de `+5 %` (sans jamais dépasser `volume_max`). |
+| **Volume -** | `volume_down` | `action / other` | Diminue le volume de la Zone par pas de `-5 %` (jusqu'à `0 %`). |
+| **Stop** | `stop` | `action / other` | Coupe immédiatement toute diffusion audio en cours sur l'ensemble des enceintes de la Zone. |
+| **Rafraîchir** | `refresh` | `action / other` | Recalcule les capacités AirPlay de la Zone et recharge la configuration auprès du démon. |
+
+### 2. Annonces Vocales TTS, Soundboard (Snapshot & Restore) & Webradios
+
+Disponibles sur **toutes les Zones** (compatibles AirPlay 1 `RAOP` et AirPlay 2), avec reprise automatique après jingle/TTS lorsque l'option de reprise est activée sur la Zone :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Dire (Annonce TTS)** | `tts_say` | `action / message` | `#message#` : texte vocal à prononcer (assemblé avec pré-silence `350 ms` + jingle). `#title#` (optionnel) : surcharge à la volée du volume et/ou de l'ID du jingle d'intro (ex. `60`, `chime_airport`, `60\|chime_intercom` ou `40\|none`, plafonné à `volume_max`). |
+| **Jouer un son (Soundboard)** | `play_sound` | `action / select` | `#select#` : identifiant du son embarqué (ex. `chime_sncf`, `chime_airport`, `chime_crystal_door`, `fun_rimshot`, `alert_siren`, `ambient_gentle_rain`...) ou d'un son personnalisé importé dans la Soundboard. |
+| **Écouter une Webradio** | `play_radio` | `action / select` | `#select#` : identifiant d'une station du catalogue favori (ex. `radio_fip`, `radio_franceinter`, `radio_franceinfo`, `radio_funradio`, `radio_rtl2`, `radio_nostalgie`... ; relance la dernière station écoutée si omis). |
+| **Diffuser URL ou Fichier** | `play_url` | `action / message` | `#message#` : URL HTTP/HTTPS d'un flux audio (`MP3`, `AAC`, `HLS .m3u8`, `OGG`, `FLAC`) ou chemin local d'un fichier audio. `#title#` (optionnel) : titre affiché sur le widget pendant la lecture. |
+
+### 3. Groupement Matériel Multiroom AirPlay 2 & Pont Apple Music
+
+Ces actions exploitent le groupement natif des récepteurs **AirPlay 2** présents dans la Zone (et un HomePod ou une Apple TV désigné comme source maître pour Apple Music) :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Activer Multiroom AirPlay 2** | `airplay2_group_sync` | `action / other` | Regroupe matériellement toutes les enceintes AirPlay 2 de la Zone autour de l'équipement maître AirPlay 2. |
+| **Dissocier Multiroom AirPlay 2** | `airplay2_ungroup` | `action / other` | Détache les enceintes secondaires AirPlay 2 de la Zone pour leur rendre leur indépendance. |
+| **Lancer Apple Music sur la Zone** | `play_apple_music` | `action / message` | Groupe les enceintes AirPlay 2 de la Zone et lance Apple Music sur le HomePod / Apple TV maître (`#message#` optionnel : URL/identifiant média ou `com.apple.TVMusic` par défaut). |
+
+### 4. Réveils Musicaux Multi-Zones, Briefing Matinal & Extinction Automatique
+
+Chaque Zone dispose de son propre moteur de réveils programmables (avec fondu progressif `fade-in`, briefing TTS, webradio/carillon et arrêt automatique après X minutes) pilotable par scénario :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Réveil actif** | `alarm_enabled` | `info / binary` | `1` si au moins un réveil programmé est activé sur la Zone, `0` sinon. |
+| **Surcharge réveil temporaire active** | `alarm_is_temp` | `info / binary` | `1` lorsqu'un décalage ponctuel ou un saut (`skip`) est actif pour la prochaine échéance, `0` en horaire normal. |
+| **Heure du réveil** | `alarm_time` | `info / string` | Horaire de référence configuré sur le réveil principal (format `HH:MM`). |
+| **Prochain réveil** | `alarm_next` | `info / string` | Libellé lisible de la prochaine occurrence calculée (jour et heure effectifs en tenant compte d'une éventuelle surcharge temporaire). |
+| **État du réveil** | `alarm_state` | `info / string` | Statut courant du moteur de réveil (`idle`, `ringing`, `snoozed`, `stopped`). |
+| **Activer le réveil** | `alarm_enable` | `action / other` | Active le réveil principal de la Zone. |
+| **Désactiver le réveil** | `alarm_disable` | `action / other` | Désactive le réveil principal de la Zone. |
+| **Basculer le réveil** | `alarm_toggle` | `action / other` | Inverse l'état actif/inactif du réveil principal. |
+| **Régler heure du réveil** | `alarm_set_time` | `action / message` | Modifie l'horaire permanent du réveil (`#message#` : `07:00` ou `#2 08:30` pour cibler le réveil N°2 ; accepte aussi le mot-clé `temp` pour une surcharge unique). |
+| **Programmer réveil temporaire ou daté** | `alarm_set_temp` | `action / message` | Décale ou saute uniquement la prochaine échéance puis restaure automatiquement l'horaire habituel (`#message#` : `06:15`, `demain 08:30`, `2026-12-25 09:00`, ou `skip` / `sauter` un jour férié). |
+| **Annuler réveil temporaire** | `alarm_clear_temp` | `action / other` | Efface toute surcharge temporaire ou date ponctuelle et rétablit immédiatement la programmation hebdomadaire normale. |
+| **Tester le réveil maintenant** | `alarm_trigger_now` | `action / other` | Déclenche immédiatement la séquence complète du réveil principal (fade-in, jingle/TTS/radio et minuterie d'extinction automatique). |
+| **Snooze Réveil (+9 min)** | `alarm_snooze` | `action / other` | Interrompt la sonnerie du réveil en cours et la reprogramme automatiquement `9 minutes` plus tard. |
+| **Arrêter le réveil** | `alarm_stop` | `action / other` | Coupe définitivement le réveil en cours de diffusion (ou annule un Snooze en attente). |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

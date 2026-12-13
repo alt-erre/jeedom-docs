@@ -118,6 +118,208 @@ Le plugin intègre un **Dashboard dédié dans le menu Accueil de Jeedom** (`Acc
 
 ---
 
+## 4. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans le moteur de scénarios Jeedom, chaque commande s'appelle via la syntaxe standard `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** s'utilisent comme **déclencheurs d'événements** ou dans les conditions **`SI / ALORS / SINON`** (ex. `#[Salon][Baie Vitrée][État ouverture]# == 1` ou `#[Maison][Alarme Tyxal+][Alarme déclenchée (Intrusion)]# == 1`).
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** en renseignant, selon leur sous-type, un curseur numérique (`#slider#`), un choix de liste déroulante (`#select#`), ou sans paramètre supplémentaire (`action / other`). *Note : certaines commandes avancées créées par défaut avec `Visible = 0` (comme `Luminosité maximum niveau` ou `Mémoriser Favori 1 (Matériel)`) restent immédiatement sélectionnables dans tous vos scénarios Jeedom.*
+
+### 4.1. Volet roulant, Brise-Soleil Orientable (BSO), Volet battant & Store (`shutter`, `klineShutter`, `bso`, `swingShutter`, `awning`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Position** | `position` | `info / numeric` | Hauteur d'ouverture courante du tablier de `0` (fermé) à `100` `%` (ouvert, ou inversé selon l'option `invertPosition`). |
+| **Positionner** | `set_position` | `action / slider` | Positionne le volet à la hauteur souhaitée (`#slider#` de `0` à `100` `%`). Bloque automatiquement la descente si un vantail associé est ouvert et que la sécurité anti-collision est active. |
+| **Monter / Ouvrir** | `up` | `action / other` | Monte ou ouvre complètement le volet / store (`UP`). |
+| **Stop** | `stop` | `action / other` | Arrête immédiatement la course en cours (`STOP`). |
+| **Descendre / Fermer** | `down` | `action / other` | Descend ou ferme complètement le volet (`DOWN`), sous réserve de la sécurité vantail ouvert. |
+| **Position Favorite 1** | `favorit1` | `action / other` | Envoie le volet vers sa position favorite 1 matérielle (`FAVORIT1`) ou vers le pourcentage personnalisé configuré sur l'équipement. |
+| **Position Favorite 2** | `favorit2` | `action / other` | Envoie le volet vers sa position favorite 2 matérielle (`FAVORIT2`) ou vers le pourcentage personnalisé configuré. |
+| **Mémoriser Favori 1 (Matériel)** | `rec_favorit1` | `action / other` | Enregistre la position actuelle du tablier comme nouveau Favori 1 dans le moteur radio X3D. |
+| **Mémoriser Favori 2 (Matériel)** | `rec_favorit2` | `action / other` | Enregistre la position actuelle du tablier comme nouveau Favori 2 dans le moteur radio X3D. |
+| **Montée lente** | `up_slow` | `action / other` | Montée à vitesse réduite / silencieuse (`UP_SLOW`, sur moteurs compatibles). |
+| **Descente lente** | `down_slow` | `action / other` | Descente à vitesse réduite / silencieuse (`DOWN_SLOW`, sur moteurs compatibles, protégée par la sécurité vantail ouvert). |
+| **Inclinaison lames (BSO)** | `slope` | `info / numeric` | Angle d'orientation courant des lames du Brise-Soleil Orientable (`0` à `100` `%`). |
+| **Régler inclinaison BSO** | `set_slope` | `action / slider` | Oriente les lames du BSO à l'angle souhaité (`#slider#` de `0` à `100` `%`). |
+| **Basculer lames BSO** | `slope_toggle` | `action / other` | Bascule l'orientation des lames sur un BSO. |
+| **Défaut obstacle** | `obstacle_defect` | `info / binary` | `1` si un obstacle physique a bloqué la course du tablier, `0` sinon. |
+| **Détection intrusion** | `intrusion_detect` | `info / binary` | `1` en cas de tentative de soulèvement forcé du volet, `0` sinon. |
+| **Protection thermique** | `thermic_defect` | `info / binary` | `1` si le moteur s'est mis en sécurité thermique suite à des manoeuvres répétées, `0` sinon. |
+| **Défaut batterie** | `batt_defect` | `info / binary` | `1` si la batterie (volet solaire / autonome) est faible, `0` sinon. |
+| **Défaut liaison radio X3D** | `radio_defect` | `info / binary` | `1` en cas de perte de communication radio avec la box Tydom, `0` sinon. |
+| **Identifier (Clignoter)** | `identify` | `action / other` | Fait réagir physiquement le récepteur pour le repérer lors de l'installation. |
+| **Rafraîchir** | `refresh` | `action / other` | Force une interrogation immédiate des états auprès de la passerelle Tydom. |
+
+### 4.2. Fenêtres, Portes d'entrée, Portails & Portes de garage (`window`, `door`, `garage_door`, `gate`, `klineDoor`, `belmDoor`, `klineWindowFrench`, `klineWindowSliding`, `ToggleGate`, `ToggleGarageDoor`)
+
+Les mêmes identifiants couvrent à la fois les **ouvrants passifs** (contacts magnétiques, menuiseries K-Line DVI, serrures Bel'M) et les **accès motorisés** (portails battants/coulissants, portes de garage à positionnement ou à impulsion) ; la visibilité des actions s'adapte automatiquement aux capacités matérielles de l'équipement :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **État ouverture** | `open_state` | `info / binary` | `1` si la fenêtre, porte, porte de garage ou le portail est ouvert (ou déverrouillé sur serrure K-Line/Bel'M), `0` s'il est fermé / verrouillé. |
+| **Statut détaillé** | `open_state_raw` | `info / string` | État textuel détaillé remonté par Tydom (`LOCKED`, `UNLOCKED`, `OPENED`, `CLOSED`, `MOVING`, etc.). |
+| **Position** | `position` | `info / numeric` | Pourcentage d'ouverture (`0` à `100` `%`) sur un portail, une porte de garage ou une fenêtre motorisée proportionnelle. |
+| **Position oscillo-battant** | `pod_position` | `info / string` | Position spécifique du vantail sur menuiserie K-Line oscillo-battante / coulissante. |
+| **Alerte ouverture / intrusion** | `intrusion_detect` | `info / binary` | `1` en cas d'effraction ou ouverture anormale détectée sur l'ouvrant, `0` sinon. |
+| **Défaut pile** | `batt_defect` | `info / binary` | `1` lorsque la pile du capteur d'ouverture DVI / magnétique est faible, `0` sinon. |
+| **Défaut liaison radio X3D** | `radio_defect` | `info / binary` | `1` en cas de défaut radio X3D, `0` sinon. |
+| **Ouvrir** | `up` | `action / other` | Ouvre le portail, la porte de garage ou l'ouvrant motorisé (`UP`). |
+| **Stop** | `stop` | `action / other` | Stoppe le mouvement du portail ou de la porte de garage (`STOP`). |
+| **Fermer** | `down` | `action / other` | Ferme le portail, la porte de garage ou l'ouvrant motorisé (`DOWN`). |
+| **Impulsion / Basculer** | `toggle` | `action / other` | Envoie une impulsion sèche (`TOGGLE`) sur un portail ou une porte de garage à contact sec. |
+| **Ouverture piéton / Favori 1** | `favorit1` | `action / other` | Déclenche l'ouverture partielle piéton (portail) ou la position favorite 1 (`FAVORIT1`). |
+| **Favori 2** | `favorit2` | `action / other` | Déclenche la position favorite 2 (`FAVORIT2`). |
+| **Positionner** | `set_position` | `action / slider` | Règle l'ouverture proportionnelle (`#slider#` de `0` à `100` `%`) sur motorisation compatible. |
+| **Identifier** | `identify` | `action / other` | Demande l'identification physique du récepteur Delta Dore. |
+| **Rafraîchir** | `refresh` | `action / other` | Interroge l'état temps réel auprès de la passerelle Tydom. |
+
+### 4.3. Éclairages, Variateurs & Prises connectées (`light`, `plug`, `toggle`)
+
+Les éclairages à variation intègrent nativement le **plafond dynamique de luminosité par mode** (`brightness_max` / `brightness_max_set`) permettant par exemple de brider un couloir à `20 %` en mode *Nuit* :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **État** | `state` | `info / binary` | `1` si l'éclairage ou la prise connectée est allumé(e), `0` s'il/elle est éteint(e). |
+| **Niveau / Intensité** | `level` | `info / numeric` | Niveau d'intensité lumineuse courant de `0` à `100` `%` (sur micromodule variateur). |
+| **Allumer** | `on` | `action / other` | Allume la lampe (dans la limite du plafond `brightness_max` actif sur un variateur) ou active la prise (`ON`). |
+| **Éteindre** | `off` | `action / other` | Éteint la lampe ou coupe la prise connectée (`OFF`). |
+| **Basculer (On/Off)** | `toggle` | `action / other` | Inverse l'état allumé/éteint (`TOGGLE`), en respectant le plafond `brightness_max` à l'allumage. |
+| **Variateur** | `set_level` | `action / slider` | Règle l'intensité lumineuse (`#slider#` de `0` à `100` `%`, automatiquement écrêtée à `brightness_max`). |
+| **Luminosité maximum** | `brightness_max` | `info / numeric` | Plafond de luminosité maximal actif en `%` (`100` `%` par défaut, sans limitation). |
+| **Luminosité maximum niveau** | `brightness_max_set` | `action / slider` | Définit le plafond maximal autorisé (`#slider#` de `10` à `100` `%`). Si la lampe est déjà allumée au-dessus de ce seuil, son niveau baisse immédiatement. |
+| **Favori 1** | `favorit1` | `action / other` | Applique l'intensité lumineuse favorite 1 (`FAVORIT1` ou pourcentage personnalisé). |
+| **Favori 2** | `favorit2` | `action / other` | Applique l'intensité lumineuse favorite 2 (`FAVORIT2` ou pourcentage personnalisé). |
+| **Minuterie active** | `time_delay` | `info / numeric` | Durée restante ou configurée de la minuterie matérielle en secondes (`s`). |
+| **Minuterie matérielle** | `set_time_delay` | `action / select` | Configure la temporisation d'extinction automatique (`#select#` : `0` Arrêt, `60` 1 min, `180` 3 min, `300` 5 min, `600` 10 min, `900` 15 min, `1800` 30 min, `3600` 1 h). |
+| **Puissance instantanée** | `energy_instant` | `info / numeric` | Puissance électrique active consommée en Watts (`W`, sur prises et micromodules mesureurs). |
+| **Consommation cumulée** | `energy_index` | `info / numeric` | Énergie totale consommée en Wattheures (`Wh`, sur prises et micromodules mesureurs). |
+| **Défaut liaison radio X3D** | `radio_defect` | `info / binary` | `1` en cas de perte de liaison radio X3D, `0` sinon. |
+| **Identifier (Clignoter)** | `identify` | `action / other` | Fait clignoter la charge pour identifier physiquement le micromodule. |
+| **Rafraîchir** | `refresh` | `action / other` | Rafraîchit les états auprès de la box Tydom. |
+
+### 4.4. Chauffage, Thermostats Tybox / Tywell, Fil Pilote & Climatisation (`hvac`, `hvac-boiler`, `hvac-electric`, `boiler`, `thermostat`, `air_conditioner`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Température ambiante** | `temperature` | `info / numeric` | Température intérieure mesurée dans la zone en `°C`. |
+| **Température extérieure** | `out_temperature` | `info / numeric` | Température extérieure remontée au régulateur en `°C` (si sonde présente). |
+| **Consigne** | `setpoint` | `info / numeric` | Température de consigne active en `°C` (`5` à `30` `°C`). |
+| **Régler la consigne** | `set_setpoint` | `action / slider` | Modifie la température de consigne (`#slider#` de `5` à `30` `°C`, pas de `0.5` `°C`). Réactive automatiquement la zone si elle était en Hors-Gel ou Arrêt. |
+| **Consigne +0.5 °C** | `setpoint_plus` | `action / other` | Augmente la consigne courante de `+0.5` `°C` (jusqu'à `30` `°C`). |
+| **Consigne -0.5 °C** | `setpoint_minus` | `action / other` | Diminue la consigne courante de `-0.5` `°C` (jusqu'à `5` `°C`). |
+| **Mode CVC** | `hvac_mode` | `info / string` | Mode de régulation courant (`NORMAL`, `COMFORT`, `ECO`, `ANTI_FROST`, `STOP`). |
+| **Choisir Mode CVC** | `set_hvac_mode` | `action / select` | Change le mode de régulation (`#select#` : `NORMAL` Normal / Auto, `COMFORT` Confort, `ECO` Éco, `ANTI_FROST` Hors-Gel, `STOP` Arrêt). |
+| **Niveau thermique (Fil Pilote)** | `thermic_level` | `info / string` | Ordre Fil Pilote actif sur radiateur électrique (`COMFORT`, `ECO`, `ANTI_FROST`, `STOP`, `ABSENCE`). |
+| **Choisir Niveau thermique** | `set_thermic_level` | `action / select` | Applique un ordre Fil Pilote (`#select#` : `COMFORT`, `ECO`, `ANTI_FROST`, `STOP`, `ABSENCE`). |
+| **Autorisation Chaudière / PAC** | `authorization` | `info / string` | État d'autorisation du générateur (`HEATING`, `STOP`, `COOLING`). |
+| **Choisir Autorisation** | `set_authorization` | `action / select` | Bascule le générateur entre Chauffage, Arrêt et Rafraîchissement (`#select#` : `HEATING`, `STOP`, `COOLING`). |
+| **Mode Confort** | `mode_comfort` | `action / other` | Raccourci scénario appliquant immédiatement la présélection Confort (et la consigne Confort configurée). |
+| **Mode Éco** | `mode_eco` | `action / other` | Raccourci scénario appliquant la présélection Éco (et la consigne Éco configurée). |
+| **Mode Hors-Gel** | `mode_antifrost` | `action / other` | Passe immédiatement la zone en protection Hors-Gel (`ANTI_FROST`). |
+| **Mode Arrêt / Délestage** | `mode_stop` | `action / other` | Coupe le chauffage de la zone (`STOP`). |
+| **Mode Auto / Normal** | `mode_auto` | `action / other` | Relance la régulation normale / programmation hebdomadaire (`NORMAL`). |
+| **Mode Boost actif** | `boost` | `info / binary` | `1` si la marche forcée Boost est active, `0` sinon. |
+| **Activer Boost** | `boost_on` | `action / other` | Active le mode Boost temporaire (`ON`). |
+| **Désactiver Boost** | `boost_off` | `action / other` | Désactive le mode Boost (`OFF`). |
+| **Température ECS** | `water_temp` | `info / numeric` | Température du ballon d'Eau Chaude Sanitaire en `°C` (sur chaudière/PAC compatible). |
+| **Hygrométrie** | `hygro` | `info / numeric` | Taux d'humidité relative ambiante en `%` (sur thermostat/sonde compatible). |
+| **Défaut pile** | `batt_defect` | `info / binary` | `1` si les piles du thermostat d'ambiance sont faibles, `0` sinon. |
+| **Défaut liaison radio X3D** | `radio_defect` | `info / binary` | `1` en cas de perte radio X3D, `0` sinon. |
+| **Rafraîchir** | `refresh` | `action / other` | Rafraîchit les mesures et consignes auprès de la box Tydom. |
+
+### 4.5. Centrale d'Alarme Tyxal+ (`alarm`)
+
+Les commandes d'armement et de désarmement utilisent automatiquement le **Code PIN Alarme** renseigné de façon chiffrée dans la configuration du plugin :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **État alarme** | `alarm_state` | `info / string` | État courant de la centrale (`OFF`, `ON`, `PARTIAL`, `DELAYED`, `QUIET`, `ALARM`, `MAINTENANCE`). |
+| **Mode d'armement** | `alarm_mode` | `info / string` | Mode d'armement actif (`OFF`, `ON`, `ZONE`, `PARTIAL`, `MAINTENANCE`). |
+| **Alarme déclenchée (Intrusion)** | `alarm_triggered` | `info / binary` | `1` dès qu'une intrusion déclenche la sirène de la centrale Tyxal+, `0` au repos. Idéal en déclencheur d'alerte critique. |
+| **Alerte SOS** | `alarm_sos` | `info / binary` | `1` en cas d'appui sur un bouton d'urgence SOS Tyxal+, `0` sinon. |
+| **Autoprotection (Sabotage)** | `auto_protect` | `info / binary` | `1` en cas d'ouverture ou d'arrachement d'un boîtier de l'alarme, `0` sinon. |
+| **Défaut batterie** | `batt_defect` | `info / binary` | `1` si une batterie de la centrale ou d'un périphérique Tyxal+ est faible, `0` sinon. |
+| **Coupure secteur** | `secteur_defect` | `info / binary` | `1` en cas de perte d'alimentation 230 V sur la centrale Tyxal+, `0` sinon. |
+| **Défaut SIM / GSM** | `sim_defect` | `info / binary` | `1` en cas d'anomalie sur le transmetteur cellulaire GSM de la centrale, `0` sinon. |
+| **Défaut supervision radio** | `supervision_defect` | `info / binary` | `1` si un détecteur radio ne répond plus à la supervision périodique, `0` sinon. |
+| **Défaut technique centrale** | `technical_defect` | `info / binary` | `1` en cas de défaut technique signalé par la centrale, `0` sinon. |
+| **Défaut liaison radio X3D** | `radio_defect` | `info / binary` | `1` en cas de perte de liaison radio avec Tydom, `0` sinon. |
+| **État Zone 1** à **État Zone 8** | `zone1_state` .. `zone8_state` | `info / string` | État individuel de chacune des 8 zones Tyxal+ (`ON`, `OFF`, `UNAVAILABLE`). |
+| **Dernier événement du journal** | `last_histo_alarm` | `info / string` | Dernière entrée traduite en français du journal d'événements Tyxal+ (avec date et auteur). |
+| **Journal d'événements complet** | `histo_alarm_log` | `info / string` | Historique multi-lignes traduit des derniers événements de la centrale. |
+| **Ouvrants restés ouverts** | `open_issues` | `info / string` | Liste des issues détectées ouvertes empêchant ou accompagnant la mise en marche. |
+| **Marche Totale (ON)** | `alarm_on` | `action / other` | Arme intégralement toutes les zones de la centrale Tyxal+ (`ON`). |
+| **Arrêt Alarme (OFF)** | `alarm_off` | `action / other` | Désarme la centrale Tyxal+ (`OFF`) et acquitte l'état d'intrusion. |
+| **Mode Maintenance (Changement piles)** | `alarm_maintenance` | `action / other` | Passe la centrale en mode Maintenance (`MAINTENANCE`) pour remplacer des piles sans déclencher l'autoprotection. |
+| **Commande globale Alarme** | `set_alarm_cmd` | `action / select` | Sélecteur global de mode (`#select#` : `ON` Marche Totale, `OFF` Arrêt, `MAINTENANCE` Maintenance). |
+| **Piloter une Zone (1 à 8)** | `set_zone_cmd` | `action / select` | Active ou désactive individuellement une zone (`#select#` : `1:ON`, `1:OFF`, `2:ON`, `2:OFF` ... jusqu'à `8:ON`, `8:OFF`). |
+| **Actualiser le journal d'événements** | `refresh_histo` | `action / select` | Recharge un filtre précis du journal Tyxal+ (`#select#` : `ALL`, `ON_OFF`, `ALARM`, `OPEN_ISSUES`, `CURRENT_DEFECTS`, `ISSUES`, `AUTOPROTECTION`). |
+| **Rafraîchir** | `refresh` | `action / other` | Interroge immédiatement l'état complet de la centrale Tyxal+. |
+
+### 4.6. Détecteurs de fumée DAAF, Détecteurs de mouvement & Sondes climatiques (`smoke`, `motion`, `thermo`, `thermoHygro`, `outTemperature`, `weather`, `technical`)
+
+Selon le sous-type exact du capteur Delta Dore, le plugin crée automatiquement le jeu de commandes adapté :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Détection fumée (DAAF)** | `smoke_defect` | `info / binary` | *(DAAF `smoke` / `sensorDFR`)* `1` en cas de détection de fumée / incendie, `0` au repos. *(Sur capteur technique : nommée **Détection fumée / alerte**).* |
+| **Détection présence** | `motion_detect` | `info / binary` | *(Détecteur `motion` / `sensorDMB`)* `1` lors d'une détection de mouvement IRP, `0` sinon. |
+| **Température** | `temperature` | `info / numeric` | *(Sondes `thermo`, `thermoHygro`, `weather`, `outTemperature` & détecteurs équipés)* Température mesurée en `°C`. |
+| **Température extérieure** | `out_temperature` | `info / numeric` | *(Sondes extérieures)* Température extérieure brute en `°C`. |
+| **Hygrométrie** | `hygro` | `info / numeric` | *(Sondes `hygro`, `thermoHygro`, `weather`)* Humidité relative en `%`. |
+| **Ensoleillement / Luminosité** | `light_power` | `info / numeric` | *(Sondes météo / capteurs équipés)* Irradiance solaire ou luminosité en `W/m²` *(nommée **Luminosité** sur un détecteur de mouvement)*. |
+| **Autoprotection (Sabotage)** | `auto_protect` | `info / binary` | *(DAAF & Détecteurs Tyxal+)* `1` si le détecteur est ouvert ou arraché de son socle, `0` sinon. |
+| **Défaut pile** | `batt_defect` | `info / binary` | `1` si la pile du détecteur ou de la sonde est faible, `0` sinon. |
+| **Défaut liaison radio X3D** | `radio_defect` | `info / binary` | `1` en cas de perte radio X3D, `0` sinon. |
+| **Rafraîchir** | `refresh` | `action / other` | Rafraîchit les mesures du capteur auprès de Tydom. |
+
+### 4.7. Compteurs d'Énergie Tywatt / Téléinfo Linky TIC & Capteurs Solaires (`conso`, `energy`, `solar`, `sensorSun`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Puissance / Intensité instantanée** | `energy_instant` | `info / numeric` | Puissance apparente / active instantanée soutirée en `W` (ou intensité selon modèle Tywatt/TIC). |
+| **Index Électricité Total** | `energy_index_total` | `info / numeric` | Index général cumulé d'électricité en `Wh`. |
+| **Index Chauffage** | `energy_index_heating` | `info / numeric` | Index cumulé du poste Chauffage en `Wh` (compteur multi-usages RE2020/RT2012). |
+| **Index Eau Chaude (ECS)** | `energy_index_hotwater` | `info / numeric` | Index cumulé du poste Eau Chaude Sanitaire en `Wh`. |
+| **Index Prises de courant** | `energy_index_outlet` | `info / numeric` | Index cumulé du poste Prises de courant en `Wh`. |
+| **Index Autres usages** | `energy_index_other` | `info / numeric` | Index cumulé des autres usages électriques en `Wh`. |
+| **Index Gaz** | `energy_index_gas` | `info / numeric` | Index cumulé de consommation de gaz en `Wh`. |
+| **Ensoleillement / Puissance Solaire** | `light_power` | `info / numeric` | Ensoleillement mesuré par la cellule pyranométrique en `W/m²`. |
+| **Température extérieure** | `out_temperature` | `info / numeric` | Température extérieure associée au compteur/sonde en `°C`. |
+| **Défaut liaison radio X3D** | `radio_defect` | `info / binary` | `1` en cas de perte radio X3D, `0` sinon. |
+| **Actualiser les index énergétiques** | `refresh_energy` | `action / other` | Interroge immédiatement les registres `cdata` de téléinformation et de sous-comptage. |
+| **Rafraîchir** | `refresh` | `action / other` | Rafraîchit l'ensemble des états auprès de la box Tydom. |
+
+### 4.8. Passerelle Box Tydom (`box`) & Scénarios / Programmations Moments Tydom (`scenario`)
+
+Chaque scénario enregistré dans la box Tydom crée un équipement dédié (`scenario`), tandis que l'équipement **Passerelle Tydom** (`box`) permet à la fois de superviser la passerelle, de lancer n'importe quel scénario Tydom et d'activer/suspendre les programmations horaires (**Moments**) de la box :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Exécuter le scénario** | `play` | `action / other` | *(Équipement `scenario`)* Déclenche immédiatement ce scénario interne programmé dans la box Tydom. |
+| **Dernière exécution** | `last_run` | `info / string` | *(Équipement `scenario`)* Horodatage `JJ/MM/AAAA HH:MM:SS` du dernier lancement depuis Jeedom. |
+| **En ligne** | `online` | `info / binary` | *(Équipement `box`)* `1` si le tunnel WebSocket TLS avec la passerelle Tydom est connecté, `0` sinon. |
+| **Modèle Passerelle** | `product_name` | `info / string` | *(Équipement `box`)* Modèle matériel identifié (*Tydom Home*, *Tydom Pro*, *Tydom 1.0/2.0*, *Tywell*). |
+| **Adresse MAC** | `mac` | `info / string` | *(Équipement `box`)* Identifiant MAC `001A25...` de la passerelle. |
+| **Hôte / IP** | `ip` | `info / string` | *(Équipement `box`)* Adresse IP LAN active (ou serveur de médiation). |
+| **Mode de liaison** | `connection_mode` | `info / string` | *(Équipement `box`)* Mode actif (`local` LAN ou `remote` Médiation). |
+| **Version Firmware** | `main_sw` | `info / string` | *(Équipement `box`)* Version logicielle principale de la passerelle. |
+| **Version Clé Radio** | `key_sw` | `info / string` | *(Équipement `box`)* Version firmware du contrôleur radio X3D. |
+| **Mode API Actif** | `api_mode` | `info / binary` | *(Équipement `box`)* `1` lorsque le mode API temps réel est actif sur la box. |
+| **Mise à jour disponible** | `update_available` | `info / binary` | *(Équipement `box`)* `1` lorsqu'une mise à jour firmware Delta Dore est disponible. |
+| **Dernier Ping** | `last_ping` | `info / string` | *(Équipement `box`)* Horodatage du dernier keep-alive WebSocket reçu. |
+| **Groupes matériels X3D** | `groups_count` | `info / numeric` | *(Équipement `box`)* Nombre de groupes multicast X3D détectés dans la box. |
+| **Programmations Tydom actives** | `moments_count` | `info / numeric` | *(Équipement `box`)* Nombre de programmations horaires (*Moments*) actuellement actives (non suspendues). |
+| **Lancer un scénario Tydom** | `play_scenario_select` | `action / select` | *(Équipement `box`)* Exécute le scénario Tydom choisi dans la liste déroulante `#select#` (alimentée automatiquement lors de la synchronisation). |
+| **Activer / Suspendre une programmation** | `toggle_moment_select` | `action / select` | *(Équipement `box`)* Met en pause (`<id>:SUSPEND`) ou réactive (`<id>:RESUME`) une programmation horaire *Moment* de la box Tydom via `#select#` (idéal pour suspendre les horaires internes Tydom pendant les vacances). |
+| **Rafraîchir tous les états** | `refresh` | `action / other` | *(Équipement `box`)* Force une relecture complète de tous les équipements Tydom. |
+| **Synchroniser les équipements** | `sync` | `action / other` | *(Équipement `box`)* Relance la découverte des nouveaux équipements, groupes, moments et scénarios Tydom. |
+| **Activer le mode API** | `api_mode_on` | `action / other` | *(Équipement `box`)* Envoie la requête `/configs/gateway/api_mode` à la passerelle Tydom. |
+
+> **Commandes additionnelles des Widgets Combinés :** Lorsqu'un équipement hôte fusionne des composants associés (section 3), il expose également automatiquement dans vos scénarios les commandes synchronisées `linked_open_1`..`linked_open_3` (`info / binary`), `linked_open_any` (**Ouvrant ouvert (Synthèse)**, `info / binary`), `linked_motion` (**Détection présence**, `info / binary`), `linked_brightness` (**Luminosité**, `info / numeric`) ainsi que `linked_light_state` (`info / binary`) et `linked_light_toggle` (`action / other`).
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :
@@ -145,7 +347,7 @@ Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieuseme
 
 ---
 
-## 4. Confidentialité, Protection des Données & Mesures de Sécurité
+## 5. Confidentialité, Protection des Données & Mesures de Sécurité
 
 Conformément aux Conditions Générales d'Utilisation du Jeedom Market :
 - **Fonctionnement 100 % Local privilégié** : En mode *Local LAN*, toutes les communications s'effectuent directement sur votre réseau local entre Jeedom et votre box Tydom via un tunnel WebSocket chiffré TLS (`wss://<IP_LOCALE>:443`), sans transiter par Internet.
@@ -156,7 +358,7 @@ Conformément aux Conditions Générales d'Utilisation du Jeedom Market :
 
 ---
 
-## 5. Licence & Mentions Légales
+## 6. Licence & Mentions Légales
 
 - **Auteur** : Aurélien Léovant (`alt-erre`)
 - **Licence** : Propriétaire - Tous droits réservés (réinstallations illimitées sur les propres équipements de l'acheteur conformément aux CGU du Jeedom Market).

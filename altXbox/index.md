@@ -125,6 +125,92 @@ Si votre foyer possède **plusieurs consoles Xbox** (ex. *Xbox Series X Salon* +
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans les scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** s'utilisent en **déclencheurs** d'événements ou dans des conditions **`SI`** (ex. `#[Salon][Xbox Series X][Console allumée]# == 1` ou `#[Salon][Xbox Series X][Temps restant aujourd'hui]# <= 10`).
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** : sans argument pour `action / other`, avec une valeur numérique (`#slider#`) pour `action / slider`, ou via le champ **Message** (`#message#`, avec repli sur `#title#`) pour `action / message`.
+
+### Équipement : Console Xbox Series X|S & Xbox One (+ Profil Enfant Gamertag & Microsoft Family Safety)
+
+Chaque équipement Xbox combine en temps réel :
+1. **La télémétrie matérielle LAN (`SmartGlass UDP 5050`) & Cloud Xbox Network** (état d'allumage `< 50 ms`, réveil local `0xDD02`, extinction locale chiffrée `0x0039 PowerOff` et distante `TurnOff`).
+2. **Le jeu en cours et les profils Gamertag** (présence en direct Xbox Live, jaquettes TitleHub, temps par titre et par joueur).
+3. **Le quota parental cumulé multi-Xbox / Microsoft Family Safety** (ou indépendant par console selon l'option `quotaMode` de l'équipement).
+
+#### 1. Commandes d'Information - État Temps Réel LAN / Cloud & Identité Console
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Statut connexion Cloud** | `online` | `info / binary` | `1` si la liaison Cloud Xbox Network / Microsoft Family Safety est active, `0` lorsque le plugin fonctionne en repli hors-ligne LAN. |
+| **Joignable en local (UDP 5050)** | `local_reachable` | `info / binary` | `1` dès que la console répond en direct aux sondes locales *SmartGlass Discovery* (`UDP 5050`, `< 50 ms`), `0` lorsqu'elle est en veille ou hors-ligne LAN. |
+| **Mode de communication** | `connection_mode` | `info / string` | Canal actif : `Hybride (Family Safety + LAN UDP)`, `Hybride (Cloud + LAN UDP)`, `Cloud (Xbox + Family Safety)`, `Cloud Xbox Network` ou `100% Local LAN (Hors-ligne)`. |
+| **Console allumée** | `power_state` | `info / binary` | `1` lorsque la Xbox est allumée, `0` lorsqu'elle est éteinte ou en veille connectée (*Instant-On*). Idéal comme déclencheur de scénario Home Cinéma / Gaming. |
+| **État alimentation** | `power_state_label` | `info / string` | État lisible en français (ex. `Allumée`, `Veille connectée`, `Éteinte`). |
+| **Statut contrôle parental** | `status_label` | `info / string` | Libellé synthétique : `Prête à jouer`, `Console allumée`, `En jeu sur Xbox`, `Temps disponible`, `Temps libre (Sans limite)`, `Bientôt écoulé (X min)`, `Temps écoulé (Bloquée)`, `Temps écoulé (Alarme)`, `Heure du coucher`, `Console verrouillée (0 min)`. |
+| **Code statut** | `status_code` | `info / string` | Code technique stable pour les tests `SI` : `idle`, `playing`, `unlimited`, `warning`, `limit_reached`, `bedtime`, `locked` *(non visible par défaut)*. |
+| **Modèle de console** | `console_model` | `info / string` | Modèle détecté ou configuré (`Xbox Series X`, `Xbox Series S`, `Xbox One X`, `Xbox One S`, `Xbox One`). |
+| **Génération console** | `console_generation` | `info / string` | Génération matérielle (`Gen 9 (Series X|S)` ou `Gen 8 (Xbox One)`). |
+| **Numéro de série** | `serial_number` | `info / string` | Numéro de série matériel remonté par `xccs.xboxlive.com` *(non visible par défaut)*. |
+| **Version système** | `firmware_version` | `info / string` | Version de l'OS Xbox installée sur la console. |
+| **Dernière synchronisation** | `last_sync` | `info / string` | Horodatage de la dernière synchronisation (`JJ/MM/AAAA HH:MM`). |
+
+#### 2. Commandes d'Information - Quotas Cumulés Multi-Xbox / Family Safety & Couvre-Feu
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Temps joué aujourd'hui** | `time_played_today` | `info / numeric` | Temps joué aujourd'hui en `min` (`≥ 0`), cumulé sur toutes les Xbox / appareils Microsoft Family Safety en mode `quotaMode` familial partagé (ou propre à la console en mode indépendant). |
+| **Temps joué aujourd'hui (formaté)** | `time_played_today_fmt` | `info / string` | Temps joué du jour formaté (ex. `1h 15m` ou `50 min`). |
+| **Temps restant aujourd'hui** | `time_remaining_today` | `info / numeric` | Temps restant autorisé aujourd'hui en `min` (`0` si épuisé/verrouillé, `-1` si illimité). |
+| **Temps restant aujourd'hui (formaté)** | `time_remaining_today_fmt` | `info / string` | Temps restant lisible (ex. `20 min`, `0 min`, `Illimité`). |
+| **Limite quotidienne active** | `daily_limit` | `info / numeric` | Quota quotidien actif en `min` (`0` si verrouillé, `-1` si sans limite). |
+| **Limite quotidienne (formatée)** | `daily_limit_fmt` | `info / string` | Quota quotidien formaté (ex. `2h 00m`, `Illimité`). |
+| **Temps bonus accordé aujourd'hui** | `extra_playing_time` | `info / numeric` | Total des minutes bonus accordées aujourd'hui en `min`. |
+| **Extinction auto fin de temps active** | `suspend_software` | `info / binary` | `1` si la console Xbox s'éteint automatiquement (et applique le blocage Family Safety) à l'expiration du quota ou au couvre-feu, `0` en mode alarme seule. |
+| **Heure du coucher** | `bedtime_alarm` | `info / string` | Horaire de couvre-feu configuré au format `HH:MM` (ex. `21:00`) ou `Désactivée`. |
+| **Heure du coucher (HHMM)** | `bedtime_alarm_num` | `info / numeric` | Horaire du coucher sous forme d'entier `HHMM` comparable à `#time#` en scénario (ex. `2100`, ou `-1` si désactivée). |
+| **Couvre-feu du coucher actif** | `bedtime_enabled` | `info / binary` | `1` si le couvre-feu nocturne est actif, `0` sinon. |
+| **Code PIN parental console** | `pin_code` | `info / string` | Code PIN parental enregistré sur l'équipement *(non visible par défaut)*. |
+
+#### 3. Commandes d'Information - Jeu en Cours, Profils Gamertag & Statistiques Mensuelles
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Jeu principal aujourd'hui** | `current_game_name` | `info / string` | Titre en cours d'exécution en direct (*Xbox Live Presence*) ou jeu principal joué aujourd'hui (ex. `Forza Horizon 5`, `Minecraft`, `Halo Infinite`). |
+| **Jaquette du jeu principal (URL)** | `current_game_image` | `info / string` | URL de la jaquette officielle Xbox TitleHub du jeu principal *(non visible par défaut)*. |
+| **Temps sur le jeu principal aujourd'hui** | `current_game_time` | `info / numeric` | Temps passé aujourd'hui sur le jeu principal en `min`. |
+| **Joueur principal aujourd'hui** | `active_player_name` | `info / string` | Gamertag du joueur actuellement en ligne ou principal du jour (ou `Tous les profils`). |
+| **Nombre de jeux joués aujourd'hui** | `games_today_count` | `info / numeric` | Nombre de titres différents lancés aujourd'hui. |
+| **Jours joués ce mois-ci** | `monthly_play_days` | `info / numeric` | Nombre de jours avec session de jeu sur le mois en cours en `j`. |
+| **Temps joué ce mois-ci** | `monthly_play_time` | `info / numeric` | Temps de jeu cumulé sur le mois en cours en `min`. |
+| **Jeux joués aujourd'hui (JSON)** | `games_today_json` | `info / string` | Tableau JSON des jeux associés à la console et à Family Safety (`appUsage`) *(non visible par défaut)*. |
+| **Profils joueurs aujourd'hui (JSON)** | `players_today_json` | `info / string` | Tableau JSON des Gamertags de la famille (pseudo, rôle, Gamerpic, présence en ligne, temps joué) *(non visible par défaut)*. |
+
+#### 4. Commandes d'Action - Alimentation Locale/Distante, Temps Bonus & Quotas Family Safety
+
+> **Astuce Notifications TV & Salon :** Pour afficher un bandeau d'avertissement ou un message vocal avant extinction (ex. à `Temps restant aujourd'hui == 10`), combinez dans un scénario le déclencheur `#[Salon][Xbox][Temps restant aujourd'hui]# <= 10` avec la notification Toast sur votre téléviseur (`Alt Frame & Smart TV (Samsung)` / `Alt Dashboard & Kiosk TV`), un flash lumineux (`Alt Éclairage & Ambiance (Philips Hue)`) ou une annonce vocale (`Alt Multiroom Audio (Sonos)` / `Alt Diffusion, Sons & Multiroom (AirPlay)`), avant que `power_off` ou `suspend_software_on` n'éteigne proprement la console à `0 min`.
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Rafraîchir** | `refresh` | `action / other` | Force une synchronisation immédiate LAN (`UDP 5050`) + Cloud Xbox Network + Microsoft Family Safety. |
+| **Allumer la console (Wake)** | `power_on` | `action / other` | Réveille instantanément la Xbox en mode *Veille (Instant-On)* via paquet local SmartGlass `PowerOn` (`0xDD02` sur `UDP 5050`) doublé de la commande Cloud `WakeUp`. |
+| **Éteindre la console** | `power_off` | `action / other` | Éteint immédiatement la console Xbox via session locale chiffrée SmartGlass (`0x0039 PowerOff` sur `UDP 5050`) et commande distante Cloud `TurnOff`. |
+| **Redémarrer la console** | `reboot_console` | `action / other` | Envoie un ordre de redémarrage complet (`Reboot`) à la console Xbox *(non visible par défaut)*. |
+| **Bonus +15 min** | `add_bonus_15` | `action / other` | Ajoute immédiatement `+15 min` au quota du jour (et pousse l'extension de temps vers Microsoft Family Safety). |
+| **Bonus +30 min** | `add_bonus_30` | `action / other` | Ajoute immédiatement `+30 min` au quota du jour. |
+| **Bonus +60 min** | `add_bonus_60` | `action / other` | Ajoute immédiatement `+60 min` au quota du jour. |
+| **Ajouter temps bonus (min)** | `add_bonus_custom` | `action / slider` | Paramètre `#slider#` de `5` à `180` (`min`) : accorde une durée libre de temps bonus aujourd'hui *(non visible par défaut)*. |
+| **Mode illimité aujourd'hui** | `unlock_unlimited_today` | `action / other` | Débloque la console en temps libre sans limite jusqu'à minuit (`daily_limit = -1`). |
+| **Verrouiller aujourd'hui (0 min)** | `lock_console_today` | `action / other` | Passe la limite du jour à `0 min`, verrouille le profil dans Microsoft Family Safety et éteint immédiatement la console si elle est allumée. |
+| **Définir limite quotidienne (min)** | `set_daily_limit` | `action / slider` | Paramètre `#slider#` de `0` à `360` (`min`) : fixe le quota quotidien autorisé. |
+| **Activer extinction auto fin de temps** | `suspend_software_on` | `action / other` | Active l'extinction automatique locale/distante de la Xbox dès que le quota journalier est épuisé ou que l'heure du coucher est atteinte. |
+| **Désactiver extinction auto (Alarme seule)** | `suspend_software_off` | `action / other` | Désactive l'extinction automatique par Jeedom en fin de temps (conserve uniquement le suivi et les alertes). |
+| **Définir heure du coucher (HH:MM)** | `set_bedtime` | `action / message` | Paramètre `#message#` (ou `#title#`) au format `HH:MM` (ex. `21:00`, défaut `21:00`) : active et règle l'heure du couvre-feu nocturne. |
+| **Désactiver heure du coucher** | `disable_bedtime` | `action / other` | Désactive le couvre-feu du coucher (`bedtime_enabled = 0`). |
+| **Modifier code PIN console** | `set_pin_code` | `action / message` | Paramètre `#message#` (ou `#title#`) de `4` à `8` chiffres : met à jour le code PIN mémorisé sur l'équipement *(non visible par défaut)*. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

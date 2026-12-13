@@ -69,45 +69,83 @@ Plugin pour **Jeedom** permettant le suivi complet de la vie scolaire **Educarta
 
 ---
 
-## Commandes créées par équipement
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
 
-| Nom de la commande | Logical ID | Type / Sous-type | Description |
+Dans vos scénarios Jeedom, appelez chaque commande via la syntaxe standard `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** : utilisables comme **déclencheurs** (ex. `#[Maison][Emma][Messages carnet à signer]# > 0` ou `#[Maison][Léo][Devoirs pour demain (À faire)]#`) et dans les conditions **`SI`**.
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** (sans paramètre pour `other`, ou via les champs **Titre** `#title#` et **Message** `#message#` pour les actions interactives de sous-type `message`).
+
+### Équipement Élève Educartable (École Maternelle & École Élémentaire)
+
+L'assistant de connexion Parent crée automatiquement **un équipement Jeedom par enfant** disposant de l'ensemble des 41 commandes ci-dessous, dont l'usage s'adapte naturellement au cycle scolaire (`#[Objet][Élève][Niveau]#`) :
+- **Profil École Maternelle (*TPS, PS, MS, GS*)** : alimente principalement au quotidien le **Carnet de liaison** (mots de l'école et émargement parental `Signer / Marquer message lu`), le **Cahier de vie & Photos de classe** (activités illustrées et réaction `Aimer une activité (Cahier de vie)`) ainsi que les **Carnets de suivi des apprentissages / Synthèses d'acquis** (`Livrets scolaires *`). Les commandes du **Cahier de textes / Devoirs** existent sur l'équipement mais leurs compteurs restent à `0` (`Aucun devoir à venir`) tant que la classe n'utilise pas le module devoirs.
+- **Profil École Élémentaire (*CP, CE1, CE2, CM1, CM2*)** : exploite l'intégralité des **4 modules simultanément** : **Carnet de liaison**, **Cahier de vie**, **Cahier de textes & Devoirs interactifs** (`Devoirs à faire`, `Devoirs pour demain (À faire)`, `Prochain devoir`, `Basculer état devoir`) et **Livrets Scolaires Uniques (LSU) & Attestations** (`Livrets scolaires à signer`, `Dernier livret scolaire`).
+
+#### 1. Identité de l'Élève, Synchronisation & Notifications
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
 | :--- | :--- | :--- | :--- |
-| **Rafraîchir** | `refresh` | `action / other` | Force une synchronisation immédiate avec Educartable |
-| **En ligne** | `online` | `info / binary` | État de la dernière synchronisation (`1` = OK, `0` = Erreur) |
-| **Dernière synchronisation** | `last_sync` | `info / string` | Date et heure de la dernière mise à jour |
-| **Nom de l'élève** | `student_name` | `info / string` | Prénom et nom de l'enfant |
-| **Niveau** | `grade_name` | `info / string` | Niveau scolaire (ex. `Moyenne Section (MS)`, `CP`, `CM1`) |
-| **Classe** | `class_name` | `info / string` | Nom de la classe |
-| **Enseignant(e)** | `teacher_name` | `info / string` | Nom de l'enseignant(e) |
-| **Notifications non lues** | `unread_notifications_count` | `info / numeric` | Nombre de notifications non lues sur le compte parent |
-| **Messages carnet total** | `messages_count` | `info / numeric` | Nombre total de mots dans le carnet de liaison |
-| **Messages carnet non lus** | `unread_messages_count` | `info / numeric` | Nombre de mots du carnet non encore signés / lus |
-| **Messages carnet à signer** | `messages_to_sign_count` | `info / numeric` | Nombre de mots du carnet en attente de signature parentale |
-| **Dernier message titre** | `last_message_title` | `info / string` | Titre du dernier mot du carnet de liaison |
-| **Dernier message contenu** | `last_message_body` | `info / string` | Aperçu texte du dernier mot du carnet |
-| **Dernier message auteur** | `last_message_author` | `info / string` | Auteur du dernier mot du carnet |
-| **Dernier message date** | `last_message_date` | `info / string` | Date du dernier mot du carnet |
-| **Dernier message catégorie** | `last_message_category` | `info / string` | Catégorie (*Information*, *Événement*, *Important*, *Annonce école*...) |
-| **Dernier message signé** | `last_message_signed` | `info / binary` | `1` si le dernier mot est signé, `0` s'il reste à signer |
-| **Signer / Marquer message lu** | `acknowledge_message` | `action / message` | Signe un message du carnet (`title` = ID du message ou vide pour le dernier message) |
-| **Activités cahier de vie total** | `activities_count` | `info / numeric` | Nombre d'activités publiées dans le cahier de vie |
-| **Activités cahier de vie non lues** | `activities_unread_count` | `info / numeric` | Nombre d'activités non encore consultées |
-| **Dernière activité titre** | `last_activity_title` | `info / string` | Titre de la dernière activité du cahier de vie |
-| **Dernière activité contenu** | `last_activity_body` | `info / string` | Texte de la dernière activité du cahier de vie |
-| **Dernière activité auteur** | `last_activity_author` | `info / string` | Enseignant(e) auteur de la dernière activité |
-| **Dernière activité date** | `last_activity_date` | `info / string` | Date de la dernière activité |
-| **Dernière activité nombre de photos** | `last_activity_photos_count` | `info / numeric` | Nombre de photos illustrant la dernière activité |
-| **Aimer une activité (Cahier de vie)** | `like_activity` | `action / message` | Ajoute un « J'aime » sur une activité (`title` = ID de l'activité ou vide pour la dernière) |
-| **Devoirs à faire** | `homework_todo_count` | `info / numeric` | Nombre total de devoirs à faire à venir |
-| **Devoirs faits** | `homework_done_count` | `info / numeric` | Nombre de devoirs cochés comme faits |
-| **Devoirs pour demain (Total)** | `homework_tomorrow_count` | `info / numeric` | Nombre total de devoirs prévus pour le lendemain |
-| **Devoirs pour demain (À faire)** | `homework_tomorrow_todo_count` | `info / numeric` | Nombre de devoirs restant à faire pour demain |
-| **Prochain devoir** | `next_homework_summary` | `info / string` | Résumé du prochain devoir à faire |
-| **Basculer état devoir** | `toggle_homework` | `action / message` | Coche/décoche un devoir (`title` = ID du devoir, `message` = `1` ou `0`) |
-| **Livrets scolaires publiés** | `notebooks_count` | `info / numeric` | Nombre de livrets scolaires (LSU) et attestations publiés |
-| **Livrets scolaires à signer** | `notebooks_to_sign_count` | `info / numeric` | Nombre de livrets scolaires en attente de signature |
-| **Dernier livret scolaire** | `last_notebook_summary` | `info / string` | Résumé et statut du dernier livret scolaire |
+| **Rafraîchir** | `refresh` | `action / other` | Force une synchronisation immédiate du dossier scolaire de l'enfant avec Educartable / Edumoov. |
+| **En ligne** | `online` | `info / binary` | État de la dernière synchronisation (`1` = connecté, `0` = erreur d'authentification ou panne réseau persistante). |
+| **Dernière synchronisation** | `last_sync` | `info / string` | Date et heure de la dernière mise à jour réussie. |
+| **Nom de l'élève** | `student_name` | `info / string` | Prénom et nom de l'enfant rattaché à l'équipement. |
+| **Niveau** | `grade_name` | `info / string` | Niveau scolaire de l'enfant (ex. `Moyenne Section (MS)`, `Grande Section (GS)`, `CP`, `CM2`). |
+| **Classe** | `class_name` | `info / string` | Nom de la classe attribuée dans l'école. |
+| **Enseignant(e)** | `teacher_name` | `info / string` | Nom de l'enseignant(e) ou des enseignants de la classe. |
+| **Notifications non lues** | `unread_notifications_count` | `info / numeric` | Nombre de notifications Educartable non lues sur le compte parent (historisé par défaut). |
+
+#### 2. Carnet de Liaison & Annonces d'École (Maternelle & Élémentaire)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Messages carnet total** | `messages_count` | `info / numeric` | Nombre total de mots présents dans le carnet de liaison. |
+| **Messages carnet non lus** | `unread_messages_count` | `info / numeric` | Nombre de mots du carnet non encore lus / émargés (historisé par défaut). |
+| **Messages carnet à signer** | `messages_to_sign_count` | `info / numeric` | Nombre de mots en attente de signature parentale électronique (déclencheur d'alerte lumineuse ou push si `> 0`). |
+| **Dernier message ID** | `last_message_id` | `info / string` | Identifiant unique du dernier mot du carnet (masqué par défaut ; déclencheur sans doublon ou paramètre pour `acknowledge_message`). |
+| **Dernier message titre** | `last_message_title` | `info / string` | Titre du dernier mot publié dans le carnet de liaison. |
+| **Dernier message contenu** | `last_message_body` | `info / string` | Texte nettoyé (sans balises HTML) du dernier mot du carnet. |
+| **Dernier message auteur** | `last_message_author` | `info / string` | Enseignant(e) ou direction auteur du dernier mot. |
+| **Dernier message date** | `last_message_date` | `info / string` | Date de publication du dernier mot. |
+| **Dernier message catégorie** | `last_message_category` | `info / string` | Catégorie du mot (*Information*, *Événement*, *Important*, *Rendez-vous*, *Annonce école*...). |
+| **Dernier message signé** | `last_message_signed` | `info / binary` | `1` si le dernier mot est déjà signé par la famille, `0` s'il reste à signer. |
+| **Messages carnet (JSON)** | `messages_json` | `info / string` | Tableau JSON complet des messages récents et de leurs pièces jointes. |
+| **Signer / Marquer message lu** | `acknowledge_message` | `action / message` | Émarge un mot du carnet : **`#title#`** = ID du message (**laisser vide** pour cibler automatiquement le dernier mot `Dernier message ID`), **`#message#`** = `sign` (par défaut si vide : signe électroniquement le mot) ou `read` (marque uniquement comme lu). |
+
+#### 3. Cahier de Vie & Photos de Classe (Maternelle & Élémentaire)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Activités cahier de vie total** | `activities_count` | `info / numeric` | Nombre total d'activités publiées dans le cahier de vie (historisé par défaut). |
+| **Activités cahier de vie non lues** | `activities_unread_count` | `info / numeric` | Nombre de nouvelles publications du cahier de vie non encore consultées (déclencheur de notification si `> 0`). |
+| **Dernière activité ID** | `last_activity_id` | `info / string` | Identifiant unique de la dernière activité publiée (masqué par défaut ; déclencheur exact de nouvelle publication). |
+| **Dernière activité titre** | `last_activity_title` | `info / string` | Titre de la dernière activité de classe. |
+| **Dernière activité contenu** | `last_activity_body` | `info / string` | Récit textuel de la dernière activité du cahier de vie. |
+| **Dernière activité auteur** | `last_activity_author` | `info / string` | Nom de l'enseignant(e) auteur de la publication. |
+| **Dernière activité date** | `last_activity_date` | `info / string` | Date de l'activité de classe. |
+| **Dernière activité nombre de photos** | `last_activity_photos_count` | `info / numeric` | Nombre de photographies jointes à la dernière activité du cahier de vie. |
+| **Activités cahier de vie (JSON)** | `activities_json` | `info / string` | Tableau JSON détaillé des activités et miniatures photos du cahier de vie. |
+| **Aimer une activité (Cahier de vie)** | `like_activity` | `action / message` | Envoie un « J'aime » et marque l'activité comme consultée : **`#title#`** (ou **`#message#`**) = ID de l'activité (**laisser vide** pour cibler automatiquement la dernière activité `Dernière activité ID`). |
+
+#### 4. Cahier de Textes & Devoirs Interactifs (Élémentaire CP à CM2)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Devoirs à faire** | `homework_todo_count` | `info / numeric` | Nombre total de leçons/devoirs restant à faire sur l'horizon configuré (déblocage temps d'écran quand `== 0`). |
+| **Devoirs faits** | `homework_done_count` | `info / numeric` | Nombre de devoirs déjà cochés comme terminés. |
+| **Devoirs pour demain (Total)** | `homework_tomorrow_count` | `info / numeric` | Nombre total de devoirs donnés pour le lendemain (faits + à faire). |
+| **Devoirs pour demain (À faire)** | `homework_tomorrow_todo_count` | `info / numeric` | Nombre de devoirs restant à faire pour demain (idéal pour un rappel vocal au goûter si `> 0`). |
+| **Prochain devoir** | `next_homework_summary` | `info / string` | Résumé du prochain devoir non fait (matière, date et énoncé) ou `Aucun devoir à venir`. |
+| **Devoirs (JSON)** | `homeworks_json` | `info / string` | Liste JSON complète des devoirs sur l'horizon (incluant les identifiants `id` pour `toggle_homework`). |
+| **Basculer état devoir** | `toggle_homework` | `action / message` | Coche ou décoche un devoir sur Educartable : **`#title#`** = ID du devoir (`homework_id` ou `task_id:recipient_id`), **`#message#`** = `1` (par défaut si vide : *Fait*) ou `0` (`false`, `non`, `todo` : *À faire*). |
+
+#### 5. Livrets Scolaires (LSU), Bilans Périodiques & Attestations (Maternelle & Élémentaire)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Livrets scolaires publiés** | `notebooks_count` | `info / numeric` | Nombre total de livrets scolaires (LSU en élémentaire, synthèses d'acquis en maternelle) et attestations publiés. |
+| **Livrets scolaires à signer** | `notebooks_to_sign_count` | `info / numeric` | Nombre de livrets officiels en attente de visa / signature parentale (alerte si `> 0`). |
+| **Dernier livret scolaire** | `last_notebook_summary` | `info / string` | Intitulé, période et statut de signature du dernier livret publié (`Aucun livret publié` sinon). |
+| **Livrets scolaires (JSON)** | `notebooks_json` | `info / string` | Tableau JSON complet des livrets scolaires et attestations disponibles. |
 
 ---
 

@@ -111,6 +111,109 @@ Pour afficher automatiquement un **Design Jeedom**, un mur de caméras ou un tab
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Toutes les commandes ci-dessous sont directement appelables dans les scénarios Jeedom sous la forme `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`info / binary`, `info / numeric`, `info / string`) : utilisables comme **déclencheurs** d'un scénario ou dans les conditions **`SI` / `TANT QUE`**.
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** :
+  - `action / other` : exécution directe sans paramètre.
+  - `action / slider` : accepte une valeur numérique via le paramètre **`#slider#`** (curseur ou expression de scénario).
+  - `action / select` : accepte la clé ou l'option souhaitée dans la liste déroulante (**`#select#`**).
+  - `action / message` : accepte les champs **`#title#`** (Titre, lorsqu'il est activé) et **`#message#`** (Message).
+
+### 1. Commandes communes - Téléviseur Samsung Smart TV & Vidéoprojecteur Tizen
+
+Disponibles sur l'ensemble des téléviseurs **Samsung Smart TV (Tizen 2016+ : QLED, Neo QLED, OLED, Crystal UHD, The Serif, The Sero, The Terrace)**, sur les modèles **Samsung The Frame** ainsi que sur les vidéoprojecteurs **Samsung The Premiere** et **The Freestyle** :
+
+#### Alimentation, Veille & Diagnostic d'affichage
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Etat** | `power_state` | `info / binary` | `1` = téléviseur allumé en Mode TV (ou en Mode Art si l'option *Considérer le Mode Art comme allumé* est cochée), `0` = en veille / Mode Art. |
+| **Mode TV / Art / Veille** | `tv_mode` | `info / string` | Code technique parmi les 3 états : `tv` (Mode TV), `art` (Mode Art sur The Frame) ou `standby` (Veille profonde). |
+| **Statut affichage** | `tv_mode_label` | `info / string` | Libellé lisible de l'état courant (`Mode TV`, `Mode Art`, `En veille`). |
+| **On** | `on` | `action / other` | Réveille le téléviseur par Wake-on-LAN (UDP MAC) et bascule en **Mode TV** (quitte le Mode Art si actif sur The Frame). |
+| **Off** | `off` | `action / other` | Met en veille selon le comportement configuré sur l'équipement : passage en **Mode Art** (par défaut sur The Frame) ou **Veille profonde**. |
+| **Basculer Alimentation** | `power_toggle` | `action / other` | Bascule l'alimentation (`Wake-on-LAN` si en veille, sinon envoi de `KEY_POWER`). |
+| **Veille profonde (Écran éteint)** | `power_off_deep` | `action / other` | Force l'extinction complète de la dalle (appui maintenu `Hold` 3,5 s sur `KEY_POWER`, indispensable pour éteindre totalement un The Frame en fin de soirée). |
+| **Réveil réseau (Wake-on-LAN)** | `wol` | `action / other` | Émet explicitement le paquet magique Wake-on-LAN vers l'adresse MAC du téléviseur. |
+| **Rafraîchir** | `refresh` | `action / other` | Force l'interrogation immédiate de l'état REST, WebSocket et UPnP du téléviseur. |
+
+#### Volume UPnP (0-100 %), Plafond Dynamique par Mode & Sourdine
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Volume** | `volume` | `info / numeric` | Niveau de volume exact remonté en local via UPnP RenderingControl (`0` à `100 %`). |
+| **Volume niveau** | `volume_set` | `action / slider` | Règle le volume sonore (`#slider#` de `0` à `volume_max` `%`, bridé automatiquement au plafond actif). |
+| **Volume +** | `volume_up` | `action / other` | Augmente le volume d'un cran (`KEY_VOLUP`), dans la limite de `volume_max`. |
+| **Volume -** | `volume_down` | `action / other` | Diminue le volume d'un cran (`KEY_VOLDOWN`). |
+| **Volume maximum** | `volume_max` | `info / numeric` | Plafond dynamique de volume actif (`0` à `100 %`, par défaut `100 %`). |
+| **Volume maximum niveau** | `volume_max_set` | `action / slider` | Définit le plafond maximal autorisé (`#slider#` de `0` à `100 %`) pour un mode (*Nuit enfant*, *Soirée*) et abaisse immédiatement le son si le volume courant dépasse ce seuil. |
+| **Etat Muet** | `mute_state` | `info / binary` | `1` = sourdine active (muet), `0` = son actif. |
+| **Muet** | `mute` | `action / other` | Bascule la sourdine (`KEY_MUTE`). |
+| **Muet On** | `mute_on` | `action / other` | Active explicitement la sourdine via UPnP (`DesiredMute = 1`, repli `KEY_MUTE`). |
+| **Muet Off** | `mute_off` | `action / other` | Désactive explicitement la sourdine via UPnP (`DesiredMute = 0`, repli `KEY_MUTE`). |
+
+#### Sources HDMI, Applications Smart TV Tizen & Navigateur Web
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Source / App active** | `input` | `info / string` | Nom convivial de la source ou de l'application active (ex. `TV / TNT`, `Netflix`, `Navigateur Web`). |
+| **ID Source / App** | `input_id` | `info / string` | Identifiant technique de l'entrée ou de l'application Tizen active (ex. `HDMI`, `3201907018807`, `org.tizen.browser`). |
+| **Source : TV / TNT** | `source_TV` | `action / other` | Bascule sur le tuner TV / TNT (`KEY_TV`) et quitte le Mode Art si nécessaire. |
+| **Source : HDMI (Basculer / Cycle)** | `source_HDMI` | `action / other` | Bascule sur l'entrée HDMI active ou fait défiler les ports HDMI (`KEY_HDMI`, recommandé sur The Frame). |
+| **Source : Menu Sources (À l'écran)** | `source_SOURCE` | `action / other` | Ouvre le bandeau de sélection des sources à l'écran (`KEY_SOURCE`). |
+| **Source : HDMI 1** à **Source : HDMI 4** | `source_HDMI1` .. `source_HDMI4` | `action / other` | Sélection directe `KEY_HDMI1` à `KEY_HDMI4` sur les téléviseurs Tizen compatibles (repli automatique sur `KEY_HDMI` sur The Frame). |
+| **App : `<Nom de l'application>`** | `app_<AppID>` | `action / other` | Lance directement l'application Tizen en local : `app_3201907018807` (*App : Netflix*), `app_111299001912` (*App : YouTube*), `app_3201910019365` (*App : Prime Video*), `app_3201901017640` (*App : Disney+*), `app_3201807016597` (*App : Apple TV*), `app_3201908019041` (*App : Apple Music*), `app_3201606009910` (*App : CANAL+*), `app_3202103023185` (*App : Free TV*), `app_3201611011210` (*App : Molotov*), `app_3202203026841` (*App : Twitch*), `app_3202103023232` (*App : france.tv*), `app_3202209028524` (*App : TF1+*), `app_3202011022316` (*App : ARTE*), `app_3202301029760` (*App : Max*), `app_3201606009684` (*App : Spotify*), `app_3201512006963` (*App : Plex*), `app_org_tizen_browser` (*App : Internet Browser*), plus toute application découverte lors de la synchronisation. |
+| **Ouvrir URL (Navigateur)** | `open_url` | `action / message` | Ouvre le navigateur intégré Samsung Internet (`#message#` = URL `http(s)://...`, `#title#` = `fullscreen` par défaut pour replier la barre d'outils ou `normal`). |
+
+#### Télécommande, Chaînes, Transport Multimédia & Support Motorisé Auto-Rotatif
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Haut** / **Bas** / **Gauche** / **Droite** | `nav_up` / `nav_down` / `nav_left` / `nav_right` | `action / other` | Flèches directionnelles du pavé D-Pad (`KEY_UP`, `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`). |
+| **OK / Entrer** / **Retour** / **Quitter** | `nav_enter` / `nav_return` / `nav_exit` | `action / other` | Validation (`KEY_ENTER`), retour (`KEY_RETURN`) et fermeture d'application/menu (`KEY_EXIT`). |
+| **Accueil (Smart Hub)** | `nav_home` | `action / other` | Ouvre l'écran d'accueil Tizen Smart Hub (`KEY_HOME`). |
+| **Menu / Paramètres** / **Guide TV** / **Info** | `nav_menu` / `nav_guide` / `nav_info` | `action / other` | Accès rapide aux paramètres (`KEY_MENU`), au guide des programmes (`KEY_GUIDE`) et au bandeau d'information (`KEY_INFO`). |
+| **Mode Ambiant** / **Menu Sources** | `nav_ambient` / `key_source` | `action / other` | Active le Mode Ambiant QLED (`KEY_AMBIENT`) ou affiche le sélecteur de sources (`KEY_SOURCE`). |
+| **Chaîne +** / **Chaîne -** / **Chaîne précédente** | `ch_up` / `ch_down` / `ch_prev` | `action / other` | Changement de chaîne TNT (`KEY_CHUP`, `KEY_CHDOWN`, `KEY_PRECH`). |
+| **Aller à la chaîne N°** | `ch_set` | `action / slider` | Compose automatiquement les chiffres d'une chaîne TV de `1` à `999` (`#slider#`) suivis de `KEY_ENTER`. |
+| **Play / Pause** / **Lecture** / **Pause** / **Stop** | `play_pause` / `play` / `pause` / `stop` | `action / other` | Contrôle de lecture multimédia (`KEY_PLAY`, `KEY_PAUSE`, `KEY_STOP`). |
+| **Précédent / Retour rapide** / **Suivant / Avance rapide** | `previous` / `next` | `action / other` | Retour rapide (`KEY_REWIND`) et avance rapide (`KEY_FF`). |
+| **Envoyer Touche (KEY_...)** | `send_key` | `action / message` | Envoie un code touche Samsung ou une séquence séparée par des virgules dans `#message#` (ex. `KEY_MENU,KEY_DOWN,KEY_ENTER`, titre désactivé). |
+| **Orientation (Code)** | `orientation` | `info / string` | Code d'orientation de la dalle : `landscape` (16:9) ou `portrait` (9:16). |
+| **Orientation (Libellé)** | `orientation_label` | `info / string` | Libellé d'orientation : `Paysage` ou `Portrait`. |
+| **Pivoter l'écran (Support motorisé)** | `rotate_screen` | `action / other` | Commande la rotation physique `16:9 ↔ 9:16` sur les supports muraux et pieds motorisés Samsung Auto-Rotating (`VG-ARAB22WMT` / `VG-ARAB43STD`) ou sur *The Sero*. |
+
+### 2. Commandes spécifiques - Samsung The Frame (Mode Art & Galerie)
+
+Ces commandes exploitent le canal local `com.samsung.art-app` propre aux téléviseurs **Samsung The Frame (séries `LS03R`, `LS03T`, `LS03A`, `LS03B`, `LS03D`, `LS03F`, 2018 à 2025+)** :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Etat Mode Art** | `art_mode_state` | `info / binary` | `1` = dalle actuellement en **Mode Art** (tableau affiché), `0` = en Mode TV ou en veille profonde. |
+| **Activer Mode Art** | `art_mode_on` | `action / other` | Réveille le téléviseur si nécessaire et bascule l'écran en **Mode Art**. |
+| **Quitter Mode Art (Mode TV)** | `art_mode_off` | `action / other` | Sort du Mode Art pour passer en **Mode TV**. |
+| **Basculer Mode Art** | `art_mode_toggle` | `action / other` | Alterne entre **Mode Art** et **Mode TV**. |
+| **Luminosité Mode Art** | `art_brightness` | `info / numeric` | Niveau courant de rétroéclairage du Mode Art (`1` à `10`). |
+| **Réglage Luminosité Art** | `art_brightness_set` | `action / slider` | Ajuste la luminosité du tableau en Mode Art (`#slider#` de `1` à `10`). |
+| **Température couleur Art** | `art_color_temp` | `info / numeric` | Teinte colorimétrique actuelle du Mode Art (`-5` plus froid à `+5` plus chaud). |
+| **Réglage Température couleur Art** | `art_color_temp_set` | `action / slider` | Ajuste la chaleur du rendu papier en Mode Art (`#slider#` de `-5` à `5`). |
+| **Diaporama Mode Art (Etat)** | `art_slideshow_state` | `info / string` | Intervalle de rotation actif (`off`, `3`, `10`, `15`, `30`, `60`, `180`, `720`, `1440`). |
+| **Diaporama Mode Art** | `art_slideshow_set` | `action / select` | Règle la rotation automatique des œuvres (`#select#` : `off` = *Désactivé*, `3` = *3 minutes*, `10` = *10 minutes*, `15` = *15 minutes*, `30` = *30 minutes*, `60` = *1 heure*, `180` = *3 heures*, `720` = *12 heures*, `1440` = *1 jour*). |
+| **ID Œuvre affichée** | `art_content_id` | `info / string` | Identifiant Samsung de l'œuvre actuellement exposée (ex. `MY_F0018`, `SAM-F0206`). |
+| **Vignette Œuvre** | `art_thumbnail_url` | `info / string` | Chemin/URL locale de l'aperçu miniature extrait par canal D2D. |
+| **Passe-partout (Matte)** | `art_matte_id` | `info / string` | Code du passe-partout encadrant l'œuvre courante (ex. `none`, `modern_apricot`, `shadowbox_polar`). |
+| **Changer Passe-partout** | `art_matte_set` | `action / select` | Modifie l'encadrement de l'œuvre active (`#select#` : `none`, `modernthin_apricot`, `modernthin_polar`, `modernthin_warm`, `modern_apricot`, `modern_polar`, `modern_warm`, `modern_black`, `modern_redorange`, `modern_sand`, `modern_sage`, `modern_navy`, `modern_burgundy`, `modernwide_apricot`, `modernwide_polar`, `modernwide_warm`, `shadowbox_apricot`, `shadowbox_polar`, `shadowbox_warm`, `shadowbox_black`, `shadowbox_redorange`, `flexible_apricot`, `flexible_polar`, `flexible_warm`, `flexible_redorange`, `panoramic_warm`). |
+| **Œuvre précédente** / **Œuvre suivante** | `art_prev` / `art_next` | `action / other` | Passe à l'œuvre précédente ou suivante du catalogue local synchronisé. |
+| **Afficher Œuvre (ID)** | `art_select` | `action / message` | Expose immédiatement une œuvre précise en passant son identifiant dans `#message#` (ex. `MY-F0001` ou `SAM-F0206`, titre désactivé). |
+| **Œuvre : `<Nom de l'œuvre>`** | `art_item_<ID>` | `action / other` | Commandes créées dynamiquement pour chaque photo/œuvre favorite découverte (ex. `art_item_MY_F0018`), permettant de changer de tableau en 1 clic dans un scénario. |
+| **Envoyer image vers Mode Art** | `art_upload` | `action / message` | Téléverse une image JPEG/PNG vers *The Frame* et l'affiche immédiatement : `#message#` = chemin local (`/var/www/...`) ou URL `http(s)://...` (ex. snapshot caméra), `#title#` = style de passe-partout optionnel (ex. `modern_apricot` ou `none`). |
+| **Renommer Œuvre** | `art_rename` | `action / message` | Attribue un nom personnalisé : `#title#` = ID de l'œuvre (ou vide pour l'œuvre en cours), `#message#` = nouveau nom lisible. |
+| **Supprimer Œuvre (The Frame)** | `art_delete` | `action / message` | Supprime une œuvre de la mémoire interne de *The Frame* (`#message#` = ID de l'œuvre ou vide pour l'œuvre active) et retire sa commande dynamique. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

@@ -119,6 +119,43 @@ Le Kiosk TV fonctionne selon une architecture **10-Foot UI** à deux niveaux :
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Chaque équipement **Alt Dashboard & Kiosk TV** représente un profil d'écran indépendant (ex. *Kiosk Salon The Frame*, *Tablette Entrée*, *Écran Cuisine*). Ses commandes s'utilisent dans les scénarios Jeedom sous la forme `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`info / binary`, `info / numeric`, `info / string`) : utilisables comme **déclencheurs** ou dans les blocs conditionnels **`SI` / `TANT QUE`**.
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** (`action / other` sans paramètre, `action / slider` via `#slider#`, `action / select` via `#select#`, `action / message` via `#title#` et `#message#`).
+
+### Équipement Écran Kiosk TV 10-Foot, Tablette & Galerie d'Art
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Rafraîchir** | `refresh` | `action / other` | Force le rafraîchissement immédiat du widget Dashboard et invalide le cache de données Kiosk. |
+| **Afficher sur la TV** | `open_on_tv` | `action / other` | Réveille le téléviseur `altSamsungTv` lié (quitte le Mode Art si actif) et lance le navigateur Tizen en plein écran sur l'URL sécurisée à jeton de ce Kiosk. |
+| **Pivoter l'écran TV (Support motorisé)** | `rotate_tv_mount` | `action / other` | Pilote la rotation physique `16:9 ↔ 9:16` du support mural/pied motorisé sur le téléviseur *The Frame* lié et synchronise l'orientation du Kiosk. |
+| **Vue active** | `active_view` | `info / string` | Clé de la vue actuellement affichée sur l'écran Kiosk (`home`, `rooms`, `categories`, `security`, `media`, `family`, `scenarios`, `notifications`, `frame`, `ambient`). |
+| **Changer de vue** | `set_view` | `action / select` | Bascule à distance l'écran Kiosk sur un onglet précis (`#select#` : `home` = *Accueil (Hub Maison)*, `rooms` = *Par Pièce (Objets)*, `categories` = *Par Catégorie / Métier*, `security` = *Caméras & Sécurité*, `media` = *Audio, TV & Cinéma*, `family` = *Famille, École & Gaming*, `scenarios` = *Scénarios & Modes*, `notifications` = *Centre de Notifications*, `frame` = *Studio The Frame*, `ambient` = *Mode Veille Galerie*). |
+| **Catégorie active** | `active_category` | `info / string` | Filtre métier actif dans la vue *Par Catégorie* (`lights`, `shutters`, `climate`, `security`, `media`, `family`, `appliances`). |
+| **Filtrer par catégorie** | `set_category` | `action / select` | Ouvre directement la vue *Par Catégorie / Métier* filtrée sur le domaine choisi (`#select#` : `lights` = *Éclairages & Ambiances*, `shutters` = *Volets, BSO & Ouvrants*, `climate` = *Climat, Chauffage & Énergie*, `security` = *Sécurité, Caméras & Accès*, `media` = *Audio, TV & Home-Cinéma*, `family` = *Famille, École & Gaming*, `appliances` = *Robots, Café & Atelier 3D*). |
+| **Mode d'orientation** | `orientation_mode` | `info / string` | Posture d'affichage courante (`auto`, `duo`, `mobile_rail`, `landscape`, `portrait`, `portrait_ccw`, `portrait_cw`). |
+| **Choisir l'orientation** | `set_orientation` | `action / select` | Force la posture ou la rotation CSS 90° pour support motorisé Tizen (`#select#` : `auto`, `duo`, `mobile_rail`, `landscape` = *TV Paysage 16:9*, `portrait` = *TV Portrait Natif 9:16*, `portrait_ccw` = *TV Portrait Rotation -90°*, `portrait_cw` = *TV Portrait Rotation +90°*). |
+| **Basculer Paysage / Portrait** | `toggle_orientation` | `action / other` | Alterne instantanément l'interface entre le format `landscape` (`16:9`) et le format `portrait` (`9:16`). |
+| **Mode Veille Galerie** | `ambient_state` | `info / binary` | `1` = écran Kiosk en **Mode Veille Galerie** (tableau d'art plein écran avec horloge fine et météo), `0` = tableau de bord interactif actif. |
+| **Activer Veille Galerie** | `ambient_on` | `action / other` | Bascule le Kiosk en tableau d'art plein écran (*Ambient Screensaver* avec protection anti-marquage). |
+| **Quitter Veille Galerie** | `ambient_off` | `action / other` | Réveille le Kiosk pour réafficher les tuiles de pilotage domotique. |
+| **Basculer Veille Galerie** | `ambient_toggle` | `action / other` | Alterne entre le tableau de bord interactif et le Mode Veille Galerie. |
+| **Passe-partout (Matte)** | `matte_style` | `info / string` | Style d'encadrement actif autour du Kiosk (`none`, `polar`, `warm`, `apricot`, `sand`, `sage`, `navy`, `burgundy`, `black`, `shadow_polar`). |
+| **Changer Passe-partout** | `set_matte` | `action / select` | Applique à distance un encadrement galerie (`#select#` : `none` = *Aucun passe-partout (Plein écran)*, `polar` = *Fin Moderne - Polaire*, `warm` = *Fin Moderne - Blanc Chaud*, `apricot` = *Moderne - Abricot*, `sand` = *Moderne - Sable*, `sage` = *Moderne - Sauge*, `navy` = *Moderne - Bleu Marine*, `burgundy` = *Moderne - Bordeaux*, `black` = *Galerie - Noir Profond*, `shadow_polar` = *Caisse Américaine - Polaire*). |
+| **Thème actif** | `theme_current` | `info / string` | Thème visuel actif parmi les 9 déclinaisons `alt-erre` (`black`, `white`, `blue`, `cyan`, `green`, `yellow`, `orange`, `red`, `purple`). |
+| **Changer le thème** | `set_theme` | `action / select` | Bascule dynamiquement le thème du Kiosk (ex. `white` *Light Glass* en journée et `black` *Dark Glass* ou `yellow` *Ambre / Or* en soirée via `#select#`). |
+| **Afficher Notification / Caméra PiP sur TV** | `send_notification` | `action / message` | Affiche un bandeau Toast ou une incrustation caméra Picture-in-Picture (20 s) sur l'écran TV et l'archive dans le Centre de Notifications : `#title#` = titre de l'alerte, `#message#` = texte suivi d'options facultatives séparées par `|` (`arlo=<id_eqLogic_altArlo>` pour incruster le flux snapshot d'une caméra Arlo, `level=info`, `success`, `warning` ou `alert`). Exemple : `Portail ouvert | arlo=14 | level=alert`. |
+| **Masquer Notification TV** | `dismiss_notification` | `action / other` | Ferme immédiatement la notification Toast ou la vignette caméra PiP affichée à l'écran. |
+| **Volume maximum** | `volume_max` | `info / numeric` | Plafond dynamique de volume actif sur l'écran Kiosk (`0` à `100 %`, par défaut `100 %`). |
+| **Volume maximum niveau** | `volume_max_set` | `action / slider` | Ajuste le plafond maximal de volume (`#slider#` de `0` à `100 %`) et le répercute immédiatement sur le téléviseur `altSamsungTv` lié (avec abaissement instantané si le volume courant dépasse ce seuil). |
+
+> **Note sur le verrouillage par code PIN et les œuvres d'arrière-plan :** Le code PIN à 4 chiffres protégeant les équipements sensibles (alarme, serrures, scénarios) se configure dans l'onglet *Équipement & Affichage TV* (stocké chiffré `HMAC-SHA256` en `0600`) pour n'exposer aucun secret en clair dans les scénarios. Lorsque le Kiosk est lié à un équipement `altSamsungTv`, le changement d'œuvre sur *The Frame* (`art_select` / `art_item_<ID>`) met également à jour la toile de fond du Mode Veille Galerie.
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

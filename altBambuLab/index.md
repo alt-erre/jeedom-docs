@@ -109,6 +109,150 @@ Dans la continuité des plugins `altSiemens`, `altCambridgeAudio`, `altJvcProjec
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans les scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** s'utilisent en **déclencheurs** d'événements ou dans des conditions **`SI`** (ex. `#[Atelier][Bambu Lab P1S][Code État Brut]# == 'FINISH'`, `#[Atelier][Bambu Lab P1S][Alerte / Erreur HMS]# == 1` ou `#[Atelier][Bambu Lab P1S][AMS Indice Humidité (1-5)]# >= 4`).
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** : sans argument pour `action / other`, avec une consigne numérique (`#slider#`) pour `action / slider`, en choisissant une option (`#select#`) pour `action / select`, ou en renseignant le champ **Message** (`#message#`, avec repli automatique sur `#title#`) pour `action / message`.
+
+Chaque équipement **Imprimante 3D Bambu Lab** regroupe les commandes de l'**Imprimante 3D** et, lorsque l'option *Présence d'un module AMS* (`hasAms`) est cochée (active par défaut), rend visibles l'ensemble des commandes du **Système Multi-Filaments AMS (4 bobines)**.
+
+### 1. Commandes de l'Imprimante 3D (`P1S`, `P1P`, `X1C`, `X1E`, `A1`, `A1 Mini`)
+
+#### A. Informations - État d'Impression, Progression, Métadonnées `.3mf` & Statistiques Cumulées
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Connectée (LAN)** | `online` | `info / binary` | `1` lorsque le démon est connecté en MQTT TLS local (port `8883`) à l'imprimante, `0` si éteinte ou hors-ligne. |
+| **État** | `status` | `info / string` | État traduit en français : `Prêt`, `Préparation`, `En cours`, `En pause`, `Terminé`, `Erreur`, `Hors-ligne`. |
+| **Code État Brut** | `gcode_state` | `info / string` | Code MQTT officiel stable pour les déclencheurs de scénarios : `IDLE`, `PREPARE`, `RUNNING`, `PAUSE`, `FINISH`, `FAILED`, `OFFLINE` *(non visible par défaut)*. |
+| **Étape en cours** | `stage` | `info / string` | Étape détaillée en français (`Impression en cours`, `Préchauffage du plateau`, `Nivellement auto du plateau (ABL)`, `Nettoyage de la buse`, `Changement de filament (AMS)`, `Pause : Fin de filament détectée`, etc.). |
+| **Fichier / Modèle 3D** | `job_name` | `info / string` | Nom du fichier `.3mf` / modèle en cours d'impression. |
+| **Progression** | `progress` | `info / numeric` | Avancement de l'impression en `%` (`0` à `100`). |
+| **Temps restant (min)** | `remaining_min` | `info / numeric` | Temps restant estimé en `min` (`0` à `10000`) *(non visible par défaut, idéal pour les comparaisons numériques en scénario)*. |
+| **Temps restant** | `remaining_human` | `info / string` | Temps restant formaté pour notification (ex. `2h 15m` ou `18 min`). |
+| **Heure de fin estimée (ETA)** | `eta` | `info / string` | Heure estimée de fin d'impression au format `HH:MM` (ou `--:--` au repos). |
+| **Couche actuelle** | `layer_num` | `info / numeric` | Numéro de la couche en cours d'impression (`0` à `50000`). |
+| **Total couches** | `total_layer_num` | `info / numeric` | Nombre total de couches du modèle tranché (`0` à `50000`). |
+| **Couches (Actuelle / Total)** | `layers_display` | `info / string` | Affichage combiné des couches (ex. `142 / 380`). |
+| **Poids filament tâche (3MF)** | `job_weight_g` | `info / numeric` | Masse totale de filament requise extraite du `.3mf` via FTPS en `g`. |
+| **Longueur filament tâche (3MF)** | `job_length_m` | `info / numeric` | Longueur de filament requise extraite du `.3mf` en `m`. |
+| **Coût estimé tâche (3MF)** | `job_cost_eur` | `info / numeric` | Coût matière estimé de la pièce en `€` (calculé selon le prix au kg configuré sur l'équipement). |
+| **Hauteur de couche (3MF)** | `job_layer_height` | `info / numeric` | Hauteur de couche extraite du profil `.3mf` en `mm` (ex. `0.20`) *(non visible par défaut)*. |
+| **Objets du plateau (JSON)** | `job_objects_json` | `info / string` | Liste JSON des objets individuels présents sur le plateau et de leurs identifiants `identify_id` pour `skip_object` *(non visible par défaut)*. |
+| **Objets ignorés (Skip Object)** | `skipped_objects_count` | `info / numeric` | Nombre de pièces exclues en cours d'impression via *Skip Objects* *(non visible par défaut)*. |
+| **Total impressions terminées** | `total_prints_count` | `info / numeric` | Compteur cumulatif persistant d'impressions achevées avec succès *(historisé par défaut)*. |
+| **Total filament consommé** | `total_filament_g` | `info / numeric` | Masse totale cumulée de filament consommé en `g` *(historisée par défaut)*. |
+| **Total heures d'impression** | `total_print_hours` | `info / numeric` | Durée totale cumulée d'impression en `h` *(historisée par défaut)*. |
+| **Coût total filament cumulé** | `total_cost_eur` | `info / numeric` | Coût financier total cumulé du filament consommé en `€` *(historisé par défaut)*. |
+
+#### B. Informations - Températures, Ventilateurs, Vitesse, Éclairage, Caméra, MicroSD & Alertes HMS
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Température Buse** | `nozzle_temp` | `info / numeric` | Température mesurée de la buse en `°C` (`0` à `320`, type générique `TEMPERATURE`, historisée). |
+| **Consigne Buse** | `nozzle_target` | `info / numeric` | Température cible active de la buse en `°C` (`0` à `300`). |
+| **Température Plateau** | `bed_temp` | `info / numeric` | Température mesurée du plateau chauffant en `°C` (`0` à `120`, type générique `TEMPERATURE`, historisée). |
+| **Consigne Plateau** | `bed_target` | `info / numeric` | Température cible active du plateau chauffant en `°C` (`0` à `110`). |
+| **Température Chambre** | `chamber_temp` | `info / numeric` | Température de l'enceinte fermée en `°C` (`0` à `80`, disponible sur séries X1C/X1E dotées d'une sonde de chambre) *(non visible par défaut)*. |
+| **Ventilateur Pièce** | `part_fan_speed` | `info / numeric` | Vitesse du ventilateur de refroidissement de pièce sur la tête en `%` (`0` à `100`). |
+| **Ventilateur Auxiliaire (P1S)** | `aux_fan_speed` | `info / numeric` | Vitesse du ventilateur auxiliaire latéral de plateau en `%` (`0` à `100`). |
+| **Ventilateur Chambre (P1S)** | `chamber_fan_speed` | `info / numeric` | Vitesse du ventilateur d'extraction / filtre à charbon de chambre en `%` (`0` à `100`). |
+| **Ventilateur Heatbreak (Buse)** | `heatbreak_fan_speed` | `info / numeric` | Vitesse du ventilateur de refroidissement du corps de chauffe en `%` (`0` à `100`). |
+| **Diamètre de buse installé** | `nozzle_diameter` | `info / string` | Diamètre de buse déclaré sur l'imprimante en `mm` (ex. `0.4`, `0.2`, `0.6`, `0.8`). |
+| **Type de buse installé** | `nozzle_type` | `info / string` | Matériau de la buse installée (ex. `Acier trempé` ou `Acier inoxydable`). |
+| **Niveau de vitesse (1-4)** | `speed_level` | `info / numeric` | Code numérique du profil de vitesse actif : `1` (Silencieux), `2` (Standard), `3` (Sport), `4` (Ludicrous) *(non visible par défaut)*. |
+| **Profil de vitesse** | `speed_label` | `info / string` | Libellé du profil de vitesse actif (`Silencieux (50%)`, `Standard (100%)`, `Sport (124%)`, `Ludicrous (166%)`). |
+| **État LED Chambre** | `chamber_light` | `info / binary` | `1` si l'éclairage LED interne de la chambre est allumé, `0` s'il est éteint (`LIGHT_STATE`). |
+| **Timelapse Caméra actif** | `timelapse_enabled` | `info / binary` | `1` si l'enregistrement vidéo Timelapse sur la carte MicroSD est activé, `0` sinon. |
+| **Dernier Snapshot (Chemin fichier)** | `snapshot_path` | `info / string` | Chemin local `/tmp/jeedom/altBambuLab/snapshot_<id>.jpg` du dernier instantané caméra, directement joignable en pièce jointe (`files=...`) dans une notification Telegram, Discord ou Mail. |
+| **Horodatage Snapshot** | `snapshot_ts` | `info / numeric` | Timestamp Unix de la dernière capture photo caméra *(non visible par défaut)*. |
+| **Horodatage Vignette 3MF** | `thumb_ts` | `info / numeric` | Timestamp Unix de la dernière vignette 3D `.png` extraite du `.3mf` *(non visible par défaut)*. |
+| **Carte MicroSD présente** | `sdcard_present` | `info / binary` | `1` si une carte MicroSD est insérée et reconnue dans l'imprimante, `0` sinon. |
+| **État Carte MicroSD** | `sdcard_status` | `info / string` | État détaillé de la carte MicroSD (ex. `Présente`, `Absente`, `Pleine / Erreur`). |
+| **Firmware Imprimante** | `firmware_version` | `info / string` | Version du firmware principal de l'imprimante Bambu Lab. |
+| **Alerte / Erreur HMS** | `has_error` | `info / binary` | `1` dès qu'une anomalie *Health Management System* (HMS) ou erreur d'impression est signalée, `0` en fonctionnement nominal. |
+| **Code HMS Brut** | `hms_code` | `info / string` | Code hexadécimal HMS officiel Bambu Lab ( ou `Aucun`) *(non visible par défaut)*. |
+| **Message HMS / Diagnostic (FR)** | `hms_message` | `info / string` | Diagnostic traduit en français de l'erreur HMS (ex. `Aucune erreur`, fin de filament, blocage extrudeur/AMS, défaut thermique, capot avant détaché). |
+| **Signal Wi-Fi** | `wifi_signal` | `info / numeric` | Puissance de réception Wi-Fi de l'imprimante en `dBm` (`-100` à `0`). |
+
+#### C. Actions - Contrôle d'Impression, Consignes Thermiques, Ventilateurs, Vitesse, LED, Caméra & Maintenance
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Rafraîchir** | `refresh` | `action / other` | Demande immédiatement un état complet (`pushall`) au broker MQTT TLS local de l'imprimante. |
+| **Pause** | `pause` | `action / other` | Met en pause proprement l'impression 3D en cours. |
+| **Reprendre** | `resume` | `action / other` | Relance l'impression actuellement en pause. |
+| **Arrêter l'impression** | `stop` | `action / other` | Annule et arrête définitivement l'impression en cours. |
+| **Ignorer un objet en cours (Skip Object)** | `skip_object` | `action / message` | Paramètre `#message#` (ou `#title#`) : identifiant(s) numérique(s) de l'objet à exclure du plateau (ex. `2` ou `2,5`, issus de `job_objects_json`) afin de sauver le reste de l'impression *(non visible par défaut)*. |
+| **Lancer impression 3MF (Carte SD)** | `start_sd_print` | `action / message` | Paramètre `#message#` (ou `#title#`) : nom ou chemin du fichier `.3mf` stocké sur la carte MicroSD de l'imprimante (ex. `Benchy.gcode.3mf` ou `/cache/piece.3mf`) *(non visible par défaut)*. |
+| **Changer Profil de vitesse** | `speed_select` | `action / select` | Paramètre `#select#` parmi : `1` (*Silencieux (50%)*), `2` (*Standard (100%)*), `3` (*Sport (124%)*), `4` (*Ludicrous (166%)*). |
+| **Régler Consigne Buse** | `nozzle_target_set` | `action / slider` | Paramètre `#slider#` de `0` à `300` (`°C`) : modifie la température cible de la buse (`0` pour couper la chauffe). |
+| **Régler Consigne Plateau** | `bed_target_set` | `action / slider` | Paramètre `#slider#` de `0` à `110` (`°C`) : modifie la température cible du plateau chauffant (`0` pour couper la chauffe). |
+| **Régler Ventilateur Pièce** | `part_fan_set` | `action / slider` | Paramètre `#slider#` de `0` à `100` (`%`) : règle la vitesse du ventilateur de pièce. |
+| **Régler Ventilateur Auxiliaire** | `aux_fan_set` | `action / slider` | Paramètre `#slider#` de `0` à `100` (`%`) : règle la vitesse du ventilateur auxiliaire latéral. |
+| **Régler Ventilateur Chambre** | `chamber_fan_set` | `action / slider` | Paramètre `#slider#` de `0` à `100` (`%`) : règle la vitesse du ventilateur d'extraction / filtre à charbon (ex. `100 %` en fin d'impression ABS/ASA pour évacuer les COV). |
+| **Allumer LED Chambre** | `light_on` | `action / other` | Allume la barre LED interne de la chambre d'impression (`LIGHT_ON`). |
+| **Éteindre LED Chambre** | `light_off` | `action / other` | Éteint la barre LED interne de la chambre d'impression (`LIGHT_OFF`). |
+| **Basculer LED Chambre** | `light_toggle` | `action / other` | Inverse l'état de la barre LED de chambre (`LIGHT_TOGGLE`). |
+| **Capturer Snapshot Caméra** | `take_snapshot` | `action / other` | Capture immédiatement une photo JPEG sur le port `6000` TLS et actualise `snapshot_path` (`CAMERA_TAKE`). À exécuter juste avant l'envoi d'une notification illustrée. |
+| **Activer Timelapse Caméra** | `timelapse_on` | `action / other` | Active l'enregistrement Timelapse sur la carte MicroSD *(non visible par défaut)*. |
+| **Désactiver Timelapse Caméra** | `timelapse_off` | `action / other` | Désactive l'enregistrement Timelapse *(non visible par défaut)*. |
+| **Basculer Timelapse Caméra** | `timelapse_toggle` | `action / other` | Inverse l'activation du Timelapse vidéo. |
+| **Définir Buse installée** | `set_nozzle_hardware` | `action / select` | Paramètre `#select#` : déclare le matériel de buse monté parmi `0.2|stainless_steel`, `0.4|stainless_steel`, `0.4|hardened_steel`, `0.6|hardened_steel`, `0.8|hardened_steel` *(non visible par défaut)*. |
+| **Mise à l'origine (Homing G28)** | `home_axes` | `action / other` | Lance une prise d'origine XYZ (`G28`) lorsque l'imprimante est au repos. |
+| **Plateau Z +10 mm (Descendre)** | `jog_z_down_10` | `action / other` | Abaisse le plateau de `10 mm` (hors impression) *(non visible par défaut)*. |
+| **Plateau Z +50 mm (Descendre)** | `jog_z_down_50` | `action / other` | Abaisse le plateau de `50 mm` pour dégager une pièce terminée (hors impression) *(non visible par défaut)*. |
+| **Plateau Z -10 mm (Monter)** | `jog_z_up_10` | `action / other` | Remonte le plateau de `10 mm` (hors impression) *(non visible par défaut)*. |
+| **Tête en position avant (Maintenance)** | `jog_head_front` | `action / other` | Place la tête d'impression à l'avant centre pour le nettoyage ou le changement de buse (hors impression) *(non visible par défaut)*. |
+| **Extruder +10 mm** | `extrude_10` | `action / other` | Extrude `10 mm` de filament (buse chaude requise, hors impression) *(non visible par défaut)*. |
+| **Rétracter -10 mm** | `retract_10` | `action / other` | Rétracte `10 mm` de filament (hors impression) *(non visible par défaut)*. |
+| **Charger le filament** | `load_filament` | `action / other` | Lance la séquence automatisée de chargement de filament. |
+| **Décharger le filament** | `unload_filament` | `action / other` | Lance la séquence automatisée de coupe et de déchargement du filament. |
+| **Réinitialiser statistiques cumulées** | `reset_stats` | `action / other` | Remet à zéro les 4 compteurs cumulatifs (`total_prints_count`, `total_filament_g`, `total_print_hours`, `total_cost_eur`) *(non visible par défaut)*. |
+
+---
+
+### 2. Commandes du Système Multi-Filaments AMS (4 Bobines : Slots 1 à 4 & Bobine Externe)
+
+Ces commandes permettent de superviser l'hygrométrie du caisson AMS, d'identifier la bobine active ainsi que les matériaux/couleurs/niveaux des 4 emplacements, et de piloter le chargement ou la déclaration des bobines :
+
+#### A. Informations - Climat Interne AMS, Bobine Active & État des 4 Emplacements (`Slot 1` à `Slot 4`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **AMS État mécanique** | `ams_status_label` | `info / string` | État opérationnel de l'AMS en français : `Au repos`, `Chargement filament`, `Déchargement filament`, `Coupe du filament`, `Purge / Changement`, `Lecture RFID`. |
+| **AMS Slot actif (1-4)** | `ams_active_slot` | `info / numeric` | Numéro de la bobine actuellement engagée dans l'extrudeur : `1` à `4` (slots AMS A1 à A4), `254` (bobine externe `vt_tray`), ou `0` / `255` (aucun filament chargé). |
+| **AMS Bobine active** | `ams_active_label` | `info / string` | Synthèse lisible de la bobine active (ex. `Slot 1 (PLA)` ou `Aucune`). |
+| **AMS Indice Humidité (1-5)** | `ams_humidity` | `info / numeric` | Indice d'humidité interne du caisson AMS (`1` = très sec / dessiccant neuf à `5` = humide / dessiccant saturé ; `0` si non disponible). Idéal pour déclencher une alerte de régénération de silicagel. |
+| **AMS État Humidité** | `ams_humidity_label` | `info / string` | Appréciation textuelle de l'hygrométrie interne de l'AMS. |
+| **AMS Température** | `ams_temp` | `info / numeric` | Température interne mesurée dans le module AMS en `°C` (`0` à `80`, type générique `TEMPERATURE`). |
+| **AMS Slot 1 Matériau** | `ams_slot1_type` | `info / string` | Type de filament présent dans l'emplacement 1 (`PLA`, `PLA-CF`, `PETG`, `ABS`, `ASA`, `TPU`, `PA-CF`, `PC`, `PVA`... ou `Vide`). |
+| **AMS Slot 1 Couleur (#Hex)** | `ams_slot1_color` | `info / string` | Code couleur hexadécimal `#RRGGBB` de la bobine du Slot 1 (ex. `#00AE42`). |
+| **AMS Slot 1 Niveau restant** | `ams_slot1_remain` | `info / numeric` | Estimation du filament restant sur la bobine RFID Bambu Lab du Slot 1 en `%` (`0` à `100`). |
+| **AMS Slot 2 Matériau** | `ams_slot2_type` | `info / string` | Type de filament présent dans l'emplacement 2 (ou `Vide`). |
+| **AMS Slot 2 Couleur (#Hex)** | `ams_slot2_color` | `info / string` | Code couleur hexadécimal `#RRGGBB` de la bobine du Slot 2. |
+| **AMS Slot 2 Niveau restant** | `ams_slot2_remain` | `info / numeric` | Estimation du filament restant sur la bobine RFID du Slot 2 en `%` (`0` à `100`). |
+| **AMS Slot 3 Matériau** | `ams_slot3_type` | `info / string` | Type de filament présent dans l'emplacement 3 (ou `Vide`). |
+| **AMS Slot 3 Couleur (#Hex)** | `ams_slot3_color` | `info / string` | Code couleur hexadécimal `#RRGGBB` de la bobine du Slot 3. |
+| **AMS Slot 3 Niveau restant** | `ams_slot3_remain` | `info / numeric` | Estimation du filament restant sur la bobine RFID du Slot 3 en `%` (`0` à `100`). |
+| **AMS Slot 4 Matériau** | `ams_slot4_type` | `info / string` | Type de filament présent dans l'emplacement 4 (ou `Vide`). |
+| **AMS Slot 4 Couleur (#Hex)** | `ams_slot4_color` | `info / string` | Code couleur hexadécimal `#RRGGBB` de la bobine du Slot 4. |
+| **AMS Slot 4 Niveau restant** | `ams_slot4_remain` | `info / numeric` | Estimation du filament restant sur la bobine RFID du Slot 4 en `%` (`0` à `100`). |
+| **Bobine externe Matériau** | `vt_tray_type` | `info / string` | Matériau déclaré sur le porte-bobine arrière externe hors AMS (`vt_tray`) *(non visible par défaut)*. |
+| **Bobine externe Couleur (#Hex)** | `vt_tray_color` | `info / string` | Couleur hexadécimale `#RRGGBB` du porte-bobine externe *(non visible par défaut)*. |
+| **Firmware AMS** | `ams_firmware_version` | `info / string` | Version logicielle interne de l'unité AMS connectée. |
+| **AMS Données JSON (Widget)** | `ams_slots_json` | `info / string` | Structure JSON complète des emplacements AMS utilisée par le rendu graphique des bobines *(non visible par défaut)*. |
+
+#### B. Actions - Chargement de Bobine AMS & Configuration des Bobines Tierces
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **AMS Charger Bobine (Slot 1-4)** | `ams_load_slot` | `action / select` | Paramètre `#select#` parmi : `1` (*AMS Slot 1*), `2` (*AMS Slot 2*), `3` (*AMS Slot 3*), `4` (*AMS Slot 4*), `254` (*Bobine externe*), `255` (*Décharger*). |
+| **AMS Configurer Bobine tierce (Slot\|Type\|#Hex)** | `ams_set_filament` | `action / message` | Paramètre `#message#` (ou `#title#`) au format `Slot|Matériau|#RRGGBB` (ex. `1|PETG|#FF6600` pour un slot AMS `1` à `4`, ou `254|TPU|#111111` pour la bobine externe) : configure matériau, plage de température et couleur d'une bobine sans puce RFID *(non visible par défaut)*. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

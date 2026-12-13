@@ -75,6 +75,77 @@
 
 ---
 
+## 4. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Toutes les commandes exposées par le plugin sont utilisables directement dans le moteur de scénarios Jeedom sous la forme `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`binary`, `numeric`, `string`) : utilisables comme **déclencheurs** d'un scénario (ex. détection immédiate d'intrusion sur `#[Maison][Radar & Sécurité Réseau][Alerte appareil inconnu]# == 1` ou détection de présence sur `#[Entrée][iPhone Aurélien][En ligne]# == 1`) ou dans les conditions **`SI` / `TANT QUE`**.
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** (`action / other` sans paramètre, `action / select` avec sélection de l'option `#select#`).
+
+Le plugin distingue strictement **deux types d'équipements** selon leur rôle (`device_role`) :
+
+### 1. Équipement « Radar & Sécurité Réseau » (`device_role = radar`)
+
+Équipement maître unique (`logicalId` = `netguard_radar_main`) auto-créé à l'installation. Il expose **25 commandes** (`18 info` + `7 action`) dédiées à la supervision globale du sous-réseau LAN et à la détection d'appareils inconnus :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Statut du réseau** | `status` | `info / string` | Synthèse textuelle de l'état de sécurité du réseau LAN (ex. *Prêt à scanner*, *Réseau sain*, *Alerte appareil inconnu*). |
+| **Alerte appareil inconnu** | `security_alert` | `info / binary` | **Déclencheur principal d'intrusion Wi-Fi / LAN** (`1` = au moins un appareil inconnu non acquitté détecté selon le mode actif, `0` = aucune alerte ; historisé par défaut). |
+| **Appareils en ligne** | `total_online` | `info / numeric` | Nombre total d'hôtes IPv4 actuellement en ligne sur le sous-réseau (historisé par défaut). |
+| **Appareils connus en ligne** | `known_online` | `info / numeric` | Nombre d'équipements approuvés (*Connus*) actuellement connectés (historisé par défaut). |
+| **Appareils connus hors-ligne** | `known_offline` | `info / numeric` | Nombre d'équipements approuvés actuellement éteints ou absents du réseau. |
+| **Appareils inconnus en ligne** | `unknown_online` | `info / numeric` | Nombre d'appareils non reconnus actuellement actifs sur le LAN (historisé par défaut). |
+| **Total appareils inconnus** | `unknown_total` | `info / numeric` | Nombre total d'appareils au statut *Inconnu* (en ligne + hors-ligne) présents dans l'inventaire. |
+| **Invités temporaires en ligne** | `guest_online` | `info / numeric` | Nombre d'appareils sous autorisation temporaire *Invité 24h* actuellement connectés. |
+| **Dernier inconnu IP** | `last_intrusion_ip` | `info / string` | Adresse IPv4 du dernier appareil inconnu ayant déclenché une alerte (ou `-`). |
+| **Dernier inconnu MAC** | `last_intrusion_mac` | `info / string` | Adresse MAC matérielle ou privée du dernier appareil inconnu détecté (ou `-`). |
+| **Dernier inconnu Constructeur** | `last_intrusion_vendor` | `info / string` | Constructeur résolu hors-ligne via la base IEEE OUI pour le dernier inconnu (ou `-`). |
+| **Dernier inconnu Hostname** | `last_intrusion_hostname` | `info / string` | Nom d'hôte mDNS / NetBIOS / Reverse DNS du dernier appareil inconnu (ou `-`). |
+| **Dernier inconnu Date** | `last_intrusion_time` | `info / string` | Horodatage de la dernière détection d'un appareil inconnu. |
+| **Dernier inconnu Résumé** | `last_intrusion_summary` | `info / string` | Message synthétique prêt à être injecté dans une notification scénario (SMS, Telegram, Jeedom Mobile, TTS). |
+| **Mode de surveillance** | `alert_mode` | `info / string` | Mode de filtrage des alertes actif : `smart`, `strict`, `night` ou `mute`. |
+| **Dernier scan réseau** | `last_scan_time` | `info / string` | Horodatage du dernier cycle de découverte ARP / Ping / mDNS / SSDP. |
+| **Durée du scan** | `scan_duration_ms` | `info / numeric` | Temps d'exécution du dernier balayage réseau en `ms`. |
+| **Liste JSON des inconnus** | `unknown_list_json` | `info / string` | Tableau JSON structuré des appareils inconnus (exploitable dans un bloc `CODE` PHP de scénario). |
+| **Rafraîchir** | `refresh` | `action / other` | Lance immédiatement un balayage rapide ARP / Ping Sweep du réseau local. |
+| **Scanner le réseau (Rapide)** | `scan_now` | `action / other` | Déclenche un scan rapide de présence sur l'ensemble du sous-réseau IPv4. |
+| **Scan approfondi (Ports & Services)** | `deep_scan` | `action / other` | Lance un scan complet incluant l'inspection des 34 ports TCP clés et des bannières HTTP/SSH. |
+| **Acquitter alerte intrusion** | `ack_alerts` | `action / other` | Remet à `0` l'indicateur `security_alert` (idéal lors du désarmement de l'alarme maison). |
+| **Déclarer tous les inconnus Connus** | `approve_all_unknown` | `action / other` | Bascule en masse tous les appareils inconnus actuels au statut *Connu (Approuvé)*. |
+| **Purger inconnus hors-ligne** | `clear_offline_unknown` | `action / other` | Nettoie de l'inventaire les adresses MAC inconnues qui ne sont plus connectées au réseau. |
+| **Changer mode de surveillance** | `alert_mode_set` | `action / select` | Adapte la politique d'alerte selon le mode de la maison (`#select#` : `smart` *Intelligent (MAC Privées corrélées)*, `strict` *Strict (Toute MAC non connue)*, `night` *Sentinelle Critique (Nuit / Alarme)*, `mute` *Silencieux (Journal seul)*). |
+
+---
+
+### 2. Équipement « Appareil Réseau Connu » (`device_role = device`)
+
+Équipement individuel (`logicalId` = `netguard_dev_<MAC>`) créé lors de l'approbation d'un hôte du foyer (smartphone, PC, NAS, console, TV, caméra, serrure, objet IoT). Il expose **20 commandes** (`15 info` + `5 action`) dédiées à la détection de présence, au suivi DHCP et au réveil distant :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **En ligne** | `online` | `info / binary` | **Indicateur de présence réseau** : `1` = appareil connecté au LAN/Wi-Fi, `0` = hors-ligne (historisé par défaut, type générique `PRESENCE`). |
+| **Statut** | `status` | `info / string` | Libellé d'état : `En ligne`, `En ligne (IP modifiée)` ou `Hors-ligne`. |
+| **Adresse IP** | `ip` | `info / string` | Adresse IPv4 courante attribuée à l'appareil sur le réseau local. |
+| **Adresse MAC** | `mac` | `info / string` | Adresse physique MAC normalisée (`AA:BB:CC:DD:EE:FF`). |
+| **Constructeur (OUI)** | `vendor` | `info / string` | Fabricant matériel identifié via le préfixe IEEE OUI de la carte réseau. |
+| **Nom d'hôte (Hostname)** | `hostname` | `info / string` | Nom réseau résolu par mDNS (`.local`), NetBIOS, UPnP ou Reverse DNS. |
+| **Type d'appareil** | `device_type_label` | `info / string` | Catégorie identifiée (ex. *Smartphone*, *Console*, *NAS / Serveur*, *TV / Vidéoprojecteur*, *Caméra IP*). |
+| **Latence Ping** | `latency_ms` | `info / numeric` | Temps de réponse réseau mesuré en `ms` (mis à jour avec hystérésis anti-usure eMMC). |
+| **Ports TCP ouverts** | `open_ports` | `info / string` | Liste des ports TCP détectés ouverts parmi les 34 ports audités (ex. `22, 80, 443` ou `Aucun`). |
+| **Bannière Web / SSH** | `http_banner` | `info / string` | Titre `<title>` / en-tête `Server:` HTTP(S) ou bannière SSH capturée lors de l'audit. |
+| **Première détection** | `first_seen` | `info / string` | Date et heure de la toute première apparition de l'appareil sur le réseau. |
+| **Dernière activité** | `last_seen` | `info / string` | Date et heure du dernier signe de vie réseau constaté. |
+| **Changement d'IP détecté** | `ip_changed` | `info / binary` | `1` si l'adresse IPv4 courante diffère de l'IP de référence enregistrée (`reference_ip`), `0` sinon. |
+| **MAC Privée / Aléatoire** | `is_random_mac` | `info / binary` | `1` si l'appareil utilise une adresse MAC aléatoire (*Locally Administered Address* iOS/Android/Windows), `0` si MAC matérielle constructeur. |
+| **Statut de confiance** | `trust_status` | `info / string` | Niveau d'autorisation courant : `known`, `guest`, `ignored` ou `unknown`. |
+| **Rafraîchir (Ping)** | `refresh` | `action / other` | Exécute immédiatement un test Ping ciblé sur l'appareil pour vérifier sa présence et sa latence. |
+| **Réveiller (Wake-on-LAN)** | `wol` | `action / other` | Émet un *Magic Packet* UDP Wake-on-LAN vers l'adresse MAC de l'appareil (allumage PC, NAS, TV ou serveur compatible). |
+| **Scanner Ports & Services** | `probe_ports` | `action / other` | Lance à la demande l'inspection des 34 ports TCP et la capture de bannière sur cet appareil. |
+| **Synchroniser Ponts IP** | `sync_ip_bridges` | `action / other` | Force la propagation immédiate de la nouvelle adresse IPv4 de l'appareil vers les équipements Jeedom tiers liés dans l'onglet *Pont IP (Sync)*. |
+| **Changer statut de confiance** | `trust_status_set` | `action / select` | Modifie la qualification de l'appareil par scénario (`#select#` : `known` *Connu (Approuvé)*, `guest` *Invité temporaire (24h)*, `ignored` *Ignoré (Sans alerte)*, `unknown` *Remettre en Inconnu*). |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :
@@ -101,7 +172,7 @@ Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieuseme
 
 ---
 
-## 4. Confidentialité, Protection des Données & Mesures de Sécurité
+## 5. Confidentialité, Protection des Données & Mesures de Sécurité
 
 Conformément aux Conditions Générales d'Utilisation du Jeedom Market :
 - **Fonctionnement 100 % Local (Zéro Cloud)** : L'intégralité des scans ARP, Ping, mDNS, UPnP/SSDP, NetBIOS, des analyses de ports TCP et de la résolution OUI s'effectue exclusivement en local sur votre réseau privé. Aucune adresse IP, adresse MAC ni topologie réseau n'est transmise vers Internet.
@@ -111,7 +182,7 @@ Conformément aux Conditions Générales d'Utilisation du Jeedom Market :
 
 ---
 
-## 5. Licence & Mentions Légales
+## 6. Licence & Mentions Légales
 
 - **Auteur** : Aurélien Léovant (`alt-erre`)
 - **Licence** : Propriétaire - Tous droits réservés (réinstallations illimitées sur les propres équipements de l'acheteur conformément aux CGU du Jeedom Market).

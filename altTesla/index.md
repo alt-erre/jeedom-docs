@@ -73,19 +73,97 @@ Une Tesla possède deux domaines électroniques distincts accessibles en Bluetoo
 
 ---
 
-## 4. Commandes Disponibles
+## 4. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
 
-### 4.1. Commandes d'Information (`31` commandes `info`)
-- **Présence & Veille (`VCSEC`)** : `present` (*Présente au garage*, binaire), `rssi` (`dBm`), `sleep_state` (`online`, `asleep`, `offline`), `awake` (binaire), `user_present` (*Utilisateur à bord*), `last_seen`, `last_full_sync`.
-- **Sécurité & Ouvrants (`VCSEC` + `Infotainment`)** : `locked` (*Verrouillée*), `doors_open`, `df_open`, `dr_open`, `pf_open`, `pr_open`, `trunk_open` (*Coffre arrière*), `frunk_open` (*Frunk*), `charge_port_open` (*Trappe de charge*), `sentry_mode` (*Mode Sentinelle*).
-- **Batterie & Charge (`Infotainment`)** : `battery_level` (`%`, historisé par défaut), `usable_battery_level` (`%`), `range_km` (`km`, historisé par défaut), `charging_state` (`Disconnected`, `Stopped`, `Starting`, `Charging`, `Complete`), `plugged_in` (*Câble branché*), `charge_limit_soc` (`%`), `charge_amps_request` (`A` consignés), `charge_amps` (`A` réels), `charge_voltage` (`V`), `charger_power_kw` (`kW`, historisé par défaut), `charge_energy_added` (`kWh`), `time_to_full_min` (`min`).
-- **Climat & Véhicule (`Infotainment`)** : `climate_on`, `inside_temp` (`°C`), `outside_temp` (`°C`), `climate_setpoint` (`°C`), `preconditioning`, `defrost_mode`, `shift_state` (`P`, `D`, `R`, `N`), `speed_kmh` (`km/h`), `odometer_km` (`km`), `software_version`.
+Toutes les commandes de l'équipement **`Véhicule Tesla (BLE Local)`** sont utilisables dans les scénarios Jeedom sous la forme `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`binary`, `numeric`, `string`) : utilisables comme **déclencheurs** (ex. arrivée au garage sur `#[Garage][Ma Tesla][Présent au garage]# == 1`) ou dans les conditions **`SI` / `TANT QUE`**.
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** (`action / other` sans paramètre, `action / slider` en transmettant la consigne numérique via `#slider#` ou une formule de calcul).
 
-### 4.2. Commandes d'Action (`23` commandes `action`)
-- **Rafraîchissement & Éveil** : `refresh` (*Rafraîchir VCSEC sans réveiller*), `wake` (*Réveiller & Lire batterie*).
-- **Charge & Énergie** : `charge_start`, `charge_stop`, `charge_amps_set` (curseur `5` à `32 A`), `charge_limit_set` (curseur `50` à `100 %`), `charge_port_open_cmd`, `charge_port_close_cmd`, `charge_port_unlock`.
-- **Climatisation** : `climate_on`, `climate_off`, `climate_temp_set` (curseur `15` à `28 °C`).
-- **Sécurité & Accès** : `lock`, `unlock`, `sentry_on`, `sentry_off`, `trunk_toggle`, `frunk_open_cmd`, `windows_vent`, `windows_close`, `flash_lights`, `honk_horn`.
+Afin de garantir **zéro consommation fantôme (*Anti-Vampire Drain*)**, les **61 commandes** (`38 info` + `23 action`) d'un équipement **`Véhicule Tesla (BLE Local)`** sont réparties entre le domaine basse consommation **`VCSEC`** (qui n'interrompt jamais le sommeil de la voiture) et le domaine **`Infotainment`** (ordinateur principal).
+
+### 4.1. Domaine Passif `VCSEC` & Balises BLE (*Sleep-Safe* - Ne réveillent pas le véhicule)
+
+Ces **13 commandes `info`** et **9 commandes `action`** interrogent ou pilotent exclusivement les annonces radio Bluetooth Low Energy et le contrôleur de sécurité carrosserie (`VCSEC` / `body-controller-state`), sans réveiller l'ordinateur principal (`Infotainment`) :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres (`VCSEC` sans réveil) |
+| :--- | :--- | :--- | :--- |
+| **Présent au garage** | `present_home` | `info / binary` | **Déclencheur d'arrivée / départ sans réveil** : `1` = balise BLE du véhicule captée au garage, `0` = véhicule absent. |
+| **Signal BLE garage** | `ble_rssi` | `info / numeric` | Niveau du signal radio Bluetooth Low Energy mesuré en `dBm` (`-120` à `0`). |
+| **État veille** | `sleep_status` | `info / string` | État du véhicule : `awake` (éveillé), `asleep` (endormi au garage), `away` (hors portée BLE) ou `unknown`. |
+| **Éveillé** | `online_state` | `info / binary` | `1` si l'ordinateur principal (`Infotainment`) est actuellement éveillé, `0` s'il dort ou est hors portée. |
+| **Verrouillé** | `locked` | `info / binary` | `1` = portes verrouillées, `0` = véhicule déverrouillé (lu sur `VCSEC` sans réveiller la voiture). |
+| **Occupant présent** | `user_present` | `info / binary` | `1` = conducteur / clé détecté à bord (`userPresence`), `0` = habitacle inoccupé. |
+| **Portes ouvertes** | `doors_open` | `info / binary` | `1` si au moins une portière avant ou arrière est ouverte, `0` si toutes sont fermées. |
+| **Vitres entrouvertes** | `windows_open` | `info / binary` | `1` si au moins une vitre est ouverte ou en position d'aération, `0` si toutes sont fermées. |
+| **Coffre avant ouvert** | `frunk_open_state` | `info / binary` | `1` = coffre avant (*Frunk*) ouvert, `0` = fermé. |
+| **Coffre arrière ouvert** | `trunk_open_state` | `info / binary` | `1` = coffre arrière ouvert, `0` = fermé. |
+| **Trappe de charge ouverte** | `charge_port_open_state` | `info / binary` | `1` = trappe de charge ouverte, `0` = fermée. |
+| **Clé BLE appairée** | `key_paired` | `info / binary` | `1` = clé cryptographique locale Jeedom appairée et reconnue par le véhicule, `0` = non enrôlée. |
+| **Dernière synchro BLE** | `last_sync` | `info / string` | Horodatage de la dernière communication BLE locale réussie. |
+| **Rafraîchir (Sans réveil)** | `refresh` | `action / other` | Interroge immédiatement l'état de sécurité et des ouvrants (`VCSEC`) **sans réveiller** le véhicule. |
+| **Verrouiller** | `lock` | `action / other` | Verrouille immédiatement le véhicule en BLE local (`VCSEC`, sans réveiller l'Infotainment). |
+| **Déverrouiller** | `unlock` | `action / other` | Déverrouille le véhicule en BLE local (`VCSEC`, sans réveiller l'Infotainment). |
+| **Ouvrir coffre avant (Frunk)** | `frunk_open` | `action / other` | Déverrouille l'ouverture du coffre avant (*Frunk*) via `VCSEC`. |
+| **Actionner coffre arrière** | `trunk_toggle` | `action / other` | Ouvre ou referme le hayon / coffre arrière motorisé (`trunk-move` via `VCSEC`). |
+| **Ouvrir trappe de charge** | `charge_port_open` | `action / other` | Ouvre et déverrouille la trappe de charge en BLE local (`VCSEC`). |
+| **Fermer trappe de charge** | `charge_port_close` | `action / other` | Referme la trappe de charge motorisée (`VCSEC`). |
+| **Entrouvrir les vitres** | `windows_vent` | `action / other` | Entrouvre les 4 vitres en position d'aération estivale (`windows-vent` via `VCSEC`). |
+| **Fermer les vitres** | `windows_close` | `action / other` | Remonte complètement les 4 vitres (`windows-close` via `VCSEC`). |
+
+---
+
+### 4.2. Domaine `Infotainment` - Batterie, Régulation de Charge (`5-32 A`), Climatisation & Véhicule
+
+Les **25 commandes `info`** ci-dessous sont lues automatiquement lorsque le véhicule est éveillé ou en cours de charge (puis protégées par le *Smart Sleep Guard*). Lorsqu'un scénario exécute l'une des **14 commandes `action`** de cette section alors que la voiture dort (`sleep_status == "asleep"`), le démon réveille automatiquement le véhicule en BLE avant d'envoyer l'ordre chiffré :
+
+#### Batterie & Pilotage de la Recharge (`5 A` à `32 A`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres (`Infotainment`) |
+| :--- | :--- | :--- | :--- |
+| **Batterie** | `battery_level` | `info / numeric` | Niveau de charge SoC de la batterie de traction en `%` (`0` à `100`, historisé par défaut). |
+| **Batterie utilisable** | `usable_battery_level` | `info / numeric` | Pourcentage de batterie réellement utilisable hors réserve froide en `%` (`0` à `100`). |
+| **Autonomie estimée** | `battery_range_km` | `info / numeric` | Autonomie restante estimée en `km`. |
+| **État de charge** | `charging_state` | `info / string` | État courant : `Disconnected`, `Stopped`, `Starting`, `Charging` ou `Complete`. |
+| **Câble branché** | `plugged_in` | `info / binary` | `1` = câble de recharge raccordé au véhicule, `0` = câble débranché. |
+| **Puissance de charge** | `charger_power_kw` | `info / numeric` | Puissance de recharge instantanée mesurée en `kW` (historisé par défaut). |
+| **Intensité mesurée** | `charger_amps` | `info / numeric` | Courant réel appelé par le chargeur embarqué en `A` (`0` à `48 A`). |
+| **Consigne intensité charge** | `charge_amps_request` | `info / numeric` | Consigne d'intensité active enregistrée dans le véhicule en `A` (`5` à `32 A`). |
+| **Tension de charge** | `charger_voltage` | `info / numeric` | Tension électrique mesurée par le chargeur embarqué en `V`. |
+| **Phases de charge** | `charger_phases` | `info / numeric` | Nombre de phases actives détectées (`1` en monophasé à `3` en triphasé). |
+| **Limite de charge** | `charge_limit_soc` | `info / numeric` | Seuil d'arrêt automatique de charge configuré sur le véhicule en `%` (`50` à `100 %`). |
+| **Temps restant charge** | `minutes_to_full` | `info / numeric` | Durée restante estimée jusqu'à la limite de charge en `min`. |
+| **Énergie ajoutée session** | `charge_energy_added` | `info / numeric` | Énergie rechargée au cours de la session courante en `kWh`. |
+| **Réveiller & Actualiser tout** | `wake` | `action / other` | Réveille volontairement l'ordinateur principal en BLE et rafraîchit toutes les mesures Batterie, Climatisation, Ouvrants et Pneus. |
+| **Démarrer la charge** | `charge_start` | `action / other` | Démarre la recharge électrique (réveil BLE automatique si le véhicule dormait). |
+| **Arrêter la charge** | `charge_stop` | `action / other` | Interrompt la recharge électrique en cours (`charging-stop`). |
+| **Régler intensité de charge** | `charge_amps_set` | `action / slider` | Module en direct le courant de charge au pas de `1 A` (`#slider#` de `5` à `32 A`) pour le suivi du surplus solaire ou le délestage dynamique. |
+| **Régler limite de charge** | `charge_limit_set` | `action / slider` | Définit le plafond SoC de fin de charge (`#slider#` de `50` à `100 %`, ex. `80` au quotidien, `100` avant un long trajet). |
+
+#### Climatisation (`15 °C` à `28 °C`), Dégivrage, Sentinelle, Pneus (TPMS) & Conduite
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres (`Infotainment`) |
+| :--- | :--- | :--- | :--- |
+| **Température intérieure** | `inside_temp` | `info / numeric` | Température mesurée à l'intérieur de l'habitacle en `°C`. |
+| **Température extérieure** | `outside_temp` | `info / numeric` | Température extérieure mesurée par le véhicule en `°C`. |
+| **Climatisation active** | `climate_on_state` | `info / binary` | `1` = conditionnement thermique de l'habitacle actif, `0` = arrêté. |
+| **Consigne climatisation** | `climate_setpoint` | `info / numeric` | Température cible réglée dans l'habitacle en `°C` (`15` à `28 °C`). |
+| **Dégivrage actif** | `defrost_state` | `info / binary` | `1` = dégivrage avant/arrière actif, `0` = inactif. |
+| **Mode Sentinelle** | `sentry_state` | `info / binary` | `1` = surveillance vidéo **Sentinelle** active, `0` = désactivée. |
+| **Pression pneu AVG** | `tpms_fl` | `info / numeric` | Pression TPMS du pneu avant gauche en `bar`. |
+| **Pression pneu AVD** | `tpms_fr` | `info / numeric` | Pression TPMS du pneu avant droit en `bar`. |
+| **Pression pneu ARG** | `tpms_rl` | `info / numeric` | Pression TPMS du pneu arrière gauche en `bar`. |
+| **Pression pneu ARD** | `tpms_rr` | `info / numeric` | Pression TPMS du pneu arrière droit en `bar`. |
+| **Rapport engagé** | `shift_state` | `info / string` | Position de transmission (`P`, `D`, `R`, `N`). |
+| **Vitesse** | `speed_kmh` | `info / numeric` | Vitesse instantanée en `km/h`. |
+| **Activer climatisation** | `climate_on` | `action / other` | Démarre le préchauffage ou le rafraîchissement de l'habitacle (`climate-on`). |
+| **Arrêter climatisation** | `climate_off` | `action / other` | Coupe le conditionnement thermique de l'habitacle (`climate-off`). |
+| **Régler température habitacle** | `climate_temp_set` | `action / slider` | Ajuste la consigne de température de l'habitacle (`#slider#` de `15` à `28 °C` au pas de `0,5 °C`). |
+| **Activer dégivrage** | `defrost_on` | `action / other` | Lance le préchauffage / dégivrage hivernal avant départ. |
+| **Arrêter dégivrage** | `defrost_off` | `action / other` | Coupe le dégivrage et la climatisation. |
+| **Activer Sentinelle** | `sentry_on` | `action / other` | Active le mode de surveillance **Sentinelle** (`sentry-mode on`). |
+| **Désactiver Sentinelle** | `sentry_off` | `action / other` | Désactive le mode **Sentinelle** (`sentry-mode off`, ex. automatiquement à l'arrivée dans votre garage privé pour éviter sa consommation). |
+| **Appel de phares** | `flash_lights` | `action / other` | Émet un appel de phares (`flash-lights`). |
+| **Klaxonner** | `honk` | `action / other` | Déclenche un coup de klaxon (`honk`, ex. dissuasion sur alarme périmétrique du garage). |
 
 ---
 
@@ -93,7 +171,7 @@ Une Tesla possède deux domaines électroniques distincts accessibles en Bluetoo
 
 Déclencheur : changement de votre mesure locale de surplus photovoltaïque (ex. pince ampèremétrique locale ou TIC Linky local), programmé toutes les 2 à 3 minutes en journée :
 
-1. **`SI`** `#[Garage][Ma Tesla][Présente au garage]# == 1` **`ET`** `#[Garage][Ma Tesla][Câble branché]# == 1` **`ET`** `#[Garage][Ma Tesla][Batterie]# < #[Garage][Ma Tesla][Limite de charge]#` :
+1. **`SI`** `#[Garage][Ma Tesla][Présent au garage]# == 1` **`ET`** `#[Garage][Ma Tesla][Câble branché]# == 1` **`ET`** `#[Garage][Ma Tesla][Batterie]# < #[Garage][Ma Tesla][Limite de charge]#` :
    - Calculer l'intensité disponible : `floor(#surplus_watts# / 230)` (en monophasé `230 V`).
    - **`SI`** intensité ≥ 5 A :
      - Si `#[Garage][Ma Tesla][État de charge]# != "Charging"`, exécuter `#[Garage][Ma Tesla][Démarrer la charge]#`.

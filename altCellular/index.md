@@ -75,6 +75,55 @@ Chaque équipement créé dans le plugin adopte l'un des deux rôles métier sui
 
 ---
 
+## 3. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans le moteur de scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** servent de **déclencheurs** (ex. appel entrant d'un relais GSM, validation d'un code PIN DTMF pendant un appel vocal, ou réception d'un SMS autorisé) et de tests dans les blocs **`SI`**.
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** sans paramètre (`action / other`) ou via les champs **`Titre` (`#title#`)** et **`Message` (`#message#`)** pour les appels vocaux TTS, l'envoi de photos MMS et les SMS sécurisés.
+
+### 3.1. Portail / Barrière / Relais GSM à Reconnaissance CLIP sans Frais (`eqRole = gate`)
+
+Conçu pour commander gratuitement tout portail, barrière de copropriété ou relais GSM (*Intratone*, *RTU5024*, *Somfy*, *Nice*, *Came*) par reconnaissance du numéro appelant sans décroché :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Ouvrir / Impulsion Appel** | `ping_gate` | `action / other` | Compose le numéro du portail GSM, attend la sonnerie effective côté distant (`ringDuration`, ex. `3.0 s`) ou le rejet de confirmation CLIP par le récepteur, puis raccroche immédiatement (`0 s` facturée). |
+| **Couper l'appel** | `hangup` | `action / other` | Interrompt immédiatement toute communication cellulaire en cours sur le modem et remet le statut sur `Prêt`. |
+| **Statut Portail** | `gate_status` | `info / string` | État détaillé en temps réel : `Prêt`, `Appel du portail...`, `Sonnerie portail...`, `Ouvert (Confirmé CLIP)`, `Ouvert (Sonné X.Xs)` ou `Échec réseau`. |
+| **Dernière impulsion** | `last_ping_ts` | `info / string` | Horodatage `JJ/MM HH:MM:SS` de la dernière commande d'ouverture envoyée au portail. |
+| **Durée dernière sonnerie** | `last_ring_duration` | `info / numeric` | Durée effective de sonnerie constatée sur le réseau lors de la dernière ouverture en secondes (`s`). |
+| **Ouvertures aujourd'hui** | `ping_count_today` | `info / numeric` | Compteur journalier d'impulsions d'ouverture déclenchées. |
+| **Appel entrant du portail** | `incoming_call_event` | `info / binary` | Passe à `1` si le module GSM du portail émet un appel entrant vers la carte SIM Jeedom (ex. retour d'état ou interphone GSM), `0` au repos. |
+| **Signal 4G/GSM** | `signal_rssi` | `info / numeric` | Qualité de réception radio cellulaire du modem 4G/GSM de `0` à `100` `%`. |
+| **Opérateur** | `network_operator` | `info / string` | Nom de l'opérateur mobile sur lequel le modem est enregistré (ex. *Free*, *Orange F*, *F SFR*, *Bouygues Telecom*). |
+| **Rafraîchir** | `refresh` | `action / other` | Interroge le modem (`AT+CSQ` / `AT+COPS?`) pour actualiser la force du signal et l'opérateur. |
+
+### 3.2. Contact Téléphonie Vocale TTS / DTMF, MMS Photo Caméra & SMS Sécurisé (`eqRole = contact`)
+
+Représente un destinataire autorisé (membre du foyer, astreinte) pouvant recevoir des appels vocaux d'urgence hors-ligne, interagir au clavier téléphonique DTMF, recevoir des photos de caméras par MMS en cas de coupure Internet et échanger des SMS PDU sécurisés :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Appeler (Message Vocal TTS)** | `call_tts` | `action / message` | Appelle le contact et énonce hors-ligne (`PicoTTS` / `eSpeak-NG`) le texte saisi dans **`#message#`** dès le décroché, tout en écoutant les touches DTMF. Optionnel : indiquez dans **`#title#`** le nombre de répétitions du message (`1` à `5`). Si `#message#` est vide, utilise le message TTS par défaut de l'équipement. |
+| **Appeler (Sonnerie simple)** | `call_ring` | `action / other` | Appelle le contact en jouant le message d'alerte par défaut configuré sur l'équipement. |
+| **Ping d'appel (1 sonnerie)** | `call_ping` | `action / other` | Fait sonner brièvement le smartphone du contact sans décroché puis raccroche (signal discret gratuit). |
+| **Raccrocher** | `hangup` | `action / other` | Raccroche immédiatement l'appel vocal en cours et repasse `État Appel` sur `En veille`. |
+| **Envoyer MMS (Photo + Texte)** | `send_mms` | `action / message` | Compresse (`≤ 250 Ko`) et expédie une photo par MMS 4G/GSM : passez le **chemin local de l'image** dans **`#title#`** (ou via une pièce jointe `files` Jeedom, ex. `/var/www/html/plugins/altArlo/data/snapshots/<deviceId>.jpg` ou `/tmp/jeedom/...`) et la **légende texte** dans **`#message#`**. Si `#title#` est vide, utilise l'image MMS par défaut de l'équipement. |
+| **Envoyer SMS sécurisé** | `send_sms` | `action / message` | *(Actif lorsque l'option `enableSms` est activée)* Expédie le texte saisi dans **`#message#`** en mode PDU binaire hexadécimal (`AT+CMGF=0`). |
+| **État Appel** | `call_status` | `info / string` | Statut temps réel de la ligne : `En veille`, numérotation, sonnerie, communication TTS en cours, fin d'appel. |
+| **Dernière touche DTMF** | `last_dtmf` | `info / string` | Dernière touche appuyée par le correspondant sur le clavier de son téléphone pendant l'appel (`0` à `9`, `*`, `#`), idéale pour piloter un menu vocal en scénario (ex. `1` = désarmer, `2` = ouvrir le portail). |
+| **Code PIN DTMF validé** | `dtmf_code_valid` | `info / binary` | Passe automatiquement à **`1`** pendant l'appel dès que le correspondant compose sur son téléphone la séquence exacte du **Code PIN DTMF** configuré sur sa fiche équipement (remis à `0` au nouvel appel). |
+| **Statut dernier MMS** | `last_mms_status` | `info / string` | Résultat détaillé du dernier envoi MMS (succès MMSC / Quectel, taille envoyée ou motif d'erreur APN). |
+| **Dernier SMS reçu** | `last_sms_received` | `info / string` | *(Si gestion SMS activée)* Contenu texte du dernier SMS entrant reçu depuis le numéro autorisé de ce contact. |
+| **Date dernier SMS** | `last_sms_ts` | `info / string` | Horodatage du dernier SMS reçu de ce contact. |
+| **Date dernier appel** | `last_call_ts` | `info / string` | Horodatage `JJ/MM HH:MM:SS` du dernier appel émis ou reçu avec ce contact. |
+| **Tentatives non autorisées bloquées** | `unauthorized_attempts` | `info / numeric` | Compteur d'appels ou SMS entrants rejetés par la liste blanche Zero-Trust. |
+| **Signal 4G/GSM** | `signal_rssi` | `info / numeric` | Niveau de réception cellulaire du modem (`0` à `100` `%`). |
+| **Opérateur** | `network_operator` | `info / string` | Opérateur cellulaire actif sur la carte SIM. |
+| **Rafraîchir** | `refresh` | `action / other` | Rafraîchit l'état radio et l'opérateur du modem 4G/GSM. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :
@@ -102,7 +151,7 @@ Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieuseme
 
 ---
 
-## 3. Confidentialité, Protection des Données & Mesures de Sécurité (Architecture Zero-Trust)
+## 4. Confidentialité, Protection des Données & Mesures de Sécurité (Architecture Zero-Trust)
 
 Conformément aux Conditions Générales d'Utilisation du Jeedom Market :
 - **Impossibilité d'injection de commandes AT, Shell ou LFI (Zero-Trust)** :
@@ -115,7 +164,7 @@ Conformément aux Conditions Générales d'Utilisation du Jeedom Market :
 
 ---
 
-## 4. Licence & Mentions Légales
+## 5. Licence & Mentions Légales
 
 - **Auteur** : Aurélien Léovant (`alt-erre`)
 - **Licence** : Propriétaire - Tous droits réservés (réinstallations illimitées sur les propres équipements de l'acheteur conformément aux CGU du Jeedom Market).

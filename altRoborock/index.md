@@ -110,6 +110,106 @@ Pour dialoguer en local sur le port TCP `58867`, chaque robot Roborock nécessit
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Toutes les commandes du robot et de sa station sont utilisables dans les scénarios Jeedom via `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`info / binary`, `info / numeric`, `info / string`) : utilisables comme **déclencheurs** ou dans les conditions **`SI` / `TANT QUE`**.
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** (`action / other` sans paramètre, `action / slider` via `#slider#`, `action / select` via `#select#`, `action / message` via `#message#`).
+
+### 1. Robot Aspirateur & Laveur Roborock (Tous modèles : S7, S8, Q & Qrevo)
+
+#### État général, Batterie, Alertes & Télémétrie de session
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Connecté en local** | `connected` | `info / binary` | `1` = session TCP locale chiffrée (`:58867`) établie avec le robot, `0` = injoignable. |
+| **Protocole local actif** | `protocol_active` | `info / string` | Protocole LAN négocié : `1.0` (AES-128-ECB, ex. S7) ou `L01` (AES-256-GCM, ex. Qrevo Curv / S8 MaxV). |
+| **Statut** / **Code statut** | `state` / `state_code` | `info / string` & `info / numeric` | Libellé traduit (*En charge*, *Nettoyage en cours*, *Lavage des serpillières*, *Retour à la station*...) et code numérique Roborock. |
+| **En nettoyage** / **En pause** | `is_cleaning` / `is_paused` | `info / binary` | `1` lorsque le robot nettoie activement (`is_cleaning`) ou est mis en pause (`is_paused`). |
+| **Sur la station** / **Retour station en cours** | `is_docked` / `is_returning` | `info / binary` | `1` lorsque le robot est posé sur sa base (`is_docked`) ou regagne la station (`is_returning`). |
+| **Batterie** | `battery` | `info / numeric` | Niveau de charge de la batterie (`0` à `100 %`, historisé par défaut). |
+| **Surface nettoyée** / **Durée nettoyage** | `clean_area` / `clean_time` | `info / numeric` | Surface parcourue (`m²`) et durée écoulée (`min`) sur la session en cours. |
+| **En erreur** / **Code erreur** / **Erreur** | `is_error` / `error_code` / `error_label` | `info / binary`, `numeric`, `string` | Alerte de blocage matériel (`is_error = 1`), code d'anomalie et description traduite (*Roue suspendue*, *Brosse bloquée*, *Filtre obstrué*...). |
+| **Message d'alerte** | `alert_message` | `info / string` | Synthèse lisible des alertes robot et station (réservoirs, sac, capteurs ou erreur active). |
+
+#### Nettoyage Global, Nettoyage Ciblé par Pièce(s) / Zone / Point Cible & Multi-Cartes
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Nettoyer / Démarrer** | `start` | `action / other` | Lance un nettoyage complet du logement ou reprend le cycle (`app_start`). |
+| **Pause** / **Arrêter** | `pause` / `stop` | `action / other` | Met le cycle en pause (`app_pause`) ou l'interrompt définitivement (`app_stop`). |
+| **Retour à la station** | `dock` | `action / other` | Ordonne au robot de rentrer immédiatement se recharger sur sa station (`app_charge`). |
+| **Nettoyage localisé (Spot)** | `spot` | `action / other` | Nettoie une zone carrée de `1,5 m × 1,5 m` autour de la position actuelle du robot (`app_spot`). |
+| **Localiser le robot** / **Rafraîchir** | `find_me` / `refresh` | `action / other` | Fait parler le robot pour le retrouver (`find_me`) ou force la lecture immédiate des états et pièces (`refresh`). |
+| **Nombre de passages** / **Choisir Passages (1x/2x/3x)** | `clean_repeat` / `clean_repeat_select` | `info / numeric` & `action / select` | Définit le nombre de passages appliqué aux nettoyages par pièce(s) et par zone (`#select#` : `1` = *1 passage (1x)*, `2` = *2 passages (2x)*, `3` = *3 passages (3x)*). |
+| **Nettoyer `<Nom de la pièce>`** | `clean_room_<ID>` | `action / other` | Commandes créées automatiquement pour chaque pièce découverte (ex. `clean_room_16` *Nettoyer Cuisine*, `clean_room_17` *Nettoyer Salon*), appliquant le nombre de passages `clean_repeat`. |
+| **Nettoyer Pièce(s) (IDs)** | `clean_segments` | `action / message` | Nettoie simultanément une liste d'identifiants de pièces passée dans `#message#` (ex. `16,17,19`), avec répétition `clean_repeat`. |
+| **Nettoyer Zone (x1,y1,x2,y2,passages)** | `clean_zone` | `action / message` | Nettoie une ou plusieurs zones rectangulaires séparées par `;` dans `#message#` (ex. `24500,25100,26800,27400,2`). |
+| **Aller au point cible (x,y)** | `goto_target` | `action / message` | Déplace le robot vers les coordonnées `x,y` indiquées dans `#message#` (ex. `25500,26200` près de la poubelle pour vider le bac). |
+| **Carte active** / **Changer de carte / étage** | `active_map` / `map_select` | `info / string` & `action / select` | Nom de la carte courante et bascule entre les étages mémorisés (`load_multi_map`, jusqu'à 4 cartes). |
+
+#### Puissance d'Aspiration, Débit d'Eau, Parcours & Gestion des Tapis
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Puissance d'aspiration** / **Code aspiration** | `fan_power` / `fan_power_code` | `info / string` & `info / numeric` | Mode d'aspiration actif et code numérique (`101` à `110`). |
+| **Choisir Aspiration** | `fan_power_select` | `action / select` | Sélectionne la puissance (`#select#` : `101` = *Silencieux*, `102` = *Équilibré*, `103` = *Turbo*, `104` = *Max*, `105` = *Désactivé (Lavage seul)*, `106` = *Personnalisé (Par pièce)* ; + sur profil **Qrevo Curv** : `108` = *Max+* 18 500 Pa et `110` = *SmartPlan IA*). |
+| **Aspiration Silencieux / Équilibré / Turbo / Max / Désactivée** | `fan_quiet`, `fan_balanced`, `fan_turbo`, `fan_max`, `fan_off` | `action / other` | Raccourcis directs de puissance d'aspiration pour les scénarios (+ `fan_max_plus` et `fan_smartplan` sur **Qrevo Curv**). |
+| **Niveau d'eau** / **Code niveau d'eau** | `water_box_mode` / `water_box_mode_code` | `info / string` & `info / numeric` | Intensité d'humidification active et code (`200` à `209`). |
+| **Choisir Niveau d'eau** | `water_mode_select` | `action / select` | Règle le débit d'eau (`#select#` : `200` = *Désactivé*, `201` = *Faible*, `202` = *Moyen*, `203` = *Intense*, `204` = *Personnalisé (Par pièce)* ; + sur **Qrevo Curv** : `207` = *Sur mesure (1-30)* et `209` = *SmartPlan IA*). |
+| **Eau Désactivée / Faible / Moyen / Intense** | `water_off`, `water_low`, `water_medium`, `water_high` | `action / other` | Actions directes de niveau d'eau (+ `water_smartplan` sur **Qrevo Curv**). |
+| **Débit d'eau sur mesure (1-30)** / **Régler Débit d'eau (1-30)** | `water_custom_level` / `water_custom_set` | `info / numeric` & `action / slider` | Dosage fin des serpillières rotatives de `1` à `30` via `#slider#` (spécifique profil **Qrevo Curv**). |
+| **Mode de parcours** *(+ Code)* / **Choisir Parcours** | `mop_mode` / `mop_mode_select` | `info / string` & `action / select` | Trajectoire de lavage (`#select#` : `300` = *Standard*, `301` = *Approfondi*, `303` = *Approfondi+*, `302` = *Personnalisé* ; + `304` = *Rapide* et `306` = *SmartPlan IA* sur **Qrevo Curv**). |
+| **Réservoir d'eau installé** / **Support serpillière installé** | `water_box_installed` / `mop_installed` | `info / binary` | `1` = module réservoir ou patins de lavage enclenchés sur le robot. |
+| **Boost Tapis** / **Boost Tapis On / Off / Basculer** | `carpet_boost` / `carpet_boost_on`, `carpet_boost_off`, `carpet_boost_toggle` | `info / binary` & `action / other` | Surpuissance automatique lors de la montée sur un tapis. |
+| **Comportement Tapis** / **Choisir Comportement Tapis** | `carpet_clean_mode` / `carpet_clean_mode_select` | `info / string` & `action / select` | Gestion des serpillières sur tapis (`#select#` : `0` = *Éviter les tapis*, `1` = *Lever la serpillière (VibraRise / Lift)*, `2` = *Ignorer (Aspirer et laver)*). |
+
+#### Options IA, Confort, Consommables Robot, Rapport du Dernier Cycle & Télécommande
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Évitement obstacles IA** *(+ On / Off / Basculer)* | `obstacle_avoidance`, `obstacle_avoidance_on`, `obstacle_avoidance_off`, `obstacle_avoidance_toggle` | `info / binary` & `action / other` | État et pilotage de la détection d'obstacles *Reactive AI*. |
+| **LED d'état du robot** *(+ Allumer / Éteindre / Basculer)* | `led_status`, `led_on`, `led_off`, `led_toggle` | `info / binary` & `action / other` | Éclairage du voyant supérieur du robot (pratique la nuit). |
+| **Sécurité enfant** *(+ On / Off / Basculer)* | `child_lock`, `child_lock_on`, `child_lock_off`, `child_lock_toggle` | `info / binary` & `action / other` | Verrouillage des boutons physiques du robot. |
+| **Ne pas déranger (DND)** / **Plage horaire DND** | `dnd_enabled` / `dnd_window` | `info / binary` & `info / string` | État du mode silencieux nocturne et plage active (ex. `22:00-08:00`). |
+| **Activer Ne pas déranger (22h-08h)** / **Désactiver Ne pas déranger** / **Régler Plage DND (HH:MM-HH:MM)** | `dnd_on` / `dnd_off` / `dnd_set` | `action / other` & `action / message` | Active/coupe le DND ou programme une plage personnalisée `HH:MM-HH:MM` dans `#message#` (ex. `21:30-07:30`). |
+| **Recharge Heures Creuses** / **Plage Heures Creuses** | `off_peak_charging` / `off_peak_window` | `info / binary` & `info / string` | Optimisation de la recharge sur tarif heures creuses. |
+| **Activer Recharge Heures Creuses (22h-06h)** / **Désactiver Recharge Heures Creuses** / **Régler Plage Heures Creuses (HH:MM-HH:MM)** | `off_peak_on` / `off_peak_off` / `off_peak_set` | `action / other` & `action / message` | Programme la recharge différée (`22h-06h` avec `off_peak_on`, ou `HH:MM-HH:MM` dans `#message#` avec `off_peak_set`). |
+| **Volume vocal** / **Régler Volume vocal** | `sound_volume` / `sound_volume_set` | `info / numeric` & `action / slider` | Volume des annonces vocales du robot (`#slider#` de `0` à `100 %`). |
+| **Brosse principale / Brosse latérale / Filtre HEPA / Capteurs** | `main_brush_percent`, `side_brush_percent`, `filter_percent`, `sensor_percent` *(+ `*_hours_left`)* | `info / numeric` | Pourcentage de vie restant (`%`) et autonomie restante en heures (`h`) de chaque consommable du robot. |
+| **Réinitialiser Brosse principale / Brosse latérale / Filtre HEPA / Capteurs** | `reset_main_brush`, `reset_side_brush`, `reset_filter`, `reset_sensors` | `action / other` | Remet à `100 %` le compteur d'usure après remplacement ou nettoyage. |
+| **Dernier cycle - Début / Fin / Durée / Surface / Terminé avec succès / Source de départ / Mode** | `last_clean_start`, `last_clean_end`, `last_clean_duration`, `last_clean_area`, `last_clean_complete`, `last_clean_source`, `last_clean_type` | `info / string`, `numeric`, `binary` | Rapport complet du dernier nettoyage achevé (`min`, `m²`, succès `0/1`, origine du départ et type de cycle). |
+| **Surface totale nettoyée / Temps total de nettoyage / Nombre total de nettoyages** | `total_clean_area`, `total_clean_time`, `total_clean_count` | `info / numeric` | Compteurs cumulés sur toute la durée de vie du robot (`m²`, `h`, cycles). |
+| **Réseau Wi-Fi (SSID)** / **Signal Wi-Fi (RSSI)** / **Adresse MAC** / **Numéro de série** | `wifi_ssid`, `wifi_rssi`, `mac_address`, `serial_number` | `info / string` & `numeric` | Diagnostic radio (`dBm`) et identifiants matériels. |
+| **Télécommande manuelle - Activer / Quitter / Avancer / Reculer / Tourner à gauche / Tourner à droite** | `rc_start`, `rc_stop`, `rc_forward`, `rc_backward`, `rc_left`, `rc_right` | `action / other` | Déplacement pas-à-pas télécommandé en local. |
+
+### 2. Commandes de la Station d'Accueil (Auto-Videuse S7+ & Multifonction Ultra / Qrevo)
+
+Ces commandes pilotent l'extraction de poussière (stations **Auto-Empty Dock S7+ / Q7+ / S8+**) ainsi que le lavage à l'eau chaude et le séchage à l'air chaud des serpillières (stations **RockDock Ultra & Multifonction 3.0 Qrevo / Qrevo Curv / S8 MaxV Ultra**) :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Type de station** / **Statut station** | `dock_type_label` / `dock_status` | `info / string` | Modèle de station détecté et diagnostic global de la base (*OK*, *Réservoir eau propre vide*, *Bac eau sale plein*...). |
+| **Bac eau propre OK** | `clean_water_ok` | `info / binary` | `1` = niveau d'eau propre suffisant dans la station, `0` = réservoir vide ou retiré (stations Ultra / Qrevo). |
+| **Bac eau sale plein** | `dirty_water_full` | `info / binary` | `1` = réservoir d'eaux usées plein à vider, `0` = normal (stations Ultra / Qrevo). |
+| **Sac à poussière OK** | `dust_bag_ok` | `info / binary` | `1` = sac à poussière présent et opérationnel, `0` = sac absent ou plein. |
+| **Vidage poussière en cours** | `is_emptying_bin` | `info / binary` | `1` pendant l'aspiration du bac du robot vers le sac de la station. |
+| **Vider le bac à poussière** / **Arrêter vidage poussière** | `empty_bin_start` / `empty_bin_stop` | `action / other` | Déclenche ou interrompt immédiatement l'auto-vidange à la station (`app_start_collect_dust`). |
+| **Vidange auto activée** *(+ Activer / Désactiver / Basculer)* | `auto_empty_enabled`, `auto_empty_on`, `auto_empty_off`, `auto_empty_toggle` | `info / binary` & `action / other` | Active ou suspend la vidange automatique en fin de cycle (utile la nuit pour éviter le bruit de turbine). |
+| **Mode vidage auto** / **Choisir Mode vidage auto** | `dust_collection_mode` / `dust_collection_mode_select` | `info / string` & `action / select` | Puissance d'extraction (`#select#` : `0` = *Intelligent*, `1` = *Léger*, `2` = *Équilibré*, `3` = *Max*, `4` = *Désactivé*). |
+| **Lavage serpillières en cours** | `is_washing_mop` | `info / binary` | `1` pendant le cycle de lavage des patins à la station. |
+| **Laver les serpillières (Station)** / **Arrêter lavage serpillières** | `wash_mop_start` / `wash_mop_stop` | `action / other` | Lance ou stoppe le nettoyage des serpillières sur la station (`app_start_wash`). |
+| **Mode lavage serpillières** / **Choisir Mode lavage serpillières** | `wash_towel_mode` / `wash_towel_mode_select` | `info / string` & `action / select` | Intensité du lavage en station (`#select#` : `0` = *Éco / Léger*, `1` = *Équilibré / Moyen*, `2` = *Intense / Approfondi*, `3` = *Intelligent (Smart)*). |
+| **Fréquence retour lavage serpillières** / **Choisir Fréquence retour lavage** | `smart_wash_interval` / `smart_wash_select` | `info / string` & `action / select` | Cadence de retour à la station en cours de ménage (`#select#` : `0` = *Par pièce*, `10` = *Toutes les 10 min*, `15` = *15 min*, `20` = *20 min*, `25` = *25 min*). |
+| **Séchage air chaud en cours** / **Temps séchage restant** | `is_drying` / `drying_remaining` | `info / binary` & `info / numeric` | État du séchage à 45 °C (`0`/`1`) et temps restant avant arrêt (`min`). |
+| **Démarrer séchage air chaud** / **Arrêter séchage air chaud** | `dryer_start` / `dryer_stop` | `action / other` | Lance ou coupe manuellement la soufflerie d'air chaud de la station. |
+| **Durée séchage configurée** / **Choisir Durée séchage** | `dryer_duration` / `dryer_duration_select` | `info / numeric` & `action / select` | Durée cible du cycle de séchage (`#select#` : `2` = *2 heures*, `3` = *3 heures*, `4` = *4 heures*). |
+| **Filtre à eau station restant** / **Réinitialiser Filtre à eau station** | `strainer_percent` / `reset_strainer` | `info / numeric` & `action / other` | État d'encrassement (`%`) et remise à zéro de la crépine d'eau de la station. |
+| **Brosse d'entretien station restante** / **Réinitialiser Brosse d'entretien station** | `cleaning_brush_percent` / `reset_cleaning_brush` | `info / numeric` & `action / other` | Usure restante (`%`) et remise à zéro de la brosse haute vitesse de lavage de la station. |
+| **Compteur vidanges sac station** | `dust_collection_count` | `info / numeric` | Nombre total d'extractions effectuées dans le sac à poussière de la station. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

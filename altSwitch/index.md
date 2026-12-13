@@ -79,6 +79,80 @@ Grâce à son **Assistant d'Appairage OAuth2 PKCE officiel**, le plugin découvr
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans les scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** s'utilisent en **déclencheurs** d'événements ou dans des conditions **`SI`** (ex. `#[Salon][Nintendo Switch][Temps restant aujourd'hui]# <= 10` ou `#[Salon][Nintendo Switch][Code statut]# == 'limit_reached'`).
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** : sans argument pour `action / other`, avec une valeur numérique (`#slider#`) pour `action / slider`, ou via le champ **Message** (`#message#`, avec repli sur `#title#`) pour `action / message`.
+
+### Équipement : Console Nintendo Switch (Contrôle Parental - `Switch`, `Switch Lite`, `Switch OLED` & `Switch 2`)
+
+Chaque console associée au compte parent Nintendo expose l'ensemble des commandes suivantes, créées automatiquement par `postSave()` :
+
+#### 1. Commandes d'Information - Identité Console & Statut
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Statut connexion Cloud** | `online` | `info / binary` | `1` si la communication avec le service officiel Nintendo Switch Parental Controls (Moon API) est active, `0` en cas d'erreur réseau ou d'expiration de jeton. |
+| **Statut contrôle parental** | `status_label` | `info / string` | Libellé synthétique en français : `Prête à jouer`, `Prête à jouer (Sans limite)`, `Temps disponible`, `Temps libre (Sans limite)`, `Bientôt écoulé (X min)`, `Temps écoulé (Suspendue)`, `Temps écoulé (Alarme)`, `Heure du coucher`, `Console verrouillée (0 min)`. |
+| **Code statut** | `status_code` | `info / string` | Code technique stable pour les conditions `SI` : `idle`, `playing_ok`, `unlimited`, `warning`, `limit_reached`, `bedtime`, `locked` *(non visible par défaut)*. |
+| **Modèle de console** | `console_model` | `info / string` | Modèle détecté ou sélectionné (`Switch`, `Switch Lite`, `Switch OLED`, `Switch 2`). |
+| **Génération console** | `console_generation` | `info / string` | Génération matérielle (`Gen 1` ou `Gen 2 (Switch 2)`). |
+| **Numéro de série** | `serial_number` | `info / string` | Numéro de série matériel remonté par le compte Nintendo *(non visible par défaut)*. |
+| **Version système** | `firmware_version` | `info / string` | Version du firmware système installée sur la console (ex. `19.0.1`). |
+| **Dernière synchronisation** | `last_sync` | `info / string` | Horodatage de la dernière synchronisation réussie (`JJ/MM/AAAA HH:MM`). |
+
+#### 2. Commandes d'Information - Temps Joué, Quotas Journaliers, Suspension PIN & Couvre-Feu
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Temps joué aujourd'hui** | `time_played_today` | `info / numeric` | Temps de jeu cumulé aujourd'hui sur la console en `min` (`≥ 0`). |
+| **Temps joué aujourd'hui (formaté)** | `time_played_today_fmt` | `info / string` | Temps joué du jour formaté (ex. `1h 15m` ou `35 min`). |
+| **Temps restant aujourd'hui** | `time_remaining_today` | `info / numeric` | Temps de jeu restant autorisé aujourd'hui en `min` (`0` si épuisé/verrouillé, `-1` si sans limite). |
+| **Temps restant aujourd'hui (formaté)** | `time_remaining_today_fmt` | `info / string` | Temps restant lisible (ex. `20 min`, `0 min`, `Illimité`). |
+| **Limite quotidienne active** | `daily_limit` | `info / numeric` | Quota du jour en `min` (`0` si console verrouillée, `-1` si illimité). |
+| **Limite quotidienne (formatée)** | `daily_limit_fmt` | `info / string` | Quota du jour formaté (ex. `1h 30m`, `0 min`, `Illimité`). |
+| **Temps bonus accordé aujourd'hui** | `extra_playing_time` | `info / numeric` | Cumul des minutes bonus accordées aujourd'hui en `min`. |
+| **Suspension forcée active** | `suspend_software` | `info / binary` | `1` si l'option Nintendo *« Suspendre le logiciel »* (mise en pause forcée avec saisie du code PIN parental à l'expiration du quota) est active, `0` si seule l'alarme sonore/visuelle s'affiche à l'écran. |
+| **Heure du coucher** | `bedtime_alarm` | `info / string` | Alarme d'arrêt du soir configurée au format `HH:MM` (ex. `20:30`) ou `Désactivée`. |
+| **Heure du coucher (HHMM)** | `bedtime_alarm_num` | `info / numeric` | Heure du coucher convertie en entier `HHMM` comparable à `#time#` dans Jeedom (ex. `2030`, ou `-1` si désactivée). |
+| **Alarme du coucher active** | `bedtime_enabled` | `info / binary` | `1` si l'alarme de couvre-feu du soir est activée sur la console, `0` sinon. |
+| **Code PIN parental console** | `pin_code` | `info / string` | Code PIN parental officiel (`4` à `8` chiffres) de la console Nintendo Switch *(non visible par défaut, masqué dans le widget jusqu'au clic)*. |
+
+#### 3. Commandes d'Information - Jeux Actifs, Profils Mii & Statistiques Mensuelles
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Jeu principal aujourd'hui** | `current_game_name` | `info / string` | Titre du jeu principal joué aujourd'hui (ex. `Mario Kart 8 Deluxe`, `The Legend of Zelda: Tears of the Kingdom`, ou `Aucun jeu lancé aujourd'hui`). |
+| **Jaquette du jeu principal (URL)** | `current_game_image` | `info / string` | URL de la jaquette officielle Nintendo du jeu principal *(non visible par défaut)*. |
+| **Temps sur le jeu principal aujourd'hui** | `current_game_time` | `info / numeric` | Durée passée aujourd'hui sur le jeu principal en `min`. |
+| **Joueur principal aujourd'hui** | `active_player_name` | `info / string` | Pseudo / profil Mii ayant le plus joué aujourd'hui sur la console (ou `Tous les profils`). |
+| **Nombre de jeux joués aujourd'hui** | `games_today_count` | `info / numeric` | Nombre de titres différents lancés aujourd'hui. |
+| **Jours joués ce mois-ci** | `monthly_play_days` | `info / numeric` | Nombre de jours avec activité de jeu sur le mois en cours en `j`. |
+| **Temps joué ce mois-ci** | `monthly_play_time` | `info / numeric` | Temps de jeu total cumulé sur le mois en cours en `min`. |
+| **Jeux joués aujourd'hui (JSON)** | `games_today_json` | `info / string` | Tableau JSON complet des jeux de la console (titre, jaquette, temps du jour et cumul sur 30 jours) *(non visible par défaut)*. |
+| **Profils joueurs aujourd'hui (JSON)** | `players_today_json` | `info / string` | Tableau JSON des profils Mii de la console (pseudo, avatar, temps joué par joueur) *(non visible par défaut)*. |
+
+#### 4. Commandes d'Action - Pilotage des Quotas, Bonus, Suspension PIN & Couvre-Feu
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Rafraîchir** | `refresh` | `action / other` | Force une synchronisation immédiate avec le Cloud Nintendo Switch Parental Controls. |
+| **Bonus +15 min** | `add_bonus_15` | `action / other` | Ajoute immédiatement `+15 min` de temps de jeu bonus sur la console pour aujourd'hui. |
+| **Bonus +30 min** | `add_bonus_30` | `action / other` | Ajoute immédiatement `+30 min` de temps de jeu bonus sur la console pour aujourd'hui. |
+| **Bonus +60 min** | `add_bonus_60` | `action / other` | Ajoute immédiatement `+60 min` de temps de jeu bonus sur la console pour aujourd'hui. |
+| **Ajouter temps bonus (min)** | `add_bonus_custom` | `action / slider` | Paramètre `#slider#` de `5` à `180` (`min`) : accorde une durée personnalisée de temps bonus *(non visible par défaut)*. |
+| **Mode illimité aujourd'hui** | `unlock_unlimited_today` | `action / other` | Lève la limite de temps pour toute la journée en cours (équivalent au mode *Désactiver les restrictions aujourd'hui* de l'application Nintendo). |
+| **Verrouiller aujourd'hui (0 min)** | `lock_console_today` | `action / other` | Abaisse le quota journalier à `0 min` et active la suspension forcée par code PIN (idéal tant que les devoirs ne sont pas validés). |
+| **Définir limite quotidienne (min)** | `set_daily_limit` | `action / slider` | Paramètre `#slider#` de `0` à `360` (`min`) : fixe la durée quotidienne autorisée sur la console. |
+| **Activer suspension forcée** | `suspend_software_on` | `action / other` | Active la mise en pause automatique du jeu avec verrouillage par code PIN dès que le quota quotidien ou l'heure du coucher est atteint. |
+| **Désactiver suspension forcée (Alarme seule)** | `suspend_software_off` | `action / other` | Désactive l'interruption forcée du jeu (affiche uniquement l'alarme de dépassement sur l'écran de la Switch). |
+| **Définir heure du coucher (HH:MM)** | `set_bedtime` | `action / message` | Paramètre `#message#` (ou `#title#`) au format `HH:MM` (ex. `20:30`, défaut `20:30`) : règle et active l'alarme du coucher Nintendo. |
+| **Désactiver heure du coucher** | `disable_bedtime` | `action / other` | Désactive l'alarme d'arrêt du soir sur la console. |
+| **Modifier code PIN console** | `set_pin_code` | `action / message` | Paramètre `#message#` (ou `#title#`) de `4` à `8` chiffres (ex. `1470`) : modifie à distance le code PIN parental de la Nintendo Switch *(non visible par défaut)*. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

@@ -128,6 +128,103 @@ Chaque équipement bénéficie du widget signature **Dark Glass `alt-erre`** (av
 
 ---
 
+## 4. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans le moteur de scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** (mises à jour instantanément par Webhook Bridge `< 100 ms` ou Push MQTT) s'utilisent en **déclencheurs** ou dans les conditions **`SI`** (ex. `#[Entrée][Serrure Nuki][Verrouillée]# == 1`, `#[Entrée][Keypad - Serrure][Dernier utilisateur Keypad]# == "Enfants"` ou `#[Immeuble][Nuki Opener][Sonnerie interphone détectée]# == 1`).
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** sans paramètre (`action / other`) ou via `#title#` / `#message#` pour la validation par scénario d'un code PIN local (`Saisir code PIN Keypad`).
+
+### 4.1. Passerelle Locale Nuki Bridge (`bridge`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **En ligne** | `online` | `info / binary` | `1` si le Nuki Bridge répond en HTTP local sur le LAN, `0` sinon. |
+| **Version Firmware** | `firmware` | `info / string` | Version logicielle du Nuki Bridge. |
+| **Uptime** | `uptime` | `info / numeric` | Durée de fonctionnement continu du Bridge depuis son dernier démarrage en secondes (`s`). |
+| **Wi-Fi connecté** | `wlan_connected` | `info / binary` | `1` lorsque l'interface Wi-Fi du Bridge est connectée, `0` sinon. |
+| **Serveur Nuki connecté** | `server_connected` | `info / binary` | `1` si le Bridge est connecté aux serveurs Cloud Nuki (optionnel en fonctionnement 100 % local), `0` sinon. |
+| **Serrures appairées** | `connected_locks_count` | `info / numeric` | Nombre d'équipements Nuki (Smart Lock / Opener) rattachés au Bridge. |
+| **Enregistrer Webhook Temps Réel** | `register_webhook` | `action / other` | Réenregistre l'URL locale de callback Jeedom (`port 55100`) dans `/callback/add` sur le Bridge. |
+| **Vérifier mise à jour Firmware** | `fw_update_bridge` | `action / other` | Demande au Nuki Bridge de rechercher et appliquer une mise à jour firmware (`/fwupdate`). |
+| **Redémarrer le Bridge** | `reboot_bridge` | `action / other` | Redémarre à distance la passerelle Nuki Bridge (`/reboot`). |
+| **Rafraîchir** | `refresh` | `action / other` | Rafraîchit immédiatement l'état du Bridge et de tous ses appareils rattachés. |
+
+### 4.2. Serrure Connectée Nuki Smart Lock & Smart Door (`smartlock`, `smartdoor`)
+
+Regroupe l'état du cylindre motorisé, du capteur magnétique **Nuki Door Sensor** ainsi que le suivi intégré du clavier **Nuki Keypad** associé :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **En ligne** | `online` | `info / binary` | `1` si la serrure est joignable (via Bridge ou MQTT local), `0` sinon. |
+| **Verrouillée** | `locked_binary` | `info / binary` | `1` si la serrure est complètement verrouillée (`state == 1`), `0` dans tous les autres états (déverrouillée, pêne ouvert, en mouvement). |
+| **État** | `state_label` | `info / string` | Libellé français de l'état : *Verrouillée*, *Déverrouillage en cours*, *Déverrouillée*, *Verrouillage en cours*, *Pêne ouvert (Unlatched)*, *Déverrouillée (Lock 'n' Go)*, *Moteur bloqué !*, etc. |
+| **Code état** | `state` | `info / numeric` | Code numérique officiel Nuki (`1` = verrouillée, `2` = déverrouillage, `3` = déverrouillée, `4` = verrouillage, `5` = pêne ouvert, `6` = Lock 'n' Go, `254` = moteur bloqué). |
+| **Alerte moteur bloqué** | `motor_blocked` | `info / binary` | Passe à `1` si le pêne rencontre un blocage mécanique (`state == 254`), `0` sinon. Idéal pour déclencher une notification immédiate. |
+| **Porte ouverte** | `door_open` | `info / binary` | *(Nuki Door Sensor)* `1` si le battant de la porte est physiquement ouvert, `0` s'il est fermé (avec prise en compte de l'option d'inversion `invertDoorSensor`). |
+| **État porte (Door Sensor)** / **Code capteur de porte** | `door_state_label` / `door_state` | `info / string` & `info / numeric` | État détaillé du capteur magnétique : *Porte fermée* (`2`), *Porte ouverte* (`3`), *Capteur retiré / Sabotage* (`240`), *Inconnu* (`255`). |
+| **Batterie capteur de porte faible** | `door_battery_critical` | `info / binary` | `1` lorsque la pile du Nuki Door Sensor doit être remplacée, `0` sinon. |
+| **Batterie** | `battery_level` | `info / numeric` | Niveau de charge de la batterie / Power Pack de la serrure de `0` à `100` `%`. |
+| **Batterie faible** / **Batterie en charge** | `battery_critical` / `battery_charging` | `info / binary` | `1` en cas de seuil critique de piles, et `1` lorsque le Power Pack USB-C est en cours de recharge. |
+| **Dernier déclencheur** / **Code dernier déclencheur** | `last_trigger_label` / `last_trigger` | `info / string` & `info / numeric` | Origine de la dernière manoeuvre : *Système / Jeedom / Bluetooth* (`0`), *Manuel (Clé / Molette)* (`1`), *Bouton (Serrure ou Touche ← Keypad)* (`2`), *Auto-Lock* (`4`), *Télécommande Nuki Fob* (`171`), *Keypad (Code PIN / Empreinte)* (`172`). |
+| **Batterie Keypad faible** | `keypad_battery_critical` | `info / binary` | `1` si la pile du boîtier Nuki Keypad associé est faible, `0` sinon. |
+| **Dernier utilisateur Keypad** | `last_keypad_user` | `info / string` | Prénom de l'utilisateur ayant ouvert via le Keypad physique (en MQTT) ou via le pavé PIN virtuel Jeedom (ex. `Aurélien`, `Enfants`, `Touche Verrouillage (←)`). |
+| **Dernier CodeId Keypad** / **Dernier AuthId Keypad** | `last_keypad_code_id` / `last_keypad_auth_id` | `info / numeric` | Identifiants numériques internes du code ou de l'empreinte utilisés lors du dernier accès MQTT. |
+| **Dernière action Keypad** / **Date dernier accès Keypad** | `last_keypad_action` / `last_keypad_ts` | `info / string` | Action réalisée via le Keypad (*Déverrouillage*, *Verrouillage*, *Lock 'n' Go*...) et son horodatage `AAAA-MM-JJ HH:MM:SS`. |
+| **Compteur accès Keypad** / **Tentatives code erronées** | `keypad_access_count` / `keypad_failed_attempts` | `info / numeric` | Compteur cumulé d'accès valides et nombre consécutif d'échecs sur le pavé PIN virtuel. |
+| **Alerte intrusion Keypad** | `keypad_tamper_alert` | `info / binary` | Passe à `1` après N tentatives de code PIN erronées (3 par défaut) sur le pavé PIN Jeedom. |
+| **Journal accès Keypad (JSON)** | `keypad_history_json` | `info / string` | Tableau JSON des 15 derniers passages horodatés. |
+| **Verrouiller** | `lock` | `action / other` | Verrouille le cylindre (`lockAction = 2`). |
+| **Déverrouiller** | `unlock` | `action / other` | Déverrouille le cylindre sans tirer le demi-tour (`lockAction = 1`). |
+| **Ouvrir la porte (Pêne)** | `unlatch` | `action / other` | Déverrouille et tire le demi-tour / la gâche pendant quelques secondes (`lockAction = 3`). |
+| **Lock 'n' Go** | `lock_n_go` | `action / other` | Déverrouille puis reverrouille automatiquement après le délai configuré ou la fermeture de la porte (`lockAction = 4`). |
+| **Lock 'n' Go + Pêne** | `lock_n_go_unlatch` | `action / other` | Ouvre le pêne puis reverrouille automatiquement après sortie (`lockAction = 5`). |
+| **Verrouillage total (720°)** | `full_lock` | `action / other` | Force un verrouillage complet double tour `720°` (`lockAction = 101`, créé avec `Visible = 0`). |
+| **Basculer Verrouiller / Déverrouiller** | `toggle` | `action / other` | Déverrouille si la serrure est verrouillée (`state == 1`), verrouille dans le cas contraire. |
+| **Saisir code PIN Keypad** | `keypad_enter_pin` | `action / message` | Vérifie un code PIN local SHA-256 passé dans `#message#` et exécute l'action indiquée dans `#title#` (`unlock` par défaut, ou `lock`, `unlatch`, `lock_n_go`). |
+| **Réinitialiser alerte Keypad** | `reset_keypad_alert` | `action / other` | Remet à `0` le compteur `keypad_failed_attempts` et l'alerte `keypad_tamper_alert`. |
+| **Rafraîchir** | `refresh` | `action / other` | Interroge l'état de la serrure. |
+
+### 4.3. Interphone Connecté Nuki Opener (`opener`)
+
+En plus des commandes communes d'état, de batterie et de suivi Keypad ci-dessus, un équipement **Nuki Opener** dispose des commandes dédiées à la gestion d'interphone d'immeuble / portillon :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Mode Opener** / **Code mode Opener** | `mode_label` / `mode` | `info / string` & `info / numeric` | Mode actif de l'Opener : *Mode Porte (Normal)* (`2`), *Mode Continu* (`3`) ou *Ring to Open (RTO)*. |
+| **Ring to Open (RTO) actif** | `rto_active` | `info / binary` | `1` lorsque l'ouverture automatique sur prochain coup de sonnette (*Ring to Open*) est armée, `0` sinon. |
+| **Mode Continu actif** | `cm_active` | `info / binary` | `1` lorsque le *Mode Continu* (ouverture automatique permanente sur sonnerie, ex. cabinet / journée) est actif, `0` sinon. |
+| **Sonnerie interphone détectée** | `ring_action_state` | `info / binary` | Passe à `1` dès que quelqu'un sonne à l'interphone de l'immeuble, `0` sinon. |
+| **Dernière sonnerie interphone** | `ring_action_ts` | `info / string` | Horodatage de la dernière sonnerie d'interphone détectée. |
+| **Ouvrir la gâche électrique** | `unlatch` | `action / other` | Déclenche immédiatement l'ouverture de la gâche électrique de l'immeuble (`lockAction = 3`). |
+| **Activer Ring to Open (RTO)** / **Désactiver Ring to Open (RTO)** | `activate_rto` / `deactivate_rto` | `action / other` | Arme (`lockAction = 1`) ou annule (`lockAction = 2`) l'ouverture automatique au prochain coup de sonnette (idéal à l'approche du domicile). |
+| **Activer Mode Continu** / **Désactiver Mode Continu** | `activate_cm` / `deactivate_cm` | `action / other` | Active (`lockAction = 4`) ou coupe (`lockAction = 5`) le Mode Continu sur plages horaires via scénario. |
+| **Rafraîchir** | `refresh` | `action / other` | Rafraîchit l'état de l'Opener. |
+
+### 4.4. Clavier Dédié Nuki Keypad 1.0 & 2.0 Fingerprint (`keypad`)
+
+Lorsqu'un équipement **Nuki Keypad** dédié est rattaché à une serrure, il centralise l'identification nominative des accès (codes à 6 chiffres, empreintes digitales Keypad 2.0 et pavé PIN virtuel) tout en permettant de piloter directement la serrure parente :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **En ligne** | `online` | `info / binary` | `1` si la serrure associée au Keypad est en ligne, `0` sinon. |
+| **Batterie Keypad faible** / **État batterie Keypad** | `keypad_battery_critical` / `keypad_battery_status` | `info / binary` & `info / string` | `1` (*Batterie faible (à remplacer / recharger)*) en cas de piles faibles, `0` (*OK*) sinon. |
+| **État serrure associée** / **Code état serrure** | `parent_lock_state_label` / `parent_lock_state` | `info / string` & `info / numeric` | Miroir temps réel de l'état de verrouillage de la serrure parente. |
+| **État porte associée** | `parent_door_state_label` | `info / string` | Miroir temps réel du capteur d'ouverture de la porte parente (*Porte fermée*, *Porte ouverte*...). |
+| **Dernier utilisateur Keypad** | `last_keypad_user` | `info / string` | Prénom résolu du dernier utilisateur ayant badgé son empreinte ou composé son code (déclencheur idéal pour scénarios personnalisés par personne). |
+| **Dernier CodeId Keypad** / **Dernier AuthId Keypad** | `last_keypad_code_id` / `last_keypad_auth_id` | `info / numeric` | Identifiants numériques MQTT `CodeId` et `AuthId` du dernier passage. |
+| **Dernière action Keypad** | `last_keypad_action` | `info / string` | Libellé de l'action déclenchée (*Déverrouillage*, *Verrouillage*, *Ouverture du pêne (Unlatch)*...). |
+| **Date dernier accès Keypad** | `last_keypad_ts` | `info / string` | Horodatage `AAAA-MM-JJ HH:MM:SS` du dernier accès validé. |
+| **Compteur accès Keypad** | `keypad_access_count` | `info / numeric` | Nombre total d'accès validés sur ce clavier. |
+| **Tentatives code erronées** | `keypad_failed_attempts` | `info / numeric` | Nombre d'erreurs consécutives sur le pavé PIN virtuel. |
+| **Alerte intrusion Keypad** | `keypad_tamper_alert` | `info / binary` | `1` lorsque le seuil maximal de codes erronés est atteint, `0` sinon. |
+| **Journal accès Keypad (JSON)** | `keypad_history_json` | `info / string` | Historique JSON des 15 derniers passages. |
+| **Verrouiller** / **Déverrouiller** / **Ouvrir la porte (Pêne)** / **Lock 'n' Go** | `lock` / `unlock` / `unlatch` / `lock_n_go` | `action / other` | Pilote directement la serrure parente rattachée au clavier. |
+| **Saisir code PIN Keypad** | `keypad_enter_pin` | `action / message` | Soumet un code PIN dans `#message#` avec l'action cible optionnelle dans `#title#` (`unlock`, `lock`, `unlatch`, `lock_n_go`). |
+| **Réinitialiser alerte intrusion** | `reset_keypad_alert` | `action / other` | Acquitte l'alerte `keypad_tamper_alert` et remet le compteur d'échecs à `0`. |
+| **Rafraîchir** | `refresh` | `action / other` | Rafraîchit l'état depuis la serrure parente. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :
@@ -156,7 +253,7 @@ Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieuseme
 
 ---
 
-## 4. Confidentialité, Protection des Données & Mesures de Sécurité
+## 5. Confidentialité, Protection des Données & Mesures de Sécurité
 
 Conformément aux Conditions Générales d'Utilisation du Jeedom Market :
 - **Fonctionnement 100 % Local (Zéro Cloud)** : Toutes les communications s'effectuent exclusivement sur votre réseau local (entre Jeedom et votre Nuki Bridge en HTTP signé `SHA-256`, et/ou entre Jeedom et votre broker MQTT local pour les Smart Lock 3.0/4.0 Pro & Ultra). Aucune donnée d'état ni aucun code d'accès n'est transmis à un serveur externe.
@@ -166,7 +263,7 @@ Conformément aux Conditions Générales d'Utilisation du Jeedom Market :
 
 ---
 
-## 5. Licence & Mentions Légales
+## 6. Licence & Mentions Légales
 
 - **Auteur** : Aurélien Léovant (`alt-erre`)
 - **Licence** : Propriétaire - Tous droits réservés (réinstallations illimitées sur les propres équipements de l'acheteur conformément aux CGU du Jeedom Market).

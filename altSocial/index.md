@@ -73,35 +73,68 @@ Ouvrez **Plugins -> Communication -> Alt Réseaux Sociaux, Lives & Créateurs**,
 
 ---
 
-## 3. Commandes Disponibles par Équipement
+## 3. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
 
-| Commande (`logicalId`) | Type | Description |
-| :--- | :---: | :--- |
-| `refresh` | `action / other` | Synchronise immédiatement l'équipement |
-| `followers_count` | `info / numeric` | Nombre d'abonnés / followers / membres Discord (historisé par défaut sur les cibles et plateformes) |
-| `subscriptions_count` | `info / numeric` | Nombre total d'abonnements / serveurs suivis |
-| `online_count` | `info / numeric` | Spectateurs cumulés en Live ou membres Discord actuellement en ligne |
-| `media_count` / `views_count` | `info / numeric` | Nombre total de publications/vidéos et vues cumulées (modes `platform` et `target`) |
-| `is_live` | `info / binary` | `1` si au moins un Live est en cours, `0` sinon (**idéal en déclencheur de scénario**) |
-| `live_count` | `info / numeric` | Nombre de chaînes ou salons actuellement en direct |
-| `live_summary` | `info / string` | Résumé lisible des Lives actifs (auteur, plateforme et spectateurs) |
-| `last_live_author` / `last_live_title` / `last_live_category` / `last_live_url` | `info / string` | Détails complets et lien direct du principal Live en cours |
-| `posts_count_24h` | `info / numeric` | Nombre de nouveaux posts / vidéos / annonces publiés sur les dernières 24 heures |
-| `last_post_id` | `info / string` | Identifiant unique de la dernière publication (**déclencheur exact de scénario sans doublon**) |
-| `last_post_author` / `last_post_title` / `last_post_platform` / `last_post_url` / `last_post_date` | `info / string` | Métadonnées et lien direct de la dernière publication détectée |
-| `filter_platform` / `active_filter` | `action / select` & `info` | Filtre de plateforme actif sur un équipement `Hub Global` |
-| `profile_name` | `info / string` | Nom du profil social actif associé à l'équipement |
-| `jeedom_user_id` / `jeedom_user_login` | `info / numeric` & `string` | Identifiant et login du compte utilisateur Jeedom rattaché au profil ou à l'équipement |
-| `tts_summary` | `info / string` | Résumé vocal naturel prêt à diffuser en TTS |
-| `last_sync` | `info / string` | Horodatage de la dernière synchronisation réussie |
+Dans vos scénarios Jeedom, appelez chaque commande par son **nom français exact** via `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** : utilisables en **déclencheurs** sans doublon (ex. `#[Bureau][Twitch - ZeratoR][En Live]# == 1` pour le début d'un stream ou `#[Salon][Hub Réseaux Sociaux][ID dernier post]#` pour toute nouvelle vidéo/publication/annonce) et dans vos conditions **`SI`**.
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** (`Rafraîchir` sans option, ou `Filtrer plateforme` en sélectionnant la valeur `#select#` dans la liste déroulante du scénario).
+
+Le plugin propose **3 types d'équipements complémentaires (`eqRole`)** partageant un socle commun de 23 commandes et ajoutant des commandes spécialisées selon le rôle :
+1. **Type 1 - Hub Global Multi-Réseaux (`eqRole = hub`)** : agrège en un seul point toutes les plateformes activées du profil (*Twitch*, *YouTube*, *Instagram*, *Discord*) et ajoute les commandes de **filtrage dynamique de plateforme** (`Filtre plateforme actif`, `Filtrer plateforme`).
+2. **Type 2 - Espace Plateforme (`eqRole = platform` : Twitch / YouTube / Instagram / Discord)** : centralise votre compte personnel et toute votre liste d'abonnements sur un réseau donné (*Mon Espace Twitch*, *Mon Espace YouTube*, etc.), **historise par défaut** `Abonnés / Membres` et ajoute les compteurs globaux **`Publications / Vidéos`** et **`Vues totales`**.
+3. **Type 3 - Cible Unitaire : Chaîne, Créateur ou Serveur Discord (`eqRole = target`)** : suit individuellement un streamer, un créateur YouTube/Instagram ou un serveur Discord précis, **historise par défaut** sa courbe `Abonnés / Membres`, expose **`Publications / Vidéos`** et **`Vues totales`**, et fournit des déclencheurs unitaires ultra-précis (`En Live`, `ID dernier post`).
+
+### 3.1. Commandes Communes aux 3 Types d'Équipements (`Hub Global`, `Espace Plateforme` & `Cible Unitaire`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Rafraîchir** | `refresh` | `action / other` | Synchronise immédiatement l'équipement (ou sollicite le démon WebSocket temps réel s'il est actif). |
+| **Abonnés / Membres** | `followers_count` | `info / numeric` | Nombre d'abonnés/followers ou de membres du serveur Discord (cumulé sur un `Hub`, historisé par défaut sur `Espace Plateforme` et `Cible Unitaire`). |
+| **Abonnements suivis** | `subscriptions_count` | `info / numeric` | Nombre total de chaînes, créateurs ou serveurs Discord suivis par l'équipement. |
+| **Spectateurs / En ligne** | `online_count` | `info / numeric` | Nombre de spectateurs simultané en Live (Twitch / YouTube) ou nombre de membres actuellement en ligne sur un serveur Discord. |
+| **En Live** | `is_live` | `info / binary` | `1` dès qu'au moins un Live / événement Stage est en direct, `0` sinon (**déclencheur principal de début et fin de Live**). |
+| **Nombre de Lives en cours** | `live_count` | `info / numeric` | Nombre de chaînes suivies ou de salons actuellement en direct (`0` ou `1` sur une `Cible Unitaire`, `0..N` sur un `Hub` ou `Espace Plateforme`). |
+| **Résumé des Lives** | `live_summary` | `info / string` | Synthèse lisible des Lives actifs (auteur, plateforme et nombre de spectateurs) ou `Aucun live en cours`. |
+| **Dernière chaîne en Live** | `last_live_author` | `info / string` | Nom du créateur / chaîne du principal Live en cours (vide si aucun Live actif). |
+| **Titre du Live** | `last_live_title` | `info / string` | Titre du stream ou de l'événement en direct en cours. |
+| **Catégorie / Jeu du Live** | `last_live_category` | `info / string` | Jeu, catégorie ou salon vocal du Live en cours (ex. `Just Chatting`, `League of Legends`, `Stage`). |
+| **URL du Live** | `last_live_url` | `info / string` | Lien HTTPS direct vers le stream ou le serveur en direct (idéal à insérer dans une notification mobile ou pour ouvrir le flux sur TV). |
+| **Nouveaux posts (24h)** | `posts_count_24h` | `info / numeric` | Nombre de nouvelles vidéos, publications, Reels ou annonces publiés au cours des dernières 24 heures. |
+| **ID dernier post** | `last_post_id` | `info / string` | Identifiant unique de la toute dernière publication détectée (**déclencheur exact de scénario sans doublon** à chaque nouvelle sortie). |
+| **Auteur dernier post** | `last_post_author` | `info / string` | Nom du créateur ou du serveur ayant publié le dernier contenu. |
+| **Titre dernier post** | `last_post_title` | `info / string` | Titre de la dernière vidéo YouTube, légende Instagram ou aperçu de la dernière annonce Discord. |
+| **Plateforme dernier post** | `last_post_platform` | `info / string` | Réseau d'origine de la dernière publication (`twitch`, `youtube`, `instagram`, `discord`). |
+| **URL dernier post** | `last_post_url` | `info / string` | Lien HTTPS direct vers la dernière vidéo, publication ou annonce. |
+| **Date dernier post** | `last_post_date` | `info / string` | Date/heure de publication du dernier contenu détecté. |
+| **Résumé vocal TTS** | `tts_summary` | `info / string` | Phrase vocale naturelle prête à diffuser en TTS résumant les directs en cours, les spectateurs et la dernière publication. |
+| **Profil social** | `profile_name` | `info / string` | Nom du profil social rattaché à l'équipement (ex. `Profil Principal`, `Aurélien`, `Léa`). |
+| **ID Utilisateur Jeedom** | `jeedom_user_id` | `info / numeric` | Identifiant numérique du compte utilisateur Jeedom lié au profil ou à l'équipement (`0` si non rattaché). |
+| **Utilisateur Jeedom** | `jeedom_user_login` | `info / string` | Login du compte utilisateur Jeedom rattaché (pratique pour router dynamiquement les notifications au bon membre du foyer). |
+| **Dernière synchronisation** | `last_sync` | `info / string` | Horodatage court de la dernière synchronisation réussie (`JJ/MM HH:MM`). |
+
+### 3.2. Commandes Exclusives au Type 1 - Hub Global Multi-Réseaux (`eqRole = hub`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Filtre plateforme actif** | `active_filter` | `info / string` | Filtre de réseau social actuellement appliqué au widget Hub Global et à sa vue Kiosk TV (`all`, `twitch`, `youtube`, `instagram`, `discord`). |
+| **Filtrer plateforme** | `filter_platform` | `action / select` | Change dynamiquement la plateforme affichée sur le Hub Global via l'option **`#select#`** : `all` (*Tous*), `twitch` (*Twitch*), `youtube` (*YouTube*), `instagram` (*Instagram*) ou `discord` (*Discord*). |
+
+### 3.3. Commandes Spécifiques aux Types 2 & 3 - Espace Plateforme (`platform`) & Cible Unitaire (`target`)
+
+Ces deux compteurs de statistiques de chaîne/compte sont créés uniquement sur les équipements **Espace Plateforme** et **Cible Unitaire** (et absents du Hub Global multi-réseaux) :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Publications / Vidéos** | `media_count` | `info / numeric` | Nombre total de vidéos publiées (chaîne YouTube / VOD) ou de publications (compte Instagram) de la cible ou de votre espace personnel. |
+| **Vues totales** | `views_count` | `info / numeric` | Nombre cumulé de vues totales enregistrées sur la chaîne suivie ou sur votre propre chaîne (YouTube / Twitch). |
 
 ### Exemples de Scénarios Domotiques
-- **Alerte Lumineuse & TV au démarrage d'un Live** :
+- **Alerte Lumineuse & Audio au démarrage d'un Live (`Cible Unitaire`)** :
   - *Déclencheur* : `#[Bureau][Twitch - ZeratoR][En Live]# == 1`
   - *Actions* : passer les barres `altHue` en violet pendant 10 secondes et diffuser `#[Bureau][Twitch - ZeratoR][Résumé vocal TTS]#` sur `altAirCast` / `altSonos`.
-- **Notification sur nouvelle vidéo ou annonce Discord** :
+- **Notification multi-réseaux sans doublon sur nouvelle vidéo ou annonce (`Hub Global`)** :
   - *Déclencheur* : `#[Salon][Hub Réseaux Sociaux][ID dernier post]#`
-  - *Action* : envoyer une notification Jeedom contenant `Nouveau post sur #[Salon][Hub Réseaux Sociaux][Plateforme dernier post]# par #[Salon][Hub Réseaux Sociaux][Auteur dernier post]# : #[Salon][Hub Réseaux Sociaux][Titre dernier post]# (#[Salon][Hub Réseaux Sociaux][URL dernier post]#)`.
+  - *Action* : envoyer une notification contenant `Nouveau contenu sur #[Salon][Hub Réseaux Sociaux][Plateforme dernier post]# par #[Salon][Hub Réseaux Sociaux][Auteur dernier post]# : #[Salon][Hub Réseaux Sociaux][Titre dernier post]# (#[Salon][Hub Réseaux Sociaux][URL dernier post]#)`.
 
 ---
 

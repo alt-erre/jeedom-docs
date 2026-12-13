@@ -86,6 +86,94 @@ Pour qu'`altSystemGuard` ne génère lui-même aucune usure sur la mémoire flas
 
 ---
 
+## 4. Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Toutes les commandes créées par le plugin sont utilisables directement dans les scénarios Jeedom sous la forme `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`binary`, `numeric`, `string`) : utilisables comme **déclencheurs** (ex. `#[Système][Santé Box, eMMC & Top Plugins][Température SoC]# > 75` ou `#[Système][Plugin Sonos][Démon actif]# == 0`) et dans les conditions **`SI` / `TANT QUE`**.
+- **Commandes `action`** (`action / other`) : utilisables dans les blocs **`ACTION`** pour lancer un audit immédiat ou déclencher une **auto-remédiation sans intervention humaine** (relance d'un démon tombé, coupure d'un log oublié en `DEBUG`, purge d'un journal saturé).
+
+Le plugin propose **deux types d'équipements complémentaires** distingués par leur rôle (`device_role`) :
+
+### 1. Équipement « Hub Box & Top Plugins » (`device_role = hub`)
+
+Équipement maître unique (`logicalId` = `systemguard_hub_main`, nommé par défaut *Santé Box, eMMC & Top Plugins*) auto-créé à l'installation. Il regroupe **35 commandes** (`32 info` + `3 action`) couvrant la santé globale de la box, l'usure matérielle eMMC JEDEC, la RAM, le CPU, MariaDB/Apache et les podiums N°1 consommateurs. *Pour préserver MariaDB et la flash eMMC, seules les 3 jauges structurantes (`emmc_write_today_mb`, `ram_used_pct`, `cpu_usage_pct`) sont historisées par défaut.*
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Score de santé Box** | `health_score` | `info / numeric` | Note globale de santé de la box Jeedom sur `/100` (`0` à `100`). |
+| **Statut de santé** | `health_status` | `info / string` | Diagnostic synthétique global (ex. `Optimal`, `Attention`, `Critique`). |
+| **Anomalies actives** | `alerts_count` | `info / numeric` | Nombre total d'anomalies actives détectées sur la box et les plugins (logs `DEBUG`, textes historisés, surchauffe, saturation). |
+| **Alerte active** | `alert_active` | `info / binary` | `1` dès qu'au moins une anomalie est active (`alerts_count > 0`), `0` lorsque tout est nominal (`ALARM_STATE`). |
+| **Écriture eMMC Jour (Box)** | `emmc_write_today_mb` | `info / numeric` | Volume total écrit sur le stockage flash/disque depuis minuit en `Mo` (historisé par défaut). |
+| **Lecture eMMC Jour (Box)** | `emmc_read_today_mb` | `info / numeric` | Volume total lu sur le stockage flash/disque depuis minuit en `Mo`. |
+| **Débit écriture eMMC** | `emmc_write_rate_kbps` | `info / numeric` | Débit instantané d'écriture disque/flash en `Ko/s`. |
+| **Usure matérielle eMMC JEDEC** | `emmc_wear_pct` | `info / numeric` | Taux d'usure matériel JEDEC 5.0/5.1 de la puce eMMC en `%` (sur Jeedom Luna, Atlas, Smart). |
+| **État matériel eMMC** | `emmc_wear_label` | `info / string` | État de santé JEDEC `pre_eol_info` du support de stockage (ex. `Sain`, `Avertissement`, `Critique`). |
+| **Disque eMMC occupé** | `disk_used_pct` | `info / numeric` | Pourcentage d'occupation de la partition racine `/` en `%`. |
+| **Disque eMMC libre** | `disk_free_gb` | `info / numeric` | Espace disque libre restant sur la partition racine en `Go`. |
+| **RAM Box occupée** | `ram_used_pct` | `info / numeric` | Taux d'occupation réel de la mémoire vive de la box en `%` (historisé par défaut). |
+| **RAM Box utilisée** | `ram_used_mb` | `info / numeric` | Mémoire vive actuellement utilisée sur la box en `Mo`. |
+| **RAM Box disponible** | `ram_available_mb` | `info / numeric` | Mémoire vive immédiatement disponible (`MemAvailable`) en `Mo`. |
+| **Swap occupé** | `swap_used_pct` | `info / numeric` | Taux d'utilisation de la partition ou du fichier d'échange Swap en `%`. |
+| **Cache RAM /tmp/jeedom** | `tmpfs_jeedom_mb` | `info / numeric` | Volume occupé en RAM `tmpfs` par l'ensemble des dossiers `/tmp/jeedom/*` en `Mo`. |
+| **Charge CPU Box** | `cpu_usage_pct` | `info / numeric` | Taux global d'utilisation processeur de la box en `%` (historisé par défaut). |
+| **Load Average 1 min** | `cpu_load_1m` | `info / numeric` | Charge système Linux moyenne sur 1 minute (`loadavg`). |
+| **Attente I/O Disque (iowait)** | `cpu_iowait_pct` | `info / numeric` | Pourcentage de temps CPU passé à attendre les entrées/sorties disque en `%` (indicateur clé de ralentissement eMMC/SD). |
+| **Température SoC** | `soc_temp_c` | `info / numeric` | Température interne du processeur / SoC de la box en `°C`. |
+| **Uptime Box** | `uptime_days` | `info / numeric` | Durée de fonctionnement continu de la box Linux en jours (`j`). |
+| **RAM MariaDB** | `mariadb_ram_mb` | `info / numeric` | Empreinte mémoire vive réelle du serveur SQL MariaDB en `Mo`. |
+| **Taille Base SQL MariaDB** | `mariadb_db_size_mb` | `info / numeric` | Poids total sur disque de la base de données Jeedom MariaDB en `Mo`. |
+| **RAM Apache / PHP** | `apache_ram_mb` | `info / numeric` | Empreinte mémoire cumulée des workers Web Apache / PHP en `Mo`. |
+| **Plugins actifs** | `plugins_active_count` | `info / numeric` | Nombre de plugins activés sur l'installation Jeedom. |
+| **Démons actifs** | `daemons_running_count` | `info / numeric` | Nombre de démons de plugins actuellement en cours d'exécution. |
+| **RAM totale des Démons Plugins** | `plugins_ram_total_mb` | `info / numeric` | Somme de la RAM réelle (`PSS`) consommée par tous les démons de plugins en `Mo`. |
+| **Écriture eMMC Jour des Plugins** | `plugins_emmc_write_today_mb` | `info / numeric` | Cumul journalier en `Mo` des écritures imputables aux plugins (I/O démons + logs + SQL `history`). |
+| **N°1 Écriture eMMC** | `top_emmc_plugin` | `info / string` | Identifiant/nom du plugin générant le plus d'écritures disque/flash sur 24h. |
+| **N°1 Consommation RAM** | `top_ram_plugin` | `info / string` | Identifiant/nom du plugin occupant le plus de mémoire vive `PSS`. |
+| **N°1 Charge CPU** | `top_cpu_plugin` | `info / string` | Identifiant/nom du plugin consommant le plus de temps processeur. |
+| **N°1 Occupation Disque** | `top_disk_plugin` | `info / string` | Identifiant/nom du plugin occupant le plus d'espace disque (`code + venv + data + logs`). |
+| **Rafraîchir l'audit** | `refresh` | `action / other` | Force immédiatement une collecte complète des métriques système, disque et SQL. |
+| **Corriger les anomalies (Logs DEBUG & Textes)** | `fix_all_anomalies` | `action / other` | Remédie automatiquement sur toute la box aux plugins laissés en log `DEBUG` et coupe l'historisation erronée des commandes `info / string`. |
+| **Remettre à zéro les compteurs 24h** | `reset_daily_counters` | `action / other` | Réinitialise manuellement les compteurs journaliers cumulés du démon `altSystemGuardd`. |
+
+---
+
+### 2. Équipement « Plugin Épinglé » (`device_role = plugin`)
+
+Équipement dédié à un plugin précis (`logicalId` = `plugin_<pluginId>`, créé en 1 clic via le bouton **`📌 Épingler`** dans le Cockpit ou le Widget Maître). Il expose **27 commandes** (`22 info` + `5 action`) permettant de surveiller finement un plugin critique et d'automatiser son *Watchdog* par scénario :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Score de santé Plugin** | `health_score` | `info / numeric` | Score de sobriété et de santé spécifique à ce plugin sur `/100`. |
+| **Anomalies actives** | `anomalies_count` | `info / numeric` | Nombre d'anomalies détectées sur ce plugin (`0` = aucun problème). |
+| **Démon actif** | `daemon_state_bin` | `info / binary` | **Déclencheur Watchdog** : `1` = démon du plugin opérationnel (`ok`), `0` = démon arrêté ou en erreur. |
+| **Processus actifs** | `processes_count` | `info / numeric` | Nombre de processus Linux actifs rattachés à ce plugin (démon + workers). |
+| **Empreinte RAM réelle (PSS)** | `ram_pss_mb` | `info / numeric` | Mémoire vive réelle (*Proportional Set Size*) consommée par le plugin en `Mo` (historisé par défaut, idéale pour détecter une fuite mémoire). |
+| **Pic RAM 24h (PSS)** | `peak_ram_pss_mb` | `info / numeric` | Valeur maximale de RAM `PSS` atteinte par ce plugin sur la journée en `Mo`. |
+| **Cache RAM /tmp/jeedom** | `tmpfs_ram_kb` | `info / numeric` | Volume occupé par ce plugin dans `/tmp/jeedom/<plugin>` en `Ko`. |
+| **Charge CPU** | `cpu_pct` | `info / numeric` | Charge processeur instantanée consommée par le plugin en `%` (historisé par défaut). |
+| **Temps CPU cumulé 24h** | `cpu_time_today_sec` | `info / numeric` | Temps processeur total consommé par ce plugin depuis minuit en secondes (`s`). |
+| **Écriture eMMC Totale 24h** | `emmc_write_today_mb` | `info / numeric` | Total des écritures flash/disque générées par ce plugin sur 24h en `Mo` (historisé par défaut). |
+| **Écriture Disque Démon 24h** | `io_write_daemon_today_mb` | `info / numeric` | Écritures disque directes (`/proc/<pid>/io`) des processus du démon sur 24h en `Mo`. |
+| **Lecture Disque Démon 24h** | `io_read_daemon_today_mb` | `info / numeric` | Lectures disque directes des processus du démon sur 24h en `Mo`. |
+| **Écriture Logs 24h** | `log_write_today_mb` | `info / numeric` | Volume écrit dans `/var/www/html/log/<plugin>*` depuis minuit en `Mo`. |
+| **Écriture SQL Historique 24h** | `sql_write_est_today_mb` | `info / numeric` | Volume estimé d'écritures SQL MariaDB généré par les commandes historisées de ce plugin sur 24h en `Mo`. |
+| **Points d'historique SQL 24h** | `sql_history_rows_24h` | `info / numeric` | Nombre de lignes insérées dans `history` / `historyArch` par ce plugin en 24h (`pts`). |
+| **Callbacks HTTP Apache 24h** | `http_callbacks_today` | `info / numeric` | Nombre de requêtes HTTP `jee<Plugin>.php` émises vers Apache depuis minuit (`req`). |
+| **Callbacks HTTP / min** | `http_callbacks_rpm` | `info / numeric` | Cadence courante de callbacks HTTP du démon vers Apache en `req/m`. |
+| **Espace disque occupé (Total)** | `disk_total_mb` | `info / numeric` | Espace disque total occupé par le plugin (`code + dépendances + data + logs`) en `Mo`. |
+| **Poids dépendances (venv/node)** | `venv_size_mb` | `info / numeric` | Espace disque occupé par `resources/venv` ou `node_modules` en `Mo`. |
+| **Poids des fichiers de log** | `log_size_mb` | `info / numeric` | Taille actuelle cumulée des journaux du plugin dans `/var/www/html/log/` en `Mo`. |
+| **Niveau de log actuel** | `log_level` | `info / string` | Niveau de verbosité actif du plugin (ex. `DEFAUT`, `INFO`, `WARNING`, `ERROR`, `DEBUG`). |
+| **Commandes texte historisées** | `cmds_string_historized` | `info / numeric` | Nombre de commandes `info / string` historisées par erreur sur les équipements de ce plugin. |
+| **Rafraîchir** | `refresh` | `action / other` | Actualise immédiatement l'audit des métriques du plugin. |
+| **Repasser le log en Défaut** | `fix_log_default` | `action / other` | Bascule automatiquement le niveau de log de ce plugin sur `Défaut` (utile en scénario de fin de soirée si un mode `DEBUG` a été oublié). |
+| **Vider les logs du plugin** | `clear_log` | `action / other` | Purge proprement les fichiers de journaux du plugin via `log::clear()` lorsque `log_size_mb` dépasse un seuil. |
+| **Couper l'historisation texte** | `fix_string_historized` | `action / other` | Désactive l'historisation sur les commandes `info / string` non ignorées de ce plugin. |
+| **Relancer le démon du plugin** | `restart_daemon` | `action / other` | Redémarre proprement le démon du plugin cible via `$plugin->deamon_start()` (idéal en scénario Watchdog ou en cas de fuite RAM). |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :
@@ -111,7 +199,7 @@ Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieuseme
 
 ---
 
-## 4. Confidentialité, Protection des Données & Mesures de Sécurité
+## 5. Confidentialité, Protection des Données & Mesures de Sécurité
 
 * **Traitement 100 % Local (Zéro Cloud)** : Toutes les mesures système (`/proc`, `/sys`, tailles de dossiers et statistiques SQL) sont collectées et traitées localement sur votre box Jeedom. Aucune donnée télémétrique n'est transmise vers Internet.
 * **Protection absolue de la clé API interne (`Art. 4.3 CGU`)** : La clé API interne Jeedom n'est jamais passée en argument de ligne de commande (`ps aux`). Elle est encapsulée dans le fichier temporaire `/tmp/jeedom/altSystemGuard/daemon_config.json` verrouillé avec les permissions POSIX `0600` et supprimé dès l'arrêt du démon.
@@ -121,7 +209,7 @@ Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieuseme
 
 ---
 
-## 5. Licence & Droits d'Auteur
+## 6. Licence & Droits d'Auteur
 
 * **Licence :** Propriétaire - Tous droits réservés (`Copyright (c) 2026 Aurélien Léovant (alt-erre)`).
 * L'acquisition du plugin sur le Market Jeedom confère un droit d'utilisation personnel avec **réinstallations illimitées** sur les propres équipements de l'acheteur conformément aux CGU du Jeedom Market.

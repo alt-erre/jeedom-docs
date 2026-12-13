@@ -110,6 +110,91 @@ Conçu dans la même philosophie que le plugin `altDenon`, il offre le choix ent
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans vos scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** : utilisables comme **déclencheurs** d'un scénario ou dans les conditions **`SI`** (ex. `#[Salon][Cambridge Evo 150][Etat]# == 1 && #[Salon][Cambridge Evo 150][Signal audio détecté]# == 0`).
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** avec leur paramètre `#slider#` pour les commandes à curseur (volume, plafond dynamique, balance, recherche temporelle `seek`, rappel de preset par numéro).
+- **Bridage acoustique par mode (Jour / Nuit)** : appelez `#[Objet][Équipement][Volume maximum niveau]#` (`volume_max_set`, masquée par défaut) dans vos scénarios de passage en mode *Nuit* (ex. `#slider# = 35`) et *Jour* (`#slider# = 100`). Si le volume courant de l'amplificateur dépasse ce seuil (ou est monté manuellement via la molette concentrique, la télécommande IR ou Spotify/TIDAL Connect), il est automatiquement ramené au plafond actif.
+
+### 1. Commandes Communes : Tous Lecteurs Réseau & Amplificateurs StreamMagic (*Evo 150/75/One, CXN/CXNv2/CXN100, MXN10, AXN10, EXN100, Edge NQ, 851N*)
+
+#### Alimentation, Gestion d'Énergie (Veille / APD), Écran Façade & Firmware
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Etat** | `power_state` | `info / binary` | `1` lorsque l'appareil est allumé, `0` lorsqu'il est en veille réseau ou veille éco. |
+| **On** | `on` | `action / other` | Allume l'appareil (nécessite la *Veille Réseau / Network Standby* activée). |
+| **Off** | `off` | `action / other` | Met l'appareil en veille réseau (`NETWORK`), prêt à être rallumé par Jeedom. |
+| **Basculer Alimentation** | `power_toggle` | `action / other` | Alterne entre l'état allumé et la mise en veille (masquée par défaut). |
+| **Rafraîchir** | `refresh` | `action / other` | Interroge immédiatement l'API locale `/smoip/...` pour rafraîchir toutes les commandes. |
+| **Mode de veille** | `power_mode` | `info / string` | Mode de veille configuré sur l'appareil (`NETWORK` ou `ECO`). |
+| **Veille Réseau (Network)** | `power_mode_network` | `action / other` | Active le mode veille réseau permettant le réveil IP/WebSocket et StreamMagic. |
+| **Veille Éco (< 0.5W)** | `power_mode_eco` | `action / other` | Bascule en veille basse consommation `< 0.5 W` (attention : désactive l'allumage réseau tant que l'appareil est éteint). |
+| **Délai extinction auto (APD)** | `auto_power_down` | `info / numeric` | Délai d'extinction automatique en cas d'inactivité en `min` (`0` = désactivé, `15`, `30`, `60`). |
+| **Extinction auto Désactivée** / **15 min** / **30 min** / **60 min** | `apd_off` / `apd_15m` / `apd_30m` / `apd_60m` | `action / other` | Configure le délai *Auto Power Down (APD)* à `0`, `15`, `30` ou `60 minutes`. |
+| **Luminosité écran** | `display_brightness` | `info / string` | Intensité actuelle de l'écran couleur en façade (`bright`, `dim`, `off`). |
+| **Écran Lumineux** / **Écran Tamisé** / **Écran Éteint** | `display_bright` / `display_dim` / `display_off` | `action / other` | Règle directement l'écran en façade (idéal pour éteindre l'afficheur pendant une projection cinéma). |
+| **Basculer Luminosité Écran** | `display_cycle` | `action / other` | Fait défiler cycliquement l'intensité de l'écran (`bright` → `dim` → `off` → `bright`). |
+| **Version Firmware** | `firmware_version` | `info / string` | Version logicielle StreamMagic installée sur l'appareil. |
+| **Mise à jour firmware dispo** | `update_available` | `info / binary` | `1` lorsqu'une mise à jour firmware Cambridge Audio est disponible, `0` si l'appareil est à jour. |
+
+#### Volume (`%` et `dB`), Plafond Dynamique & Sourdine
+
+*(Sur les lecteurs réseau purs fonctionnant à niveau de sortie fixe vers un amplificateur externe, activez le **Mode Pré-ampli** pour débloquer le contrôle de volume numérique StreamMagic).*
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Volume** | `volume` | `info / numeric` | Niveau de volume courant en `%` (`0` à `100 %`). |
+| **Volume dB** | `volume_db` | `info / numeric` | Atténuation acoustique équivalente en `dB` lorsqu'elle est exposée par l'appareil. |
+| **Volume maximum** | `volume_max` | `info / numeric` | Plafond dynamique de volume actif en `%` (`0` à `100 %`, initialisé à `100`, masquée par défaut). |
+| **Volume niveau** | `volume_set` | `action / slider` | Règle le volume en `%` (`#slider#` de `0` à `100`, automatiquement plafonné à `volume_max`). |
+| **Volume maximum niveau** | `volume_max_set` | `action / slider` | Modifie le plafond dynamique (`#slider#` de `0` à `100`, masquée par défaut) et abaisse immédiatement le volume actif s'il dépasse ce seuil. |
+| **Volume +** / **Volume -** | `volume_up` / `volume_down` | `action / other` | Incrémente ou décrémente le volume par pas de `1 %` (compatible *Control Bus* ; `Volume +` est bloqué à `volume_max`). |
+| **Etat Muet** | `mute_state` | `info / binary` | `1` lorsque la sourdine est engagée, `0` lorsque le son est actif. |
+| **Muet** | `mute` | `action / other` | Bascule la sourdine (*Mute Toggle*). |
+| **Muet On** / **Muet Off** | `mute_on` / `mute_off` | `action / other` | Active ou désactive explicitement la sourdine (masquées par défaut, recommandées dans les scénarios). |
+
+#### Entrées (Sources Dynamiques), Presets StreamMagic, Transport & Métadonnées Hi-Res
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Entrée** / **ID Entrée** | `input` / `input_id` | `info / string` | Nom personnalisé de la source active (ex. `TV ARC`, `Qobuz`, `Phono (MM)`) et identifiant SMOIP brut (`ARC`, `QOBUZ`, `PHONO`...). |
+| **`<Nom de l'entrée>`** *(dynamique)* | `source_<ID>` | `action / other` | Une commande est créée automatiquement pour chaque entrée activée/renommée sur l'appareil (ex. `source_ARC`, `source_SPDIF_COAX`, `source_SPDIF_TOSLINK`, `source_SPDIF_TOSLINK2`, `source_USB_AUDIO`, `source_ANALOGUE1`, `source_ANALOGUE2`, `source_PHONO`, `source_BLUETOOTH`, `source_AIRPLAY`, `source_CAST`, `source_SPOTIFY`, `source_TIDAL`, `source_QOBUZ`, `source_IR`, `source_MEDIA_PLAYER`, `source_ROON`). |
+| **Rappeler Preset N°** | `preset_recall` | `action / slider` | Lance directement le Preset StreamMagic numéro `#slider#` (`1` à `99`, webradios, playlists ou favoris). |
+| **Preset `<N>` - `<Nom>`** *(dynamique)* | `preset_<N>` | `action / other` | Une commande dédiée est générée pour chaque preset enregistré dans l'appareil (`preset_1`, `preset_2`...). |
+| **Statut lecture** | `play_state` | `info / string` | État du lecteur réseau (`play`, `pause`, `stop`, `ready`, `connecting`, `no_signal`). |
+| **Titre** / **Artiste** / **Album** | `title` / `artist` / `album` | `info / string` | Métadonnées temps réel de la piste ou de l'émission diffusée. |
+| **Station radio** | `station` | `info / string` | Nom de la station lors de l'écoute d'une radio Internet. |
+| **Pochette** | `art_url` | `info / string` | URL de la jaquette d'album ou du logo de station haute résolution. |
+| **Format audio** | `audio_format` | `info / string` | Chaîne synthétique du flux audio (ex. `FLAC 96 kHz / 24 bit`). |
+| **Codec audio** / **Fréquence échantillonnage** / **Débit audio** | `codec` / `sample_rate` / `bitrate` | `info / string` / `numeric` (`Hz`) / `numeric` (`kbps`) | Détails techniques unitaires du flux numérique décodé. |
+| **Flux Lossless** | `lossless` | `info / binary` | `1` lorsque le flux lu est sans perte (`FLAC`, `ALAC`, `WAV`, `AIFF`, `PCM`, `DSD`), `0` sinon. |
+| **Signal audio détecté** | `signal` | `info / binary` | `1` lorsqu'un signal numérique actif est verrouillé sur l'entrée (`TV ARC`, `Optique`, `Coax`, `USB`), `0` en l'absence de signal. |
+| **Durée morceau** / **Position lecture** | `duration` / `position` | `info / numeric` | Durée totale et position courante de lecture en secondes (`s`). |
+| **Aller à la position** | `seek` | `action / slider` | Déplace la tête de lecture à la seconde `#slider#` (`0` à `7200 s`). |
+| **Etat Aléatoire** / **Etat Répéter** | `shuffle_state` / `repeat_state` | `info / string` | Mode aléatoire (`off` / `all`) et répétition (`off` / `all` / `one`). |
+| **Play / Pause** | `play_pause` | `action / other` | Bascule entre lecture et pause. |
+| **Lecture** / **Pause** / **Stop** | `play` / `pause` / `stop` | `action / other` | Commandes explicites de lecture, pause et arrêt. |
+| **Précédent** / **Suivant** | `previous` / `next` | `action / other` | Piste précédente ou suivante. |
+| **Aléatoire** / **Répéter** | `shuffle_toggle` / `repeat_toggle` | `action / other` | Bascule le mode aléatoire ou la répétition sur la file de lecture active. |
+
+### 2. Amplificateurs Intégrés, Borniers d'Enceintes & Mode Pré-ampli (*Evo 150 / Evo 75, Edge NQ, CXN100 / EXN100*)
+
+Ces commandes pilotent la commutation physique des borniers d'enceintes (gamme **Evo 150**), l'égalisation/balance interne, le **Mode Pré-ampli** des streamers et la liaison **Control Bus** :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Sortie audio** / **ID Sortie audio** | `audio_output` / `audio_output_id` | `info / string` | Libellé et identifiant technique SMOIP de la sortie active (ex. `Enceintes A` / `SPEAKER_A`, `Enceintes B` / `SPEAKER_B`, `Enceintes A+B` / `SPEAKER_A_B`, casque...). |
+| **`<Nom de la sortie>`** *(dynamique)* | `output_<ID>` | `action / other` | Commandes synchronisées depuis `/smoip/zone/audio/output` pour basculer physiquement les borniers (par défaut sur Evo 150 : **Enceintes A** `output_SPEAKER_A`, **Enceintes B** `output_SPEAKER_B`, **Enceintes A+B** `output_SPEAKER_A_B`). |
+| **Balance G/D** / **Réglage Balance G/D** | `balance` / `balance_set` | `info / numeric` / `action / slider` | Balance gauche/droite actuelle et réglage `#slider#` de `-15` (gauche) à `+15` (droite), `0` centré. |
+| **État Égaliseur** / **Égaliseur On** / **Égaliseur Off** | `eq_state` / `eq_on` / `eq_off` | `info / binary` / `action / other` | État (`0`/`1`) et activation/désactivation du traitement d'égalisation interne de la zone. |
+| **Mode Pré-ampli** / **Mode Pré-ampli On** / **Mode Pré-ampli Off** | `pre_amp_mode` / `pre_amp_on` / `pre_amp_off` | `info / binary` / `action / other` | État (`0`/`1`) et activation/coupure du contrôle de volume numérique pré-amplificateur sur les lecteurs réseau StreamMagic (`CXN`, `EXN100`, `851N`). |
+| **Control Bus** | `cbus` | `info / string` | Mode courant de la liaison RCA *Control Bus* (`amplifier`, `receiver`, `off`) pour piloter un amplificateur Cambridge CXA/EXA/Edge associé. |
+| **Control Bus Amplificateur** / **Récepteur** / **Désactivé** | `cbus_amplifier` / `cbus_receiver` / `cbus_off` | `action / other` | Configure le rôle *Control Bus* de l'appareil. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

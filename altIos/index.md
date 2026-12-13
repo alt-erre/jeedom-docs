@@ -107,6 +107,89 @@ Contrairement aux consoles de jeux, Apple chiffre son système interne *Screen T
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans les scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** s'utilisent en **déclencheurs** d'événements ou dans des conditions **`SI`** (ex. `#[Maison][iPad Léo][Temps restant aujourd'hui]# <= 10` ou `#[Maison][iPhone Emma][Alerte falsification SHA-256 / Contournement]# == 1`).
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** : sans argument pour `action / other`, avec une valeur numérique (`#slider#`) pour `action / slider`, ou via le champ **Message** (`#message#`, avec repli automatique sur `#title#`) pour `action / message`.
+
+### Équipement : Appareil Apple Enfant (`iPhone`, `iPad`, `iPad Air`, `iPad Pro`, `iPad mini` & `Mac`)
+
+Chaque appareil Apple supervisé expose l'ensemble des commandes suivantes, créées automatiquement par `postSave()` :
+
+#### 1. Commandes d'Information - Identité, Présence Réseau, Batterie & Statut
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Statut connexion** | `online` | `info / binary` | `1` si la synchronisation avec l'appareil / iCloud est opérationnelle, `0` sinon. |
+| **État matériel / Réseau** | `device_power_state` | `info / string` | État réseau et activité remontés (ex. `Actif`, détection Wi-Fi LAN `TCP 62078` ou Webhook Raccourcis). |
+| **Appareil actif** | `device_awake` | `info / binary` | `1` lorsque l'appareil est actif / déverrouillé sur le réseau ou en session d'application, `0` au repos. |
+| **Batterie** | `battery_level` | `info / numeric` | Niveau de batterie en `%` (`0` à `100`, type générique Jeedom `BATTERY`). |
+| **État de charge** | `battery_status` | `info / string` | État d'alimentation (ex. `En charge`, `Sur batterie`, `Batterie pleine`). |
+| **Présence / Localisation** | `location_label` | `info / string` | Libellé de présence ou zone détectée via LAN / iCloud (ex. `Domicile`, `En déplacement`). |
+| **Statut contrôle parental** | `status_label` | `info / string` | Libellé synthétique en français (ex. `Temps disponible`, `En cours : YouTube`, `Bientôt écoulé (10 min)`, `Temps écoulé (Verrouillage écran)`, `Heure du coucher`, `Appareil verrouillé (0 min)`, `Temps libre (Illimité)`). |
+| **Code statut** | `status_code` | `info / string` | Code technique stable idéal pour les tests `SI` en scénario : `idle`, `active`, `warning`, `limit_reached`, `bedtime`, `locked`, `unlimited` *(non visible par défaut sur la tuile)*. |
+| **Modèle d'appareil** | `device_model` | `info / string` | Modèle Apple détecté ou sélectionné (ex. `iPhone`, `iPad`, `iPad Air`, `iPad Pro`, `iPad mini`, `Mac`). |
+| **Famille d'appareil** | `device_family` | `info / string` | Famille matérielle : `iPhone`, `iPad` ou `Mac`. |
+| **Profil utilisateur** | `owner_name` | `info / string` | Prénom ou profil de l'enfant / membre de la famille Apple associé à l'équipement. |
+| **Version système** | `os_version` | `info / string` | Version d'iOS, iPadOS ou macOS remontée *(non visible par défaut)*. |
+| **Dernière synchronisation** | `last_sync` | `info / string` | Horodatage de la dernière remontée Webhook, LAN ou iCloud (`JJ/MM/AAAA HH:MM`). |
+
+#### 2. Commandes d'Information - Temps d'Écran, Quotas, Coucher & Intégrité `SHA-256`
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Temps d'écran aujourd'hui** | `time_played_today` | `info / numeric` | Durée cumulée d'utilisation du jour en `min` (`≥ 0`). |
+| **Temps d'écran aujourd'hui (formaté)** | `time_played_today_fmt` | `info / string` | Durée du jour formatée pour affichage ou notification (ex. `1h 30m` ou `45 min`). |
+| **Temps restant aujourd'hui** | `time_remaining_today` | `info / numeric` | Temps restant autorisé aujourd'hui en `min` (`0` si épuisé/verrouillé, `-1` en mode illimité). |
+| **Temps restant aujourd'hui (formaté)** | `time_remaining_today_fmt` | `info / string` | Temps restant lisible (ex. `25 min`, `0 min`, `Illimité`). |
+| **Limite quotidienne active** | `daily_limit` | `info / numeric` | Quota journalier de base en `min` (`0` si verrouillé, `-1` si illimité). |
+| **Limite quotidienne (formatée)** | `daily_limit_fmt` | `info / string` | Quota journalier formaté (ex. `2h 00m`, `0 min`, `Illimité`). |
+| **Temps bonus accordé aujourd'hui** | `extra_playing_time` | `info / numeric` | Cumul des minutes bonus accordées sur la journée en cours en `min`. |
+| **Verrouillage écran auto actif** | `suspend_software` | `info / binary` | `1` si le Raccourci iOS verrouille automatiquement l'écran (`Lock Screen`) en fin de quota, `0` en mode alerte seule. |
+| **Heure du coucher** | `bedtime_alarm` | `info / string` | Horaire de couvre-feu actif au format `HH:MM` (ex. `21:00`) ou `Désactivée`. |
+| **Heure du coucher (HHMM)** | `bedtime_alarm_num` | `info / numeric` | Horaire du coucher sous forme d'entier `HHMM` comparable à `#time#` dans Jeedom (ex. `2100`, ou `-1` si désactivée). |
+| **Alarme du coucher active** | `bedtime_enabled` | `info / binary` | `1` si un couvre-feu du soir est actif, `0` sinon. |
+| **Mode Maintenance Parent actif** | `parent_maintenance_active` | `info / binary` | `1` pendant la fenêtre temporaire de 5 minutes autorisant l'ouverture de l'application *Raccourcis* / *Fichiers*, `0` lorsque le Bouclier Anti-Sabotage est armé. |
+| **Alerte falsification SHA-256 / Contournement** | `tamper_detected` | `info / binary` | Passe à `1` si le sceau cryptographique `SHA-256` du paquet hors-ligne a été altéré ou en cas de tentative de contournement détectée (`0` si intègre). Idéal en déclencheur d'alerte parentale. |
+| **Code PIN parental** | `pin_code` | `info / string` | Code PIN parental enregistré sur le profil de l'équipement *(non visible par défaut)*. |
+
+#### 3. Commandes d'Information - Applications & Jeux Actifs
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Application / Jeu principal** | `current_app_name` | `info / string` | Nom de l'application ou du jeu actuellement ouvert / principal du jour (ex. `YouTube`, `Roblox`, `TikTok`, ou `Aucune application ouverte`). |
+| **Icône App Store (URL)** | `current_app_image` | `info / string` | URL de l'icône officielle haute résolution Apple App Store de l'application active *(non visible par défaut)*. |
+| **Catégorie application principale** | `current_app_category` | `info / string` | Catégorie App Store de l'application principale (ex. `Jeux`, `Divertissement`, `Réseaux sociaux`, `Applications`). |
+| **Temps sur l'application principale** | `current_app_time` | `info / numeric` | Temps passé aujourd'hui sur l'application principale en `min`. |
+| **Applications utilisées aujourd'hui** | `apps_today_count` | `info / numeric` | Nombre distinct d'applications ou jeux ouverts aujourd'hui. |
+| **Jours actifs ce mois-ci** | `monthly_play_days` | `info / numeric` | Nombre de jours d'activité comptabilisés sur le mois en cours. |
+| **Temps d'écran ce mois-ci** | `monthly_play_time` | `info / numeric` | Temps d'écran cumulé sur le mois en cours en `min`. |
+| **Catalogue des applications du jour (JSON)** | `apps_today_json` | `info / string` | Tableau JSON détaillant chaque application ouverte aujourd'hui (nom, catégorie, icône, durée) *(non visible par défaut)*. |
+| **Appareils de la famille Apple (JSON)** | `family_devices_json` | `info / string` | Tableau JSON des appareils Apple du compte familial (modèle, batterie, présence) *(non visible par défaut)*. |
+
+#### 4. Commandes d'Action - Quotas, Bonus, Verrouillage, Coucher, Find My & Bouclier Raccourcis
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Rafraîchir** | `refresh` | `action / other` | Force une synchronisation immédiate de l'état de l'appareil (profil local, LAN `TCP 62078` et iCloud). |
+| **Bonus +15 min** | `add_bonus_15` | `action / other` | Ajoute immédiatement `+15 min` de temps d'écran bonus pour la journée en cours. |
+| **Bonus +30 min** | `add_bonus_30` | `action / other` | Ajoute immédiatement `+30 min` de temps d'écran bonus pour la journée en cours. |
+| **Bonus +60 min** | `add_bonus_60` | `action / other` | Ajoute immédiatement `+60 min` de temps d'écran bonus pour la journée en cours. |
+| **Ajouter temps bonus (min)** | `add_bonus_custom` | `action / slider` | Paramètre `#slider#` de `5` à `180` (`min`) : ajoute une durée personnalisée de temps bonus sur la journée *(non visible par défaut)*. |
+| **Mode illimité aujourd'hui** | `unlock_unlimited_today` | `action / other` | Bascule l'appareil en temps libre illimité (`daily_limit = -1`) jusqu'à minuit (ex. week-end ou vacances). |
+| **Verrouiller aujourd'hui (0 min)** | `lock_device_today` | `action / other` | Coupe immédiatement l'accès aux applications/jeux pour la journée (`0 min`, verrouillage `Lock Screen` à chaque ouverture d'app hors applications scolaires autorisées). |
+| **Définir limite quotidienne (min)** | `set_daily_limit` | `action / slider` | Paramètre `#slider#` de `0` à `360` (`min`) : fixe le quota journalier de référence (ex. `60` en semaine, `120` le mercredi). |
+| **Activer verrouillage écran auto (Fin de temps)** | `suspend_software_on` | `action / other` | Active le renvoi automatique sur l'écran verrouillé iOS/iPadOS (`Lock Screen`) dès que le quota est épuisé ou au coucher. |
+| **Désactiver verrouillage écran auto (Alerte seule)** | `suspend_software_off` | `action / other` | Désactive le verrouillage forcé de l'écran en fin de temps (conserve uniquement l'alerte/notification). |
+| **Définir heure du coucher (HH:MM)** | `set_bedtime` | `action / message` | Paramètre `#message#` (ou `#title#`) au format `HH:MM` (ex. `21:00`, défaut `21:00`) : active et règle le couvre-feu nocturne. |
+| **Désactiver heure du coucher** | `disable_bedtime` | `action / other` | Désactive l'alarme et le blocage d'heure du coucher (`bedtime_enabled = 0`). |
+| **Faire sonner l'appareil (iCloud Find My)** | `play_sound` | `action / other` | Déclenche à distance la sonnerie officielle *Localiser (iCloud Find My)* sur l'iPhone/iPad/Mac, même en mode Silencieux / Vibreur. |
+| **Déverrouiller Maintenance Parent (5 min - App Raccourcis)** | `enable_parent_maintenance` | `action / other` | Désarme temporairement pendant `300 s` (`5 min`) le Bouclier Anti-Sabotage afin de permettre au parent d'éditer les automatisations dans *Raccourcis* ou *Fichiers*. |
+| **Modifier code PIN parental** | `set_pin_code` | `action / message` | Paramètre `#message#` (ou `#title#`) : met à jour le code PIN parental du profil (ex. `2580`) *(non visible par défaut)*. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

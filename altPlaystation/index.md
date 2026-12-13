@@ -140,6 +140,90 @@ Si votre connexion Internet ou les serveurs Sony PlayStation Network deviennent 
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Dans les scénarios Jeedom, chaque commande s'appelle via la syntaxe `#[Objet][Équipement][Nom de la commande]#` :
+- Les commandes **`info`** s'utilisent en **déclencheurs** d'événements ou dans des conditions **`SI`** (ex. `#[Salon][PS5 Léo][Console allumée]# == 1` ou `#[Salon][PS5 Léo][Temps restant aujourd'hui]# <= 10`).
+- Les commandes **`action`** s'exécutent dans les blocs **`ACTION`** : sans argument pour `action / other`, avec une valeur numérique (`#slider#`) pour `action / slider`, ou via le champ **Message** (`#message#`, avec repli sur `#title#`) pour `action / message`.
+
+### Équipement : Profil Enfant / Console PlayStation (`PS5`, `PS5 Slim`, `PS5 Pro`, `PS4` & `PS4 Pro`)
+
+Chaque équipement associe un profil **PlayStation Network / PlayStation Family** et, lorsque son IP locale est configurée, la supervision et le pilotage matériel local **LAN DDP / Remote Play** de la console :
+
+#### 1. Commandes d'Information - État Réseau Cloud/LAN, Identité Console & Profil PSN
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Statut connexion Cloud PSN** | `online` | `info / binary` | `1` lorsque la synchronisation avec PlayStation Network / PlayStation Family (ou le repli LAN actif) est opérationnelle, `0` en cas d'erreur de communication. |
+| **État matériel console (LAN)** | `console_power_state` | `info / string` | État électrique détecté en UDP DDP local (`Allumée (En ligne LAN)` code `200`, `Mode Repos (Veille LAN)` code `620`, `Éteinte / Hors-ligne LAN`, ou `Supervision Cloud PSN` sans IP locale). |
+| **Console allumée** | `console_awake` | `info / binary` | `1` dès que la console est allumée sur le LAN (ou en session active PSN), `0` lorsqu'elle est en Mode Repos ou éteinte. Idéal en déclencheur d'ambiance gaming. |
+| **Statut contrôle parental** | `status_label` | `info / string` | Statut lisible en français : `Prête à jouer`, `En session de jeu`, `Temps disponible`, `En jeu (Illimité)`, `Temps libre (Sans limite)`, `Bientôt écoulé (X min)`, `Temps écoulé (Déconnexion auto)`, `Temps écoulé (Notification)`, `Heure du coucher atteinte`, `Console verrouillée (0 min)`. |
+| **Code statut** | `status_code` | `info / string` | Code technique stable pour les conditions `SI` : `idle`, `active`, `playing`, `unlimited`, `warning`, `limit_reached`, `bedtime`, `locked` *(non visible par défaut)*. |
+| **Modèle de console** | `console_model` | `info / string` | Modèle détecté ou configuré (`PS5`, `PS5 Slim`, `PS5 Pro`, `PS4`, `PS4 Pro`). |
+| **Génération console** | `console_generation` | `info / string` | Génération matérielle (`Gen 9 (PS5)` ou `Gen 8 (PS4)`). |
+| **ID en ligne (PSN GamerTag)** | `online_id` | `info / string` | Identifiant en ligne PlayStation Network du joueur supervisé. |
+| **Type de compte** | `account_role` | `info / string` | Rôle du profil dans la famille PlayStation (ex. `Compte Enfant supervisé`, `Chef de famille / Adulte`, `Compte PSN`). |
+| **Niveau restriction d'âge (PEGI)** | `age_rating_level` | `info / string` | Niveau PEGI actif sur le compte enfant (ex. `PEGI 7`, `PEGI 12`, `PEGI 16`, `PEGI 18 (Niveau 9)`). |
+| **Identifiant matériel / compte** | `serial_number` | `info / string` | Identifiant matériel `host-id` DDP de la console ou `accountId` PSN *(non visible par défaut)*. |
+| **Version système** | `firmware_version` | `info / string` | Version logicielle du système PS5 / PS4 remontée via DDP LAN *(non visible par défaut)*. |
+| **Dernière synchronisation** | `last_sync` | `info / string` | Horodatage de la dernière mise à jour (`JJ/MM/AAAA HH:MM`). |
+
+#### 2. Commandes d'Information - Temps Joué, Quotas Journaliers & Couvre-Feu
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Temps joué aujourd'hui** | `time_played_today` | `info / numeric` | Temps de jeu cumulé sur la journée en `min` (`≥ 0`). |
+| **Temps joué aujourd'hui (formaté)** | `time_played_today_fmt` | `info / string` | Temps joué du jour formaté (ex. `1h 25m` ou `40 min`). |
+| **Temps restant aujourd'hui** | `time_remaining_today` | `info / numeric` | Temps de jeu restant autorisé aujourd'hui en `min` (`0` si épuisé/verrouillé, `-1` si illimité). |
+| **Temps restant aujourd'hui (formaté)** | `time_remaining_today_fmt` | `info / string` | Temps restant lisible (ex. `15 min`, `0 min`, `Illimité`). |
+| **Limite quotidienne active** | `daily_limit` | `info / numeric` | Quota quotidien de base en `min` (`0` si verrouillé, `-1` si sans limite). |
+| **Limite quotidienne (formatée)** | `daily_limit_fmt` | `info / string` | Quota quotidien formaté (ex. `2h 00m`, `Illimité`). |
+| **Temps bonus accordé aujourd'hui** | `extra_playing_time` | `info / numeric` | Total des minutes bonus accordées aujourd'hui en `min`. |
+| **Déconnexion forcée active** | `suspend_software` | `info / binary` | `1` si la déconnexion forcée PlayStation Family (`FORCE_LOGOUT`) / mise en veille auto LAN en fin de temps est activée, `0` en mode notification seule (`NOTIFY_ONLY`). |
+| **Heure du coucher** | `bedtime_alarm` | `info / string` | Heure limite de fin de jeu autorisée (`windowEnd`) au format `HH:MM` (ex. `21:00`) ou `Désactivée`. |
+| **Heure du coucher (HHMM)** | `bedtime_alarm_num` | `info / numeric` | Heure du coucher convertie en entier `HHMM` pour comparaison directe avec `#time#` en scénario (ex. `2100`, ou `-1` si désactivée). |
+| **Alarme du coucher active** | `bedtime_enabled` | `info / binary` | `1` si l'heure du coucher est activée, `0` sinon. |
+| **Heure de début autorisée** | `window_start` | `info / string` | Heure d'ouverture de la plage de jeu matinale PlayStation Family (ex. `08:00`) *(non visible par défaut)*. |
+
+#### 3. Commandes d'Information - Jeu en Cours, Historique & Trophées PSN
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Jeu principal / actif** | `current_game_name` | `info / string` | Titre du jeu en cours d'exécution en direct (`running-app-name` DDP LAN ou présence PSN) ou dernier jeu lancé (ex. `EA SPORTS FC`, `Fortnite`, `Astro Bot`). |
+| **Jaquette du jeu principal (URL)** | `current_game_image` | `info / string` | URL de la jaquette officielle PS5 / PS4 du jeu actif *(non visible par défaut)*. |
+| **Temps cumulé sur le jeu principal** | `current_game_time` | `info / numeric` | Durée totale cumulée sur le jeu principal en `min`. |
+| **Joueur actif (PSN)** | `active_player_name` | `info / string` | Pseudo / Online ID du joueur actuellement actif ou associé au profil. |
+| **Nombre de jeux récents** | `games_today_count` | `info / numeric` | Nombre de jeux présents dans l'historique récent du profil PSN. |
+| **Titres joués récemment** | `monthly_play_days` | `info / numeric` | Nombre de titres distincts joués récemment sur le compte. |
+| **Temps de jeu cumulé récent** | `monthly_play_time` | `info / numeric` | Temps de jeu cumulé sur les titres récents de la bibliothèque en `min`. |
+| **Niveau Trophées PSN** | `trophy_level` | `info / numeric` | Niveau officiel de Trophées PlayStation Network du joueur (`≥ 1`). |
+| **Total Trophées PSN** | `trophies_total` | `info / numeric` | Nombre total de trophées débloqués (Platine + Or + Argent + Bronze). |
+| **Résumé Trophées PSN** | `trophies_summary` | `info / string` | Synthèse textuelle du niveau et de la répartition des trophées (ex. `Niv. 215 • 2P 18O 64A 190B`). |
+| **Catalogue des jeux récents (JSON)** | `games_today_json` | `info / string` | Tableau JSON des derniers jeux joués (titre, plateforme `PS5`/`PS4`, jaquette, durée totale, nombre de sessions) *(non visible par défaut)*. |
+| **Profils famille & joueurs (JSON)** | `players_today_json` | `info / string` | Tableau JSON des membres de la famille PlayStation (pseudo, rôle, statut en ligne, jeu en cours) *(non visible par défaut)*. |
+
+#### 4. Commandes d'Action - Contrôle Parental, Temps Bonus, PEGI & Alimentation LAN
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Rafraîchir** | `refresh` | `action / other` | Interroge immédiatement la console en UDP DDP local ainsi que PlayStation Network / PlayStation Family. |
+| **Bonus +15 min** | `add_bonus_15` | `action / other` | Octroie immédiatement `+15 min` de temps de jeu supplémentaire aujourd'hui. |
+| **Bonus +30 min** | `add_bonus_30` | `action / other` | Octroie immédiatement `+30 min` de temps de jeu supplémentaire aujourd'hui. |
+| **Bonus +60 min** | `add_bonus_60` | `action / other` | Octroie immédiatement `+60 min` de temps de jeu supplémentaire aujourd'hui. |
+| **Ajouter temps bonus (min)** | `add_bonus_custom` | `action / slider` | Paramètre `#slider#` de `5` à `180` (`min`) : ajoute une durée libre de temps bonus sur la journée *(non visible par défaut)*. |
+| **Mode illimité aujourd'hui** | `unlock_unlimited_today` | `action / other` | Autorise un temps de jeu sans limite pour la journée en cours (`daily_limit = -1`). |
+| **Verrouiller aujourd'hui (0 min)** | `lock_console_today` | `action / other` | Fixe le quota du jour à `0 min`, active la déconnexion PlayStation Family et déclenche la mise en veille LAN si la console est appairée en Remote Play. |
+| **Définir limite quotidienne (min)** | `set_daily_limit` | `action / slider` | Paramètre `#slider#` de `0` à `360` (`min`) : modifie le quota journalier autorisé. |
+| **Activer déconnexion forcée / Veille auto (Fin de temps)** | `suspend_software_on` | `action / other` | Active la déconnexion automatique de la session enfant (`FORCE_LOGOUT`) et la mise en veille auto LAN dès l'expiration du temps. |
+| **Désactiver déconnexion forcée (Notification seule)** | `suspend_software_off` | `action / other` | Bascule en notification simple à l'écran (`NOTIFY_ONLY`) sans couper brutalement la partie en cours. |
+| **Définir heure du coucher (HH:MM)** | `set_bedtime` | `action / message` | Paramètre `#message#` (ou `#title#`) au format `HH:MM` (ex. `21:00`, défaut `21:00`) : fixe l'heure de couvre-feu du soir. |
+| **Désactiver heure du coucher** | `disable_bedtime` | `action / other` | Désactive la restriction d'heure du coucher. |
+| **Définir niveau d'âge PEGI (1 à 11)** | `set_age_rating` | `action / slider` | Paramètre `#slider#` de `1` à `11` : ajuste à distance le plafond d'âge PEGI du compte enfant PlayStation Family *(non visible par défaut)*. |
+| **Réveiller console (Wake-on-LAN / DDP)** | `wake_console` | `action / other` | Sort la console PS5 / PS4 du Mode Repos sur le réseau local via Magic Packet WoL + paquet `DDP WAKEUP` (ports UDP `9302` / `987`). |
+| **Mettre en veille la console (Standby LAN)** | `standby_console` | `action / other` | Place localement la console PS5 / PS4 en Mode Repos via la session locale *Remote Play* (nécessite l'association PIN locale à 8 chiffres effectuée une fois dans l'assistant). |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

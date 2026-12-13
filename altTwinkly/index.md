@@ -97,6 +97,121 @@ Le plugin **Alt Éclairages & Effets LED (Twinkly) (`altTwinkly`)** permet de d�
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Toutes les commandes créées par le plugin sont utilisables directement dans les scénarios Jeedom sous la forme `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`binary`, `numeric`, `string`) : utilisables comme **déclencheurs** ou dans les conditions **`SI` / `TANT QUE`** (ex. `#[Salon][Sapin Twinkly][État]# == 1`).
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** avec paramètre selon leur sous-type (`action / other` sans argument, `action / slider` via `#slider#`, `action / select` via `#select#`, `action / color` via `#color#`, `action / message` via `#title#` et `#message#`).
+
+Chaque équipement **Éclairage Twinkly** (`Strings`, `Curtain`, `Matrix Curtain`, `Squares`, `Flex`, `Line`, `Icicle`, `Cluster`, `Festoon`, `Dots`, `Candies`, `Spritzer`, `Pre-Lit Tree`) expose **77 commandes standardisées** (`42 info` + `35 action`) pilotées **100 % en local** via l'API `/xled/v1` et le flux UDP temps réel (port `7777`).
+
+### 1. Équipement « Éclairage LED Twinkly » (Guirlandes, Rideaux, Panneaux `Squares` & Néons `Flex`)
+
+#### Alimentation, Modes `xled`, Luminosité, Plafond Dynamique & Colorimétrie (`RGB` / `RGBW` / `AWW`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **En ligne** | `online` | `info / binary` | `1` = contrôleur Twinkly joignable en HTTP local sur le LAN, `0` = hors-ligne (historisé par défaut). |
+| **État** | `power_state` | `info / binary` | `1` = allumé (`mode ≠ off`), `0` = éteint (historisé par défaut). |
+| **Allumer** | `on` | `action / other` | Rallume l'éclairage en restaurant automatiquement le dernier mode actif mémorisé avant extinction (`movie`, `color`, `effect`, `playlist`). |
+| **Éteindre** | `off` | `action / other` | Passe le contrôleur en `mode = off` et arrête tout flux temps réel UDP (`stop_rt`). |
+| **Inverser alimentation** | `toggle` | `action / other` | Bascule entre `Allumer` et `Éteindre`. |
+| **Mode actif** | `mode` | `info / string` | Code technique du mode `xled` actif (`movie`, `color`, `effect`, `playlist`, `rt`, `demo`, `off`). |
+| **Mode** | `mode_label` | `info / string` | Libellé français du mode actif (ex. *Animation (Movie)*, *Couleur unie*, *Temps réel (UDP)*, *Éteint*). |
+| **Sélectionner le mode** | `mode_select` | `action / select` | Bascule directement le mode matériel du contrôleur (`#select#` : `movie`, `color`, `effect`, `playlist`, `rt`, `demo`, `off`). |
+| **Luminosité** | `brightness` | `info / numeric` | Niveau de luminosité courant en `%` (`0` à `100`). |
+| **Luminosité niveau** | `brightness_set` | `action / slider` | Règle la luminosité matérielle (`#slider#` de `0` à `100 %`, plafonné par `brightness_max` ; allume automatiquement l'appareil si `> 0`, l'éteint si `0`). |
+| **Luminosité +** | `brightness_up` | `action / other` | Augmente la luminosité par palier de `+10 %` sans dépasser `brightness_max`. |
+| **Luminosité -** | `brightness_down` | `action / other` | Diminue la luminosité par palier de `-10 %` (jusqu'à `0 %`). |
+| **Luminosité maximum** | `brightness_max` | `info / numeric` | Plafond dynamique de luminosité actif en `%` (`0` à `100`, défaut `100`). |
+| **Luminosité maximum niveau** | `brightness_max_set` | `action / slider` | Définit le plafond dynamique par mode (`#slider#` de `0` à `100 %`, ex. `15` en mode *Cinéma* ou *Nuit*). Abaisse immédiatement la luminosité si elle dépasse le plafond et bride les hausses externes. |
+| **Saturation** | `saturation` | `info / numeric` | Niveau de saturation chromatique en `%` (`0` à `100`). |
+| **Saturation niveau** | `saturation_set` | `action / slider` | Règle la saturation matérielle `/xled/v1/led/out/saturation` (`#slider#` de `0` à `100 %`). |
+| **Couleur** | `color_hex` | `info / string` | Couleur active au format hexadécimal `#rrggbb`. |
+| **Définir couleur** | `color_set` | `action / color` | Bascule en mode `color` et applique la teinte `#color#` (`#RRGGBB`). |
+| **Canal Blanc (RGBW)** | `white_level` | `info / numeric` | Intensité de la diode blanche dédiée (`0` à `255`) sur les modèles *Special Edition (`RGBW`)* et *Gold Edition (`AWW`)*. |
+| **Définir canal blanc (RGBW)** | `white_set` | `action / slider` | Ajuste la composante blanche (`#slider#` de `0` à `255`) tout en conservant la teinte RVB courante. |
+| **Température de blanc** | `color_temp` | `info / numeric` | Température de blanc active en Kelvin (`1800` à `6500 K`). |
+| **Définir température de blanc (K)** | `color_temp_set` | `action / slider` | Applique un blanc calibré (`#slider#` de `1800` à `6500 K`) : interpolation native *Amber / Warm / Cold* sur `AWW`, dosage diode blanche + RVB sur `RGBW`, conversion planckienne sur `RGB`. |
+
+#### Films / Animations Internes (`Movies`), Playlists, 27 Ambiances & Streaming Temps Réel UDP
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **ID Animation active** | `active_movie_id` | `info / numeric` | Identifiant numérique du film (`Movie`) actif dans la mémoire du contrôleur. |
+| **Animation / Effet actif** | `active_movie` | `info / string` | Nom de l'animation, de la séquence playlist, de la couleur ou de l'ambiance en cours. |
+| **Lancer une animation (Movie)** | `movie_select` | `action / select` | Active en mode `movie` un film stocké dans le contrôleur (`#select#` = ID synchronisé via `/xled/v1/movies`). |
+| **Animation précédente** | `movie_prev` | `action / other` | Passe à l'animation précédente enregistrée dans le contrôleur. |
+| **Animation suivante** | `movie_next` | `action / other` | Passe à l'animation suivante enregistrée dans le contrôleur. |
+| **Ambiance active** | `active_preset` | `info / string` | Clé de la dernière ambiance intégrée sélectionnée (`warm_2200k`, `rt_aurora`, `effect_0`, etc.). |
+| **Ambiance & Effet lumineux** | `preset_select` | `action / select` | Lance l'une des **27 ambiances intégrées** via `#select#` : blancs/couleurs (`warm_2200k`, `warm_2700k`, `neutral_4000k`, `cold_6500k`, `xmas_gold`, `xmas_red`, `xmas_green`, `ice_blue`, `cyan_lagoon`, `purple_amethyst`, `sunset_coral`, `cinema_dim`), **animations Temps Réel UDP 2D/3D** (`rt_aurora`, `rt_fireplace`, `rt_starlight`, `rt_xmas`, `rt_rainbow`, `rt_cyberpunk`, `rt_matrix_rain`, `rt_spiral_3d`, `rt_radar_sweep`, `rt_plasma_2d`) ou effets matériels (`effect_0` à `effect_4`). |
+| **Téléverser une ambiance en mémoire interne** | `movie_upload_preset` | `action / select` | Génère selon la cartographie 2D/3D de l'appareil et téléverse en mémoire flash interne un film autonome (`#select#` : `aurora`, `fireplace`, `starlight`, `xmas`, `rainbow`, `cyberpunk`, `matrix_rain`, `spiral_3d`, `radar_sweep`, `plasma_2d`). |
+| **Nombre d'animations** | `movies_count` | `info / numeric` | Nombre de films (`Movies`) actuellement stockés dans la mémoire flash du contrôleur. |
+| **Mémoire animations utilisée** | `memory_used_pct` | `info / numeric` | Taux d'occupation de la mémoire interne d'animations en `%` (`0` à `100`). |
+| **Trames mémoire disponibles** | `memory_free_frames` | `info / numeric` | Nombre de trames disponibles en mémoire flash pour de nouveaux téléversements. |
+| **Cadence animation (FPS)** | `movie_fps` | `info / numeric` | Cadence nominale du film actif en `fps`. |
+| **Vider la mémoire d'animations** | `movies_delete_all` | `action / other` | Supprime tous les films stockés dans la mémoire flash du contrôleur (`/xled/v1/movies`). |
+| **Entrées de playlist** | `playlist_count` | `info / numeric` | Nombre d'entrées configurées dans la playlist matérielle. |
+| **Séquence playlist active** | `active_playlist_item` | `info / string` | Nom de l'entrée de playlist en cours de lecture. |
+| **Lancer une séquence de playlist** | `playlist_select` | `action / select` | Bascule en mode `playlist` et lance la séquence choisie (`#select#` = index de l'entrée). |
+| **Séquence playlist précédente** | `playlist_prev` | `action / other` | Revient à l'entrée précédente de la playlist matérielle. |
+| **Séquence playlist suivante** | `playlist_next` | `action / other` | Passe à l'entrée suivante de la playlist matérielle. |
+| **Générer playlist avec toutes les animations** | `playlist_create_all` | `action / other` | Crée et active automatiquement une playlist matérielle enchaînant tous les films stockés (30 s par film). |
+| **Vider la playlist matérielle** | `playlist_clear` | `action / other` | Efface la playlist interne du contrôleur (`/xled/v1/playlist`). |
+
+#### Twinkly Music, Programmateur Horaire Matériel, Notification Visuelle & Diagnostic
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Mode Musical actif** | `music_enabled` | `info / binary` | `1` = réactivité musicale Twinkly Music active, `0` = inactive. |
+| **Activer mode Musique** | `music_on` | `action / other` | Active la synchronisation musicale (`/xled/v1/music/enabled` → `1`). |
+| **Désactiver mode Musique** | `music_off` | `action / other` | Désactive la synchronisation musicale (`/xled/v1/music/enabled` → `0`). |
+| **Effet musical actif (Driver)** | `music_driver` | `info / string` | Nom du driver d'effet musical actif (ex. *Vu-Meter*, *Beat Hue*, *Sparkle*). |
+| **Sélectionner l'effet musical** | `music_driver_select` | `action / select` | Sélectionne un driver musical et active le mode Musique (`#select#` = index du driver). |
+| **Effet musical précédent** | `music_driver_prev` | `action / other` | Passe au driver musical précédent. |
+| **Effet musical suivant** | `music_driver_next` | `action / other` | Passe au driver musical suivant. |
+| **Ambiance musicale (Mood)** | `music_mood` | `info / string` | Ambiance musicale active (ex. *Party*, *Chill*, *Ambient*, *Dance*). |
+| **Sélectionner l'ambiance musicale (Mood)** | `music_mood_select` | `action / select` | Change le jeu d'ambiances musicales (`/xled/v1/music/drivers/sets/current`, `#select#` = index). |
+| **Programmateur horaire** | `timer_state` | `info / string` | Statut du programmateur autonome embarqué dans le contrôleur (*Actif* ou *Désactivé*). |
+| **Heure allumage programmée** | `timer_on` | `info / string` | Heure d'allumage programmée dans le contrôleur au format `HH:MM` (ou `--:--`). |
+| **Heure extinction programmée** | `timer_off` | `info / string` | Heure d'extinction programmée dans le contrôleur au format `HH:MM` (ou `--:--`). |
+| **Programmer horaire (ON/OFF)** | `timer_set` | `action / message` | Programme le timer interne `/xled/v1/timer` : `#title#` = heure d'allumage (`HH:MM`, ex. `18:00`), `#message#` = heure d'extinction (`HH:MM`, ex. `23:30`). |
+| **Désactiver programmateur horaire** | `timer_disable` | `action / other` | Désactive le timer matériel autonome du contrôleur (`time_on = -1`, `time_off = -1`). |
+| **Flash de notification** | `alert_flash` | `action / select` | Fait clignoter l'éclairage deux fois puis restaure automatiquement le mode précédent (`#select#` : `red` *Alerte Rouge*, `blue` *Notification Bleue*, `green` *Confirmation Verte*, `amber` *Avertissement Ambre*, `white` *Flash Blanc Pur*). |
+| **Cartographie spatiale** | `layout_type` | `info / string` | Type de topologie calibrée (`linear`, `2d` sur rideaux/panneaux `Squares`, `3d` sur sapins `Strings`/`Tree`). |
+| **Dimensions Cartographie** | `layout_dimensions` | `info / string` | Dimensions ou ratio de la cartographie spatiale extraite de `/xled/v1/led/layout/full`. |
+| **LEDs cartographiées** | `layout_mapped_leds` | `info / numeric` | Nombre de LEDs disposant de coordonnées spatiales `(x, y, z)` calibrées. |
+| **Nombre de LEDs** | `led_count` | `info / numeric` | Nombre physique total de LEDs adressables du contrôleur (`64` à `1200+`). |
+| **Profil LED** | `led_profile` | `info / string` | Architecture colorimétrique matérielle (`RGB`, `RGBW` ou `AWW`). |
+| **Code produit** | `product_code` | `info / string` | Référence matérielle Twinkly (ex. `TWFL300STW`, `TWS250STP-B`, `TWQ064STW`). |
+| **Version Firmware** | `firmware` | `info / string` | Version du firmware embarqué dans le contrôleur. |
+| **Temps de fonctionnement (Uptime)** | `uptime` | `info / string` | Durée de fonctionnement du contrôleur depuis sa dernière mise sous tension. |
+| **Cadence mesurée (FPS)** | `measured_fps` | `info / numeric` | Cadence de rafraîchissement réelle mesurée par le contrôleur en `fps`. |
+| **Signal Wi-Fi** | `wifi_rssi` | `info / numeric` | Niveau de réception Wi-Fi du contrôleur en `dBm` (`-100` à `0`). |
+| **Réseau Wi-Fi (SSID)** | `wifi_ssid` | `info / string` | Nom du réseau Wi-Fi (`SSID`) auquel le contrôleur est rattaché. |
+| **Statut Cloud / MQTT** | `mqtt_broker` | `info / string` | État de connexion MQTT du contrôleur (purement informatif, le plugin fonctionnant 100 % en local). |
+| **Rafraîchir** | `refresh` | `action / other` | Force une lecture immédiate de `/xled/v1/summary` et met à jour toutes les commandes. |
+| **Renommer dans le contrôleur Twinkly** | `device_rename` | `action / message` | Modifie le nom interne stocké dans le contrôleur (32 caractères max via `#message#` ou `#title#`). |
+| **Réinitialiser le contrôleur LED** | `led_reset` | `action / other` | Exécute une réinitialisation logicielle du driver LED matériel. |
+
+---
+
+### 2. Comportement en Groupe Synchronisé Twinkly (`Join` / `Sync` Maître & Esclaves)
+
+Lorsque plusieurs équipements Twinkly (ex. plusieurs guirlandes `Strings` sur un sapin ou plusieurs dalles `Squares` / rideaux `Curtain`) sont associés en groupe dans l'écosystème Twinkly :
+- Le plugin renseigne automatiquement les 5 commandes d'information de topologie ci-dessous sur chaque membre.
+- **Routage transparent en scénario** : toute commande d'action lumineuse exécutée sur un équipement ayant le rôle **`slave`** est automatiquement redirigée vers l'équipement **`master`** du même `group_uid` (à l'exception des actions strictement individuelles `refresh`, `brightness_max_set`, `device_rename` et `led_reset`), et le retour d'état est répercuté instantanément sur tous les membres associés.
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario sur Groupes Synchronisés |
+| :--- | :--- | :--- | :--- |
+| **Associé en groupe** | `is_grouped` | `info / binary` | `1` si l'éclairage appartient à un groupe synchronisé Twinkly, `0` s'il est indépendant. |
+| **Groupe Twinkly** | `sync_group` | `info / string` | Nom du groupe synchronisé Twinkly (ou `Aucun`). |
+| **Rôle dans le groupe** | `group_role` | `info / string` | Rôle matériel du contrôleur dans la synchronisation : `master`, `slave` ou `none`. |
+| **ID Groupe Twinkly** | `group_uid` | `info / string` | Identifiant unique (`UID`) du groupe Twinkly partagé par le maître et ses esclaves. |
+| **Équipements associés** | `group_peers` | `info / string` | Liste des noms des autres équipements Jeedom membres du même groupe. |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :

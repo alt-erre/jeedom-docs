@@ -62,73 +62,93 @@ Conçu dans la lignée de **`Alt Vie Scolaire (Pronote)`** et **`Alt Vie Scolair
 
 ---
 
-## Commandes créées par équipement
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
 
-### 1. Identité & Statut général
+Dans vos scénarios Jeedom, appelez chaque commande via la syntaxe standard `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** : utilisables comme **déclencheurs** (ex. `#[Maison][SportEasy - Lucas (Foot U11)][Annulations aujourd'hui]# > 0` ou `#[Maison][SportEasy - Lucas (Foot U11)][Convocations en attente]# > 0`) et dans les conditions **`SI`**.
+- **Commandes `action`** : utilisables directement dans un bloc **`ACTION`** (en 1 clic sans option pour `respond_present_next` / `respond_absent_next` / `refresh`, ou via les champs **Titre** `#title#` et **Message** `#message#` pour `respond_attendance` et `acknowledge_message`).
 
-| Nom | Logical ID | Type / Sous-type | Description |
+### Disponibilité selon les 2 Modes d'Équipement SportEasy
+
+Chaque équipement SportEasy fonctionne selon l'un des **2 modes de connexion** configurés dans l'Assistant :
+1. **Équipement `Membre × Équipe` - Mode Compte SportEasy complet (`connection_mode = account`, recommandé)** :
+   - Rattache un membre précis (joueur adulte, coach ou enfant via impersonation parentale `X-IMPERSONATED-ID`) à une équipe.
+   - **Active 100 % des commandes ci-dessous** : agenda, annulations, heure de RDV coach vs coup d'envoi, **statut personnel de convocation et réponses interactives (`Présent` / `Absent`)**, **résultats & scores des matchs** et **discussions / messages du coach** avec accusé de lecture.
+2. **Équipement `Équipe` - Mode Calendrier iCal (`.ics` / `webcal://`, `connection_mode = ics`)** :
+   - Suit l'agenda partagé d'une équipe **en lecture seule sans identifiants** (`Rôle dans l'équipe` = `Calendrier iCal`).
+   - Alimente toutes les commandes d'**identité d'équipe**, de **planning Aujourd'hui / Demain / Annulations**, les **détails horaires et lieu du Prochain événement** ainsi que l'action **`Rafraîchir`**.
+   - Les commandes privées nécessitant un compte authentifié (convocations personnelles et actions `respond_*`, résultats/scores d'équipe `last_result_*` et messagerie coach `threads_count` / `last_message_*` / `acknowledge_message`) sont **réservées au Mode Compte SportEasy** (signalées par `[Compte uniquement]` dans les tableaux ci-dessous).
+
+#### 1. Identité & Statut Général (`Mode Compte` & `Mode Calendrier iCal`)
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
 | :--- | :--- | :--- | :--- |
-| **Rafraîchir** | `refresh` | `action / other` | Force une synchronisation immédiate avec SportEasy |
-| **Compte connecté** | `online` | `info / binary` | `1` si la dernière synchronisation a réussi, `0` sinon |
-| **Dernière synchronisation** | `last_sync` | `info / string` | Horodatage de la dernière mise à jour (`JJ/MM/AAAA HH:MM`) |
-| **Nom du membre** | `member_name` | `info / string` | Prénom et nom du joueur / enfant rattaché |
-| **Nom de l'équipe** | `team_name` | `info / string` | Nom de l'équipe SportEasy (ex. `U11 Équipe 1`) |
-| **Club** | `club_name` | `info / string` | Nom du club sportif |
-| **Sport** | `sport_name` | `info / string` | Discipline sportive (ex. `Football`, `Basketball`, `Tennis`) |
-| **Rôle dans l'équipe** | `member_role` | `info / string` | Rôle du membre (`Joueur`, `Parent`, `Coach`, `Calendrier iCal`) |
-| **Notifications non lues** | `unread_notifications_count` | `info / numeric` | Nombre de notifications SportEasy non lues |
+| **Rafraîchir** | `refresh` | `action / other` | `[Compte & iCal]` Force une synchronisation immédiate de l'équipement avec SportEasy ou le flux `.ics`. |
+| **Compte connecté** | `online` | `info / binary` | `[Compte & iCal]` `1` si la dernière synchronisation a réussi, `0` en cas d'erreur réseau ou de session expirée. |
+| **Dernière synchronisation** | `last_sync` | `info / string` | `[Compte & iCal]` Horodatage de la dernière synchronisation réussie (`JJ/MM/AAAA HH:MM`). |
+| **Nom du membre** | `member_name` | `info / string` | `[Compte & iCal]` Prénom et nom du joueur / enfant suivi (ou libellé configuré en mode `.ics`). |
+| **Nom de l'équipe** | `team_name` | `info / string` | `[Compte & iCal]` Nom de l'équipe SportEasy (ex. `U11 Équipe 1`). |
+| **Club** | `club_name` | `info / string` | `[Compte & iCal]` Nom du club sportif. |
+| **Sport** | `sport_name` | `info / string` | `[Compte & iCal]` Discipline sportive (ex. `Football`, `Basketball`, `Tennis`). |
+| **Rôle dans l'équipe** | `member_role` | `info / string` | `[Compte & iCal]` Rôle du profil (`Joueur`, `Parent`, `Coach`, ou `Calendrier iCal` en mode `.ics`). |
+| **Notifications non lues** | `unread_notifications_count` | `info / numeric` | `[Compte uniquement]` Nombre de notifications SportEasy non lues sur le profil (`0` en mode `.ics`). |
 
-### 2. Aujourd'hui, Demain & Annulations
+#### 2. Planning Aujourd'hui, Demain & Annulations (`Mode Compte` & `Mode Calendrier iCal`)
 
-| Nom | Logical ID | Type / Sous-type | Description |
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
 | :--- | :--- | :--- | :--- |
-| **Statut du jour** | `day_status` | `info / string` | Synthèse lisible de la journée ou de la prochaine séance |
-| **Séance ou match aujourd'hui** | `has_event_today` | `info / binary` | `1` si au moins un événement non annulé a lieu aujourd'hui |
-| **Nombre d'événements aujourd'hui** | `events_today_count` | `info / numeric` | Nombre de séances/matchs actifs aujourd'hui |
-| **Heure début aujourd'hui** | `first_event_today_time` | `info / string` | Heure de début du premier événement du jour (`HH:MM`) |
-| **Résumé événements du jour** | `today_events_summary` | `info / string` | Résumé complet des séances/matchs du jour (horaire, RDV, lieu) |
-| **Séance ou match demain** | `has_event_tomorrow` | `info / binary` | `1` si au moins un événement non annulé a lieu demain |
-| **Nombre d'événements demain** | `events_tomorrow_count` | `info / numeric` | Nombre de séances/matchs actifs demain |
-| **Heure début demain** | `first_event_tomorrow_time` | `info / string` | Heure de début du premier événement de demain (`HH:MM`) |
-| **Résumé événements de demain** | `tomorrow_events_summary` | `info / string` | Résumé complet des séances/matchs de demain |
-| **Annulations aujourd'hui** | `canceled_today_count` | `info / numeric` | Nombre d'événements annulés aujourd'hui |
-| **Annulations demain** | `canceled_tomorrow_count` | `info / numeric` | Nombre d'événements annulés demain |
-| **Résumé des annulations** | `canceled_summary` | `info / string` | Détail des séances annulées aujourd'hui ou demain |
+| **Statut du jour** | `day_status` | `info / string` | `[Compte & iCal]` Synthèse lisible de la journée ou de la prochaine échéance sportive. |
+| **Séance ou match aujourd'hui** | `has_event_today` | `info / binary` | `[Compte & iCal]` `1` si au moins un entraînement ou match non annulé a lieu aujourd'hui, `0` sinon. |
+| **Nombre d'événements aujourd'hui** | `events_today_count` | `info / numeric` | `[Compte & iCal]` Nombre d'événements sportifs maintenus aujourd'hui. |
+| **Heure début aujourd'hui** | `first_event_today_time` | `info / string` | `[Compte & iCal]` Heure de début du premier événement sportif du jour (`HH:MM`, vide si aucun). |
+| **Résumé événements du jour** | `today_events_summary` | `info / string` | `[Compte & iCal]` Résumé prêt pour TTS/notification des séances du jour (horaire, RDV, lieu) ou `Aucune séance aujourd'hui`. |
+| **Séance ou match demain** | `has_event_tomorrow` | `info / binary` | `[Compte & iCal]` `1` si au moins une séance non annulée a lieu demain (condition idéale à 19h30 pour le rappel du sac de sport). |
+| **Nombre d'événements demain** | `events_tomorrow_count` | `info / numeric` | `[Compte & iCal]` Nombre d'événements sportifs maintenus demain. |
+| **Heure début demain** | `first_event_tomorrow_time` | `info / string` | `[Compte & iCal]` Heure de début du premier événement sportif de demain (`HH:MM`). |
+| **Résumé événements de demain** | `tomorrow_events_summary` | `info / string` | `[Compte & iCal]` Résumé complet des séances ou matchs de demain (`Aucune séance demain` sinon). |
+| **Annulations aujourd'hui** | `canceled_today_count` | `info / numeric` | `[Compte & iCal]` Nombre de séances ou matchs annulés aujourd'hui (déclencheur d'alerte immédiate si `> 0`). |
+| **Annulations demain** | `canceled_tomorrow_count` | `info / numeric` | `[Compte & iCal]` Nombre de séances ou matchs annulés demain (déclencheur d'alerte anticipée si `> 0`). |
+| **Résumé des annulations** | `canceled_summary` | `info / string` | `[Compte & iCal]` Détail des séances annulées aujourd'hui ou demain (`Aucune annulation` sinon). |
+| **Planning JSON** | `events_json` | `info / string` | `[Compte & iCal]` Tableau JSON complet des événements à venir sur l'horizon configuré. |
 
-### 3. Prochain événement & Convocations
+#### 3. Prochain Événement (`Compte & iCal`) & Convocations Interactives (`Compte uniquement`)
 
-| Nom | Logical ID | Type / Sous-type | Description |
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
 | :--- | :--- | :--- | :--- |
-| **ID prochain événement** | `next_event_id` | `info / string` | Identifiant SportEasy du prochain événement |
-| **Prochain événement** | `next_event_title` | `info / string` | Intitulé du prochain entraînement ou match |
-| **Type prochain événement** | `next_event_type` | `info / string` | Catégorie (`Entraînement`, `Match`, `Tournoi`, etc.) |
-| **Date prochain événement** | `next_event_date` | `info / string` | Date formatée en français (`Mer. 12 nov.`) |
-| **Heure début prochain événement** | `next_event_start_time` | `info / string` | Heure de début (`HH:MM`) |
-| **Heure RDV prochain événement** | `next_event_meeting_time` | `info / string` | Heure de rendez-vous fixée par le coach (`HH:MM`) |
-| **Lieu prochain événement** | `next_event_location` | `info / string` | Nom et adresse du stade / gymnase |
-| **Adversaire prochain événement** | `next_event_opponent` | `info / string` | Équipe adverse (si match) |
-| **Présence prochain événement** | `next_event_attendance` | `info / string` | Statut (`Présent`, `À confirmer`, `Absent`, `Liste d'attente`, `Non convoqué`) |
-| **Événements à venir** | `upcoming_events_count` | `info / numeric` | Nombre d'événements programmés sur l'horizon configuré |
-| **Convocations en attente** | `pending_convocations_count` | `info / numeric` | Nombre de convocations nécessitant une réponse |
-| **Répondre Présent (Prochain)** | `respond_present_next` | `action / other` | Confirme la présence du membre au prochain événement |
-| **Répondre Absent (Prochain)** | `respond_absent_next` | `action / other` | Signale l'absence du membre au prochain événement |
-| **Répondre à une convocation** | `respond_attendance` | `action / message` | Répond à un événement spécifique (`title` = ID événement, `message` = `present` ou `absent`) |
+| **ID prochain événement** | `next_event_id` | `info / string` | `[Compte & iCal]` Identifiant unique du prochain événement non annulé (masqué par défaut). |
+| **Prochain événement** | `next_event_title` | `info / string` | `[Compte & iCal]` Intitulé du prochain entraînement, match ou tournoi (`Aucun événement` sinon). |
+| **Type prochain événement** | `next_event_type` | `info / string` | `[Compte & iCal]` Catégorie de séance (`Entraînement`, `Match`, `Tournoi`...). |
+| **Date prochain événement** | `next_event_date` | `info / string` | `[Compte & iCal]` Date lisible en français (ex. `Sam. 14 nov.`). |
+| **Heure début prochain événement** | `next_event_start_time` | `info / string` | `[Compte & iCal]` Heure officielle de début / coup d'envoi (`HH:MM`). |
+| **Heure RDV prochain événement** | `next_event_meeting_time` | `info / string` | `[Compte & iCal]` Heure de rendez-vous vestiaire/stade fixée par le coach (`HH:MM`, à privilégier pour calculer l'heure de départ du domicile). |
+| **Lieu prochain événement** | `next_event_location` | `info / string` | `[Compte & iCal]` Nom et adresse du stade, gymnase ou terrain. |
+| **Adversaire prochain événement** | `next_event_opponent` | `info / string` | `[Compte & iCal]` Nom de l'équipe adverse lorsqu'il s'agit d'un match. |
+| **Événements à venir** | `upcoming_events_count` | `info / numeric` | `[Compte & iCal]` Nombre total d'événements programmés sur l'horizon (3 à 90 jours, 21 jours par défaut). |
+| **Présence prochain événement** | `next_event_attendance` | `info / string` | `[Compte uniquement]` Statut lisible du membre (`Présent`, `À confirmer`, `Absent`, `Liste d'attente`, `Non convoqué`). |
+| **Code présence prochain événement** | `next_event_attendance_code` | `info / string` | `[Compte uniquement]` Code normalisé pour conditions `SI` (`present`, `pending`, `absent`, `waitlist`, `not_selected`, `unknown`). |
+| **Convocations en attente** | `pending_convocations_count` | `info / numeric` | `[Compte uniquement]` Nombre de convocations nécessitant une réponse du joueur/parent (alerte si `> 0`). |
+| **Répondre Présent (Prochain)** | `respond_present_next` | `action / other` | `[Compte uniquement]` Confirme en 1 clic la **présence** du membre sur le prochain événement (`ID prochain événement`). |
+| **Répondre Absent (Prochain)** | `respond_absent_next` | `action / other` | `[Compte uniquement]` Signale en 1 clic l'**absence** du membre sur le prochain événement (`ID prochain événement`). |
+| **Répondre à une convocation** | `respond_attendance` | `action / message` | `[Compte uniquement]` Répond à un événement ciblé : **`#title#`** = ID SportEasy de l'événement (**laisser vide** pour cibler le prochain événement), **`#message#`** = `present` ou `absent` (accepte aussi `<event_id>:present` dans `#title#`). |
 
-### 4. Derniers résultats & Messages du coach
+#### 4. Derniers Résultats, Scores & Discussions du Coach (`Mode Compte SportEasy uniquement`)
 
-| Nom | Logical ID | Type / Sous-type | Description |
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
 | :--- | :--- | :--- | :--- |
-| **Dernier match joué** | `last_result_title` | `info / string` | Affiche ou intitulé du dernier match terminé |
-| **Dernier score** | `last_result_score` | `info / string` | Score final du dernier match |
-| **Issue du dernier match** | `last_result_outcome` | `info / string` | `Victoire`, `Match nul`, `Défaite` ou `Terminé` |
-| **Date du dernier match** | `last_result_date` | `info / string` | Date du dernier match joué |
-| **Nombre de discussions** | `threads_count` | `info / numeric` | Nombre de fils de discussion d'équipe récents |
-| **Messages non lus** | `unread_messages_count` | `info / numeric` | Nombre de messages / commentaires non lus |
-| **Sujet dernier message** | `last_message_title` | `info / string` | Titre de la dernière discussion d'équipe |
-| **Contenu dernier message** | `last_message_body` | `info / string` | Dernier message publié par le coach ou l'équipe |
-| **Auteur dernier message** | `last_message_author` | `info / string` | Nom de l'auteur du dernier message |
-| **Date dernier message** | `last_message_date` | `info / string` | Date du dernier message |
-| **Marquer discussion comme lue** | `acknowledge_message` | `action / message` | Envoie l'accusé de lecture (`ack`) sur la discussion indiquée |
+| **Dernier match joué** | `last_result_title` | `info / string` | `[Compte uniquement]` Affiche du dernier match terminé (`Aucun résultat récent` sinon). |
+| **Dernier score** | `last_result_score` | `info / string` | `[Compte uniquement]` Score final enregistré (ex. `3 - 1`). |
+| **Issue du dernier match** | `last_result_outcome` | `info / string` | `[Compte uniquement]` Résultat pour l'équipe (`Victoire`, `Match nul`, `Défaite` ou `Terminé`) - déclencheur idéal de scénario festif sur `== "Victoire"`. |
+| **Date du dernier match** | `last_result_date` | `info / string` | `[Compte uniquement]` Date du dernier match joué. |
+| **Résultats JSON** | `results_json` | `info / string` | `[Compte uniquement]` Historique JSON des derniers résultats de l'équipe. |
+| **Nombre de discussions** | `threads_count` | `info / numeric` | `[Compte uniquement]` Nombre de fils de discussion d'équipe récents. |
+| **Messages non lus** | `unread_messages_count` | `info / numeric` | `[Compte uniquement]` Nombre de messages ou annonces du coach non lus (déclencheur de notification si `> 0`). |
+| **ID dernier message** | `last_message_id` | `info / string` | `[Compte uniquement]` Identifiant unique de la dernière discussion d'équipe (masqué par défaut). |
+| **Sujet dernier message** | `last_message_title` | `info / string` | `[Compte uniquement]` Sujet du dernier fil de discussion d'équipe. |
+| **Contenu dernier message** | `last_message_body` | `info / string` | `[Compte uniquement]` Texte du dernier message publié par le coach ou un coéquipier. |
+| **Auteur dernier message** | `last_message_author` | `info / string` | `[Compte uniquement]` Nom de l'auteur du dernier message. |
+| **Date dernier message** | `last_message_date` | `info / string` | `[Compte uniquement]` Date et heure du dernier message. |
+| **Messages JSON** | `messages_json` | `info / string` | `[Compte uniquement]` Tableau JSON des discussions récentes de l'équipe. |
+| **Marquer discussion comme lue** | `acknowledge_message` | `action / message` | `[Compte uniquement]` Envoie l'accusé de lecture (`ack`) sur une discussion : **`#message#`** (ou **`#title#`**) = ID du fil de discussion (**laisser vide** pour acquitter automatiquement `ID dernier message`). |
 
 ---
 

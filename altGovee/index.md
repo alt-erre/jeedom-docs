@@ -70,7 +70,7 @@ La clé API officielle Govee s'obtient directement depuis l'application mobile *
 | Fonctionnalité | Canal utilisé avec la clé API | Fonctionne sans Internet ? |
 | :--- | :--- | :---: |
 | **Allumer / Éteindre / Basculer (`On` / `Off` / `Toggle`)** | **100 % Local** (UDP port `4003` -> `turn`) | Oui |
-| **Luminosité (`0–100 %`) & Plafond dynamique `Max %`** | **100 % Local** (UDP port `4003` -> `brightness`) | Oui |
+| **Luminosité (`0-100 %`) & Plafond dynamique `Max %`** | **100 % Local** (UDP port `4003` -> `brightness`) | Oui |
 | **Couleur unie RVB & Blancs calibrés (`2200K` à `6500K`)** | **100 % Local** (UDP port `4003` -> `colorwc`) | Oui |
 | **Retour d'état temps réel & Découverte réseau (`scan`)** | **100 % Local** (UDP ports `4001` / `4002` -> `devStatus`) | Oui |
 | **Animations locales du démon Jeedom (`altGoveed`)** | **100 % Local** (UDP port `4003`) | Oui |
@@ -145,6 +145,101 @@ L'onglet **`Studio GIF 90x32 & Animations Jeedom`** de la fiche équipement vous
   - À l'allumage (`auto_on`), allume automatiquement l'interrupteur amont, attend l'amorçage Wi-Fi du contrôleur Govee (délai configurable, `1500 ms` par défaut) puis applique la commande lumineuse.
 - **Flash de Notification Visuelle (`alert_flash`)** :
   - Fait clignoter les rideaux ou rubans Govee dans la teinte sémantique choisie (*Rouge Alarme*, *Bleu Sonnette*, *Vert Succès*, *Ambre Attention*, *Blanc Pur*, *Violet*) avant de restaurer automatiquement l'état et la couleur précédents.
+
+---
+
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Toutes les commandes créées par le plugin sont utilisables directement dans le moteur de scénarios Jeedom sous la forme `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`binary`, `numeric`, `string`) : utilisables comme **déclencheurs** d'un scénario ou dans les expressions conditionnelles **`SI` / `TANT QUE`** (ex. `#[Salon][Rideau Govee][État]# == 1`).
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** avec passage de paramètre selon leur sous-type :
+  - `action / other` : exécution directe sans paramètre.
+  - `action / slider` : valeur numérique transmise via le curseur `#slider#` (ou une expression/variable Jeedom).
+  - `action / select` : clé de l'option sélectionnée dans la liste déroulante (`#select#`).
+  - `action / color` : code couleur hexadécimal `#RRGGBB` (`#color#`).
+  - `action / message` : deux champs `#title#` et `#message#`.
+
+Tous les éclairages Govee exposent un socle unifié de **45 commandes standardisées** (`22 info` + `23 action`), dont le comportement s'adapte automatiquement au **profil matériel (`device_family` / `SKU`)** de l'équipement.
+
+### 1. Commandes Communes à Tous les Éclairages Govee (LAN UDP Local & OpenAPI v2)
+
+#### Alimentation, Luminosité, Plafond Dynamique par Mode, Couleur & Température de Blanc
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **État** | `state` | `info / binary` | `1` = éclairage allumé, `0` = éteint (passe automatiquement à `0` si l'alimentation amont est coupée). |
+| **Allumer** | `on` | `action / other` | Allume l'éclairage en local UDP `turn` (et pilote au préalable l'interrupteur amont `auto_on` si configuré). |
+| **Éteindre** | `off` | `action / other` | Éteint l'éclairage et interrompt toute animation temps réel UDP du démon `altGoveed`. |
+| **Inverser** | `toggle` | `action / other` | Bascule entre `Allumer` (`1`) et `Éteindre` (`0`). |
+| **Luminosité** | `brightness` | `info / numeric` | Niveau de luminosité courant en `%` (`0` à `100`). |
+| **Luminosité niveau** | `brightness_set` | `action / slider` | Règle la luminosité en local UDP (`#slider#` de `0` à `100 %`, automatiquement plafonné par `brightness_max`). |
+| **Luminosité +** | `brightness_up` | `action / other` | Augmente la luminosité par palier de `+10 %` sans dépasser `brightness_max`. |
+| **Luminosité -** | `brightness_down` | `action / other` | Diminue la luminosité par palier de `-10 %` (jusqu'à `0 %`). |
+| **Luminosité maximum** | `brightness_max` | `info / numeric` | Plafond dynamique de luminosité actif en `%` (`0` à `100`, initialisé à `100`). |
+| **Luminosité maximum niveau** | `brightness_max_set` | `action / slider` | Règle le plafond dynamique par mode (`#slider#` de `1` à `100 %`, ex. `20` en mode *Nuit* ou *Cinéma*, `100` en mode *Jour*). Abaisse immédiatement l'éclairage s'il dépasse ce seuil et écrête toute hausse manuelle externe. |
+| **Couleur** | `color` | `info / string` | Couleur RVB active au format hexadécimal `#RRGGBB`. |
+| **Couleur choix** | `color_set` | `action / color` | Applique une couleur unie RVB 100 % en local UDP `colorwc` (`#color#` au format `#RRGGBB`). |
+| **Température de blanc** | `color_temp` | `info / numeric` | Température de couleur blanche active en Kelvin (`2000` à `9000 K`). |
+| **Température de blanc niveau** | `color_temp_set` | `action / slider` | Règle la nuance de blanc en local UDP `colorwc` (`#slider#` de `2000` à `9000 K`, ex. `2200` bougie, `2700` chaud, `4000` neutre, `6500` lumière du jour). |
+
+#### Ambiances Locales, Scènes Govee, Scènes DIY, Mode Musical, Flash & Diagnostic
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Mode actif** | `mode` | `info / string` | Code technique du mode en cours (`color`, `kelvin`, `preset`, `gradient`, `rt`, `custom_anim`, `scene`, `diy`, `music`, `dreamview`, `off`). |
+| **Libellé du mode** | `mode_label` | `info / string` | Nom lisible du mode, de la scène ou de l'ambiance en cours d'affichage. |
+| **Ambiance active** | `preset_state` | `info / string` | Clé technique de la dernière ambiance locale lancée (ex. `warm_2700k`, `cinema_bias`, `pano_cyberpunk`, `rt_aurora`, `custom_<id>`). |
+| **Ambiance / Fresque Panoramique** | `preset_select` | `action / select` | Lance en local l'une des **24 ambiances calibrées** (`warm_2200k`, `warm_2700k`, `neutral_4000k`, `cold_6500k`, `cinema_bias`, `gold_imperial`, `xmas_red`, `emerald_forest`, `arctic_blue`, `cyan_lagoon`, `purple_amethyst`, fresques `pano_cyberpunk`, `pano_aurora`, `pano_sunset`, `pano_fire_ice`, `pano_xmas_trio`, `pano_ocean`, animations continues UDP `rt_aurora`, `rt_fireplace`, `rt_cyberpunk`, `rt_rainbow`, `rt_xmas`, `rt_matrix_rain`, `rt_starlight`) ou une animation 15 zones Studio Jeedom (`custom_<id>`) via `#select#`. |
+| **Scène Govee active** | `scene_state` | `info / string` | Identifiant de la scène matérielle Govee active (`lightScene`). |
+| **Lancer une Scène Govee** | `scene_select` | `action / select` | Active une scène officielle Govee du modèle `SKU` (`#select#` = identifiant de scène synchronisé via `Synchroniser Profil & Scènes Govee`). |
+| **Scène précédente** | `scene_prev` | `action / other` | Passe à la scène matérielle Govee précédente dans le catalogue de l'équipement. |
+| **Scène suivante** | `scene_next` | `action / other` | Passe à la scène matérielle Govee suivante dans le catalogue de l'équipement. |
+| **Scène DIY active** | `diy_state` | `info / string` | Identifiant de la scène DIY Govee Home ou de l'animation Studio Jeedom en cours. |
+| **Lancer une Scène DIY** | `diy_select` | `action / select` | Active une création DIY synchronisée depuis votre compte Govee Home (`diyScene` OpenAPI v2) ou une animation locale Studio Jeedom (`custom_<id>`) via `#select#`. |
+| **Mode musical actif** | `music_state` | `info / string` | Identifiant du mode musical actif (`1` à `7`). |
+| **Mode Musical (Micro)** | `music_select` | `action / select` | Active la synchronisation lumineuse sur le micro intégré (`#select#` : `1` *Énergie*, `2` *Rythme*, `3` *Spectre*, `4` *Roulement*, `5` *Scintillement*, `6` *Vague Dynamique*, `7` *Fête*). |
+| **Sensibilité micro musical** | `music_sensitivity` | `info / numeric` | Sensibilité courante du microphone musical en `%` (`0` à `100`, défaut `75`). |
+| **Sensibilité micro niveau** | `music_sensitivity_set` | `action / slider` | Règle la sensibilité du micro musical (`#slider#` de `0` à `100 %`) et met à jour immédiatement le mode musical s'il est actif. |
+| **Flash de Notification Visuelle** | `alert_flash` | `action / select` | Fait clignoter l'éclairage pour signaler un événement puis restaure l'état précédent (`#select#` : `red` *Rouge Alarme*, `blue` *Bleu Sonnette*, `green` *Vert Succès*, `amber` *Ambre Attention*, `white` *Blanc Pur*, `purple` *Violet Notification*). |
+| **En ligne** | `online` | `info / binary` | `1` = contrôleur Govee joignable, `0` = injoignable. |
+| **Alimentation amont coupée** | `upstream_off` | `info / binary` | `1` lorsque l'interrupteur mural ou la prise connectée amont associée (`upstreamStateCmd`) est à `0`. |
+| **Modèle SKU** | `sku_info` | `info / string` | Référence matérielle Govee (ex. `H70B3`, `H619A`, `H605B`, `H6079`). |
+| **Adresse IP** | `ip_info` | `info / string` | Adresse IPv4 locale du contrôleur sur le réseau LAN. |
+| **Firmware** | `fw_version` | `info / string` | Version du firmware matériel du contrôleur. |
+| **Canal de communication** | `comm_source` | `info / string` | Dernier canal de pilotage utilisé (`lan_udp`, `daemon_rt`, `openapi_v2`). |
+| **Rafraîchir** | `refresh` | `action / other` | Interroge immédiatement l'état réel de l'appareil (`devStatus` UDP local port `4003` ou `/device/state` OpenAPI v2). |
+
+---
+
+### 2. Commandes Spécifiques selon le Type / Profil Matériel Govee
+
+#### Profil A - Rideaux Matriciels `Curtain Lights` & `Curtain Lights Pro` (`H70B1` à `H70B5` - `device_family = curtain_pro`)
+
+Sur les rideaux matriciels simples (`30×32 = 960 LEDs` ou `20×26 = 520 LEDs`) et les **groupes assemblés de 2 ou 3 rideaux (`60×32` ou `90×32 = 2880 LEDs`)**, tout ordre de scénario envoyé à un rideau secondaire (#2 ou #3) est automatiquement routé vers le **Rideau Maître** :
+- **Animations 2D Pixel-Art, Texte défilant & `.GIF` (`90×32` / `30×32`)** : après création/export depuis le *Studio GIF 90×32*, import dans Govee Home DIY et clic sur *Synchroniser Profil & Scènes Govee*, pilotez vos animations matricielles, textes défilants et motifs `.gif` en scénario via **`Lancer une Scène DIY`** (`diy_select`), ou diffusez une animation 15 zones 100 % locale sans Cloud via **`Ambiance / Fresque Panoramique`** (`preset_select` → `custom_<id>` ou `rt_matrix_rain`).
+- **Fresques panoramiques multi-rideaux** : les commandes ci-dessous étendent automatiquement les palettes de gauche à droite sur les 1 à 3 panneaux assemblés (`panorama_span`).
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario sur Rideaux Matriciels (`H70B*`) |
+| :--- | :--- | :--- | :--- |
+| **Nombre de rideaux associés** | `spliced_count_info` | `info / numeric` | Nombre de panneaux rideaux assemblés dans la fresque (`1`, `2` ou `3`). |
+| **Topologie Matrice / Rideaux** | `spliced_matrix_size` | `info / string` | Résolution matricielle totale active (ex. `90x32 (2880 LEDs - 3x Curtain Pro)` ou `30x32 (960 LEDs - 1x Curtain Pro)`). |
+| **Palette segments RGBIC** | `segment_colors` | `info / string` | Liste des couleurs HEX appliquées sur les colonnes/zones de la fresque. |
+| **Appliquer Palette RGBIC / Panorama 3x** | `segment_gradient_apply` | `action / message` | Étend un dégradé panoramique en local `ptReal` sur les 1 à 3 rideaux : `#title#` = mode (`interpolate`, `mirror` ou `blocks`), `#message#` = couleurs HEX séparées par virgule (ex. `#06b6d4,#a855f7,#ec4899`). |
+
+#### Profil B - Rubans RGBIC (`strip_rgbic`), Néons (`neon_rope`), Barres Murales (`wall_glide`), Lampadaires (`floor_lamp`), Extérieurs (`outdoor`) & Rétroéclairages TV (`tv_dreamview`)
+
+Sur les rubans adressables (`H619A`, `H619C`, `H618A`, `H61E1`), néons (`H61A0`, `H61D5`), panneaux muraux (`H6061`, `H6062`, `H6065`), lampadaires (`H6072`, `H6076`, `H6079`), guirlandes extérieures (`H705A`, `H706A`, `H7020`) et kits TV/HDMI (`H6199`, `H605B`, `H6099`, `H6602`) :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :--- | :--- |
+| **Topologie Matrice / Rideaux** | `spliced_matrix_size` | `info / string` | Topologie linéaire de l'appareil (ex. `15 segments RGBIC (150 LEDs)` ou `10 segments RGBIC (180 LEDs)`). |
+| **Palette segments RGBIC** | `segment_colors` | `info / string` | Palette HEX courante appliquée aux 10 à 15 segments adressables. |
+| **Appliquer Palette RGBIC / Panorama 3x** | `segment_gradient_apply` | `action / message` | Colorie les 10 à 15 segments RGBIC (`ptReal` local / `segmentedColorRgb`) : `#title#` = `interpolate` (dégradé fondu), `mirror` (symétrique) ou `blocks` (blocs francs) ; `#message#` = couleurs `#RRGGBB` séparées par virgule. |
+| **Mode Dégradé RGBIC** | `gradient_mode` | `info / binary` | `1` = mode dégradé fluide matériel actif, `0` = segments distincts (capacité OpenAPI v2 `gradientToggle` selon modèle). |
+| **Basculer Mode Dégradé RGBIC** | `gradient_toggle` | `action / other` | Inverse l'état du mode dégradé matériel (`gradientToggle` via OpenAPI v2). |
+| **État DreamView / Sync** | `dreamview_state` | `info / binary` | **Spécifique `tv_dreamview` (`H6199`, `H605B`, `H6099`, `H6602`)** : `1` = capture vidéo caméra Envisual / HDMI Sync Box active, `0` = désactivée. |
+| **Activer DreamView** | `dreamview_on` | `action / other` | **Spécifique `tv_dreamview`** : active la synchronisation vidéo temps réel avec l'écran TV / moniteur (`dreamViewToggle = 1` via OpenAPI v2). |
+| **Arrêter DreamView** | `dreamview_off` | `action / other` | **Spécifique `tv_dreamview`** : arrête la synchronisation vidéo DreamView (`dreamViewToggle = 0`) pour revenir à un éclairage d'ambiance fixe ou scène. |
 
 ---
 

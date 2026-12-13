@@ -108,6 +108,89 @@ Pour dialoguer en local sur le port `80` (`AES-CBC + HMAC-SHA256`) ou `443` (`TL
 
 ---
 
+## Commandes Utilisables dans les Scénarios (par Type d'Équipement)
+
+Toutes les commandes des appareils **Siemens / BSH Home Connect Local** s'appellent dans les scénarios Jeedom sous la forme `#[Objet][Équipement][Nom de la commande]#` :
+- **Commandes `info`** (`info / binary`, `info / numeric`, `info / string`) : utilisables comme **déclencheurs** (ex. fin de préparation, réservoir d'eau vide) ou dans les conditions **`SI` / `TANT QUE`**.
+- **Commandes `action`** : utilisables dans les blocs **`ACTION`** (`action / other` sans paramètre, `action / slider` via `#slider#`, `action / select` via `#select#`).
+
+### 1. Commandes Communes à Tous les Appareils BSH Home Connect Local
+
+Ces commandes sont créées sur l'ensemble des équipements du plugin (machines à café **Siemens EQ900 / EQ**, lave-vaisselle, fours, lave-linge, sèche-linge, réfrigérateurs et hottes) :
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Etat** | `power_state` | `info / binary` | `1` = appareil allumé, `0` = en veille ou éteint (`BSH.Common.Setting.PowerState`). |
+| **On** / **Off** / **Basculer Alimentation** | `on` / `off` / `power_toggle` | `action / other` | Allume l'appareil (`On`, lance le préchauffage et le rinçage initial sur machine à café), le met en veille (`Standby`) ou bascule son état. |
+| **Rafraîchir** | `refresh` | `action / other` | Force la synchronisation immédiate de tous les états via le démon WebSocket local. |
+| **Connecté en local** | `connected` | `info / binary` | `1` = liaison WebSocket locale chiffrée (`AES-CBC` port `80` ou `TLS-PSK` port `443`) établie, `0` = déconnecté. |
+| **Statut fonctionnement** | `operation_state` | `info / string` | État opérationnel traduit en français : `Prêt`, `En cours`, `En veille`, `En pause`, `Terminé`, `Action requise`, `Erreur`... |
+| **Statut brut BSH** | `operation_state_raw` | `info / string` | Valeur technique Home Connect (`Ready`, `Run`, `Inactive`, `Pause`, `Finished`, `ActionRequired`, `Aborting`). |
+| **Porte** | `door_state` | `info / string` | État de la porte de façade ou de service (`Fermée`, `Ouverte`, `Verrouillée`). |
+| **Démarrage distant actif** / **Contrôle distant actif** | `remote_start_allowed` / `remote_control_active` | `info / binary` | `1` lorsque l'appareil autorise le lancement de programme à distance (`RemoteStartAllowed`). |
+| **Programme actif** / **Programme sélectionné** | `active_program` / `selected_program` | `info / string` | Libellé de la boisson ou du cycle actuellement en cours d'exécution (`active_program`) ou présélectionné (`selected_program`). |
+| **Progression** | `program_progress` | `info / numeric` | Avancement du cycle ou de l'extraction en cours (`0` à `100 %`). |
+| **Temps restant** / **Temps restant (s)** | `remaining_time_formatted` / `remaining_time` | `info / string` & `info / numeric` | Durée restante formatée (`mm:ss` ou `XhYY`) et valeur brute en secondes (`s`). |
+| **Lancer la préparation** | `start_selected` | `action / other` | Démarre la boisson ou le programme actuellement sélectionné en lui transmettant les options Barista courantes. |
+| **Stop / Annuler** | `stop_program` | `action / other` | Interrompt immédiatement la préparation ou le programme en cours (`abort_program`). |
+| **Pause** / **Reprendre** | `pause_program` / `resume_program` | `action / other` | Met en pause ou relance le cycle sur les appareils supportant la mise en pause. |
+
+### 2. Machine à Café Expresso Broyeur Siemens EQ900 / Série EQ (`CoffeeMaker`)
+
+Lorsque l'équipement est typé **`CoffeeMaker`** (ex. **Siemens EQ900 `TQ903` / `TQ905` / `TQ907`**, **EQ700**, **EQ.9**), le plugin crée l'ensemble des réglages Barista, des capteurs d'entretien et des boissons :
+
+#### Réglages Barista (`baristaMode` & `DualBean`)
+
+> **Astuce Scénario :** Réglez d'abord vos paramètres Barista (`bean_amount_set`, `fill_quantity_set`, `coffee_temperature_set`, `bean_container_set`, `flow_rate_set`), puis appelez la commande `Boisson : <Recette>` souhaitée : le plugin embarque automatiquement toutes ces options dans l'ordre de percolation local !
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Intensité café** / **Régler Intensité café** | `bean_amount` / `bean_amount_set` | `info / string` & `action / select` | Force du café (`#select#` : `VeryMild` = *Très doux (1 grain)*, `Mild` = *Doux (2 grains)*, `Normal` = *Normal (3 grains)*, `Strong` = *Fort (4 grains)*, `VeryStrong` = *Très fort (5 grains)*, `DoubleShot`, `DoubleShotPlus` = *DoubleShot+*, `DoubleShotPlusPlus` = *DoubleShot++*, `TripleShot`). |
+| **Volume boisson** / **Régler Volume (ml)** | `fill_quantity` / `fill_quantity_set` | `info / numeric` & `action / slider` | Quantité en tasse au millilitre près (`#slider#` de `20` à `500 ml`). |
+| **Volume +10 ml** / **Volume -10 ml** | `fill_quantity_up` / `fill_quantity_down` | `action / other` | Incrémente ou décrémente le volume cible par pas de `10 ml`. |
+| **Température café** / **Régler Température café** | `coffee_temperature` / `coffee_temperature_set` | `info / string` & `action / select` | Température d'infusion (`#select#` : `88C` = *88 °C (Douce)*, `90C` = *90 °C (Normale)*, `92C` = *92 °C (Optimale)*, `94C` = *94 °C (Élevée)*, `95C` = *95 °C (Très élevée)*, `96C` = *96 °C (Max Barista)*, ou `Normal` / `High` / `VeryHigh` sur séries EQ antérieures). |
+| **Bac à grains actif** / **Choisir Bac à grains** | `bean_container` / `bean_container_set` | `info / string` & `action / select` | Choix du moulin sur modèles *DualBean* (`#select#` : `BeanContainer1` = *Bac à grains 1 (Gauche)*, `BeanContainer2` = *Bac à grains 2 (Droite)*). |
+| **Profil Arôme (FlowRate)** / **Choisir Profil Arôme** | `flow_rate` / `flow_rate_set` | `info / string` & `action / select` | Vitesse de percolation Barista (`#select#` : `Normal` = *Arôme Standard*, `Intense` = *Arôme Intense*, `IntensePlus` = *Arôme Intense+*). |
+| **Proportion de lait** / **Régler Proportion de lait** | `milk_ratio` / `milk_ratio_set` | `info / numeric` & `action / slider` | Ratio de lait pour les boissons lactées compatibles (`#slider#` de `0` à `100 %`). |
+| **Mode 2 Tasses** / **Basculer 2 Tasses** | `multiple_beverages` / `multiple_beverages_toggle` | `info / binary` & `action / other` | Active (`1`) ou désactive (`0`) la distribution simultanée de deux tasses. |
+| **Etat Chauffe-tasses** / **Chauffe-tasses** *(+ On / Off)* | `cup_warmer` / `cup_warmer_toggle`, `cup_warmer_on`, `cup_warmer_off` | `info / binary` & `action / other` | État et pilotage du plateau chauffe-tasses supérieur (`CupWarmer`). |
+
+#### Préparation de Boissons, Favoris XML & Programmes de Rinçage / Entretien
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Sélectionner Boisson** | `program_select` | `action / select` | Présélectionne une boisson sur l'écran tactile de la machine sans lancer immédiatement l'écoulement (`#select#` = clé BSH du programme). |
+| **Boisson : Espresso / Espresso Macchiato / Double Espresso (Doppio) / Ristretto** | `prog_Espresso`, `prog_EspressoMacchiato`, `prog_EspressoDoppio`, `prog_Ristretto` | `action / other` | Lance directement l'extraction d'un expresso court, macchiato, double ou ristretto avec les réglages Barista actifs. |
+| **Boisson : Caffè Crema / Americano / Verlängerter (Allongé) / Cafetière (Pot)** | `prog_Coffee`, `prog_Americano`, `prog_Verlaengerter`, `prog_KaffeeKanne` | `action / other` | Lance directement un café long, un Americano, un allongé ou un pot complet. |
+| **Boisson : Cappuccino / Latte Macchiato / Café au lait / Flat White / Cortado / Wiener Melange** | `prog_Cappuccino`, `prog_LatteMacchiato`, `prog_CaffeLatte`, `prog_FlatWhite`, `prog_Cortado`, `prog_WienerMelange` | `action / other` | Prépare immédiatement la spécialité lactée choisie (*Specialty & CoffeeWorld*). |
+| **Boisson : Mousse de lait / Lait chaud / Eau chaude** | `prog_MilkFroth`, `prog_WarmMilk`, `prog_HotWater` | `action / other` | Délivre de la mousse de lait, un verre de lait chaud ou de l'eau chaude pour le thé. |
+| **Boisson : Rinçage rapide** / **Boisson : Nettoyage système lait** | `prog_Rinse` / `prog_MilkSystemClean` | `action / other` | Déclenche un cycle de rinçage des buses café ou de nettoyage vapeur du circuit à lait. |
+| **Boisson : `<Spécialité ou Favori XML>`** | `prog_<Identifiant>` | `action / other` | Toute recette *CoffeeWorld* ou boisson personnalisée additionnelle découverte dans le profil XML/JSON de votre machine est automatiquement exposée sous forme de commande `prog_<Nom>`. |
+
+#### Capteurs d'Alertes Réservoirs & Entretien Préventif
+
+| Commande Jeedom (Scénario) | Identifiant (`logicalId`) | Type / Sous-type | Usage en scénario, valeurs & paramètres |
+| :--- | :--- | :---: | :--- |
+| **Alerte Réservoir d'eau vide** | `water_tank_empty` | `info / binary` | `1` = réservoir d'eau à remplir, `0` = niveau OK. |
+| **Alerte Bac à marc / égouttoir plein** | `drip_tray_full` | `info / binary` | `1` = bac à marc ou bac d'égouttage plein à vider, `0` = OK. |
+| **Alerte Bac à grains vide** | `bean_container_empty` | `info / binary` | `1` = bac à grains actif vide, `0` = grains présents. |
+| **Alerte Réservoir à lait** | `milk_container_empty` | `info / binary` | `1` = réservoir à lait vide ou absent, `0` = OK. |
+| **Alerte Détartrage requis** / **Alerte Nettoyage requis** | `descaling_needed` / `cleaning_needed` | `info / binary` | `1` lorsqu'un cycle de détartrage ou de nettoyage (*calc'nClean*) est demandé par la machine. |
+| **Message d'alerte synthèse** | `alert_message` | `info / string` | Résumé textuel en français de toutes les alertes actives (vide ou `Aucune` lorsque tout est nominal). |
+
+### 3. Autres Appareils Électroménagers BSH Home Connect (`Dishwasher`, `Oven`, `Washer`, `Dryer`...)
+
+Pour les gros électroménagers Siemens / Bosch / Neff / Gaggenau connectés en local, les **commandes communes de la section 1** (`power_state`, `on`, `off`, `operation_state`, `door_state`, `remote_start_allowed`, `active_program`, `program_progress`, `remaining_time_formatted`, `start_selected`, `stop_program`) sont complétées automatiquement par les programmes propres au type d'appareil (enrichis par son descripteur XML local) :
+
+| Type d'appareil (`applianceType`) | Commande de sélection (`action / select`) | Commandes de lancement direct (`action / other`) |
+| :--- | :--- | :--- |
+| **Lave-vaisselle (`Dishwasher`)** | **Sélectionner Programme** (`program_select`) | `prog_Eco50` (*Programme : Eco 50°C*), `prog_Auto2` (*Auto 45-65°C*), `prog_Intensiv70` (*Intensif 70°C*), `prog_Kurz60` (*Express 60°C*), `prog_Glas40` (*Verres 40°C*), `prog_Silent50` (*Silence 50°C*), `prog_MachineCare` (*Entretien Machine*), `prog_PreRinse` (*Prélavage*). |
+| **Four (`Oven`)** | **Sélectionner Programme** (`program_select`) | `prog_HotAir` (*Programme : Chaleur tournante 4D*), `prog_TopBottomHeating` (*Convection naturelle*), `prog_HotAirEco` (*Chaleur tournante Eco*), `prog_PizzaSetting` (*Position Pizza*), `prog_HotAirGrilling` (*Gril air pulsé*), `prog_PreHeating` (*Préchauffage rapide*). |
+| **Lave-linge (`Washer` / `WasherDryer`)** | **Sélectionner Programme** (`program_select`) | `prog_Cotton` (*Programme : Coton*), `prog_CottonEco` (*Eco 40-60*), `prog_EasyCare` (*Synthétiques*), `prog_Mix` (*Mix rapide*), `prog_DelicatesSilk` (*Délicat / Soie*), `prog_Wool` (*Laine*). |
+| **Sèche-linge (`Dryer`)** | **Sélectionner Programme** (`program_select`) | `prog_Cotton` (*Programme : Coton*), `prog_Synthetic` (*Synthétiques*), `prog_Mix` (*Mix*), `prog_TimeCold` (*Minuterie air froid*), `prog_TimeWarm` (*Minuterie air chaud*). |
+
+---
+
 ## 💡 Idées de Scénarios & Synergies avec l'Écosystème `alt-erre`
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :
