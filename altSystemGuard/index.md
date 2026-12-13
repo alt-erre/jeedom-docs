@@ -2,7 +2,7 @@
 
 **Nom commercial Market :** **Alt Audit Ressources, Disque & Santé Plugins**  
 **Identifiant technique :** `altSystemGuard`  
-**Version actuelle :** `0.1.0-beta.23`  
+**Version actuelle :** `0.1.0-beta.25`  
 **Auteur :** Aurélien Léovant (`alt-erre`)  
 **Catégorie :** Supervision (`monitoring`)  
 **Compatibilité :** Jeedom v4.0+ (Jeedom Luna, Atlas, Smart, Mini+, Raspberry Pi, Docker, VM & DIY)
@@ -13,6 +13,22 @@
 - **Audit des 4 vecteurs d'écriture disque/flash et d'usure matérielle eMMC** : isolation des 4 canaux réels d'écriture sur tout support (Flash eMMC, Carte MicroSD, SSD NVMe, Disque SSD, VM Proxmox : I/O démons, logs, insertions SQL `history`, données `data/`) et lecture directe des registres matériels JEDEC 5.0/5.1 de fin de vie (`life_time`, `pre_eol_info`) sur les puces eMMC.
 - **Détection proactive d'anomalies critiques** : identification immédiate des logs oubliés en niveau `DEBUG`, des fuites de mémoire vive et des commandes textuelles historisées saturant MariaDB.
 - **Remédiation corrective en 1 clic** : boutons d'action immédiate pour repasser les logs en mode `Défaut`, purger les journaux excessifs ou désactiver les historisations polluantes sans ouvrir la configuration avancée.
+
+---
+
+### 📸 Aperçu de l'Interface & des Fonctionnalités Clés
+
+![Cockpit Plein Écran Temps Réel 100 % RAM](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altSystemGuard/assets/altSystemGuard_market_01_cockpit_global.png)
+*Cockpit global dédié (`Accueil -> Alt Audit Ressources, Disque & Santé Plugins`) : 5 cartes KPI temps réel, 4 barres empilées de décomposition à 100 % (CPU, RAM PSS, Écritures Flash/Disque 24h, Stockage racine), diagnostic du score de santé et podiums Top 5 par plugin.*
+
+![Bandeau 5 KPI Temps Réel & Podiums Top 5 Consommateurs](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altSystemGuard/assets/altSystemGuard_market_02_bandeau_kpi_podiums.png)
+*Zoom sur le bandeau supérieur 5 KPI (Score `/100`, débit et usure matérielle JEDEC eMMC, RAM & cache `tmpfs`, charge CPU & température SoC, MariaDB & Apache) et les 4 classements Top 5 consommateurs.*
+
+![Widget Dashboard Dark Glass - Jauges Matérielles & Top Écritures Disque / eMMC](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altSystemGuard/assets/altSystemGuard_market_03_widget_box_top_emmc.png)
+*Widget Dashboard « Dark Glass » (Onglets `Box & eMMC` et `Top eMMC`) : jauges matérielles temps réel, santé JEDEC eMMC et classement 24h par vecteur d'écriture (I/O démon, logs, SQL `history`) avec épinglage d'équipement dédié en 1 clic.*
+
+![Widget Dashboard Dark Glass - Profilage RAM PSS & Remédiation en 1 Clic](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altSystemGuard/assets/altSystemGuard_market_04_widget_ram_alertes_1clic.png)
+*Widget Dashboard « Dark Glass » (Onglets `Top RAM/CPU` et `Alertes`) : empreinte mémoire réelle PSS sans double comptage, cumul CPU 24h et remédiation directe en 1 clic depuis le Dashboard.*
 
 ---
 
