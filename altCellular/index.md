@@ -25,6 +25,16 @@
 
 ---
 
+## Aperçu des Widgets (Dashboard Dark Glass)
+
+![Vue d'ensemble des widgets Alt Téléphonie, MMS & Portail GSM : Contact 4G, Appel Vocal TTS et Envoi MMS](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altCellular/assets/altCellular_market_01_widgets_overview.png)
+
+| Vue Principale Contact 4G | Tiroir Appel Vocal TTS & DTMF | Tiroir Envoi de Photos MMS |
+| :---: | :---: | :---: |
+| ![Widget principal Contact 4G Alt Téléphonie, MMS & Portail GSM](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altCellular/assets/altCellular_widget_01_contact.png) | ![Widget appel vocal TTS Alt Téléphonie, MMS & Portail GSM](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altCellular/assets/altCellular_widget_02_tts.png) | ![Widget envoi MMS photo Alt Téléphonie, MMS & Portail GSM](https://raw.githubusercontent.com/alt-erre/jeedom-docs/main/altCellular/assets/altCellular_widget_03_mms.png) |
+
+---
+
 ## Prérequis, Compatibilités & Matériels Testés
 
 - **Plateforme Jeedom de référence :** Développé et testé en conditions réelles sur une box officielle **Jeedom Luna 4G LoRaWAN** (équipée du modem cellulaire interne **Quectel EC25 / EG25-G**). Compatible avec **Jeedom ≥ 4.2** sur Jeedom Luna 4G ou toute box Jeedom (Atlas, Smart, Raspberry Pi, VM/machine physique Debian 11 / 12) équipée d'un modem 4G/GSM USB compatible commandes AT.
