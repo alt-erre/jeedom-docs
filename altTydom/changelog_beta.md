@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.2.0-beta.9] - 2026-12-13
+
+- **Lisibilité de la vue Liste des équipements** : correction d'une superposition d'étiquettes sur les équipements associés à un widget combiné en mode d'affichage Liste.
+- **Identification du profil matériel des modules** : affichage automatique du profil technique et du protocole radio (`X3D` / `Zigbee`, variateur vs micromodule Marche/Arrêt, menuiserie DVI K-Line / Bel'M, thermostat Chaudière/PAC vs Fil Pilote, DFR Tyxal+, sonde extérieure...) dans la liste des équipements, complété par un champ mémo optionnel pour noter la référence exacte d'un module.
 
 ## [0.2.0-beta.8] - 2026-12-13
 
