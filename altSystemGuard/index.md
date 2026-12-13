@@ -65,6 +65,13 @@ Contrairement aux outils de supervision Linux classiques qui n'affichent que la 
    - Détection des fichiers de logs volumineux, des dépassements de budget d'écriture eMMC et des surconsommations RAM/CPU.
    - **Boutons de remédiation directe** dans l'interface et sur le widget : *Repasser le log en Défaut*, *Vider les logs*, *Couper l'historisation texte*, *Relancer le démon* et *Corriger toutes les anomalies*.
 
+### ⏱️ Temps d'Acquisition & Pertinence des Mesures (Cycle de 24h)
+
+Le plugin combine deux familles d'indicateurs dont la temporalité diffère :
+- **Données immédiatement pertinentes dès la 1re minute** : dès le démarrage du démon (~30 à 60 secondes), l'empreinte mémoire vive réelle (**RAM PSS** et cache `tmpfs`), la charge CPU instantanée, la température SoC, l'occupation disque (`venv`, `node_modules`, `data/`, logs, taille SQL MariaDB), l'état d'usure matériel **JEDEC eMMC**, le volume d'historique SQL déjà présent sur les 24 dernières heures ainsi que la **détection des anomalies de configuration** (logs laissés en `DEBUG`, commandes `info / string` historisées, démons inactifs) sont exacts et exploitables sans attente.
+- **Données cumulatives nécessitant quelques heures à 24h de recul** : les compteurs d'écritures disque/eMMC par plugin et par service système (I/O direct des démons, croissance et rotation des journaux plugins / Core / `/var/log`, fichiers `data/`, pages Swap `pswpout`, activité InnoDB MariaDB), le temps CPU cumulé (`s / 24h`), les callbacks HTTP vers Apache et la **projection annuelle d'usure (`Go / an`)** reposent sur une **mesure différentielle continue** sur la journée en cours (`00h00 -> 23h59`).
+- **Recommandation après installation (ou après minuit / RAZ 24h)** : il est tout à fait normal que certains compteurs d'écriture démarrent près de `0 Mo` juste après l'installation, après la remise à zéro quotidienne de minuit ou après un clic sur **RAZ 24h**. Laissez tourner le démon pendant **quelques heures - idéalement sur un cycle complet de 24 heures** englobant l'activité de journée, les tâches planifiées (`jeeCron`), la rotation des logs et la sauvegarde nocturne Jeedom - pour obtenir une répartition et des podiums pleinement représentatifs de votre installation.
+
 ---
 
 ## 2. Architecture Hybride d'Équipements & Widgets « Dark Glass »
