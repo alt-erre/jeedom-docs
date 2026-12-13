@@ -185,18 +185,19 @@ Le plugin propose **deux types d'équipements complémentaires** distingués par
 
 Grâce à son intégration native dans Jeedom, le plugin s'associe harmonieusement avec les autres solutions de l'écosystème `alt-erre` pour enrichir votre quotidien :
 
-### 1. Alerte Surchauffe / Usure Critique eMMC & Relais SMS d'Urgence
-- **Déclencheur** : Détection d'un seuil critique d'écriture flash, de température ou d'espace disque.
-- **Action & Synergie** : Envoi d'un SMS prioritaire hors Internet à l'administrateur si le disque flash ou la mémoire sature.
+### 1. Protection Thermique de la Baie Domotique & Relais SMS d'Urgence
+- **Déclencheur** : Détection d'une hausse de température du processeur (`Température SoC`) en été ou d'un seuil critique d'espace disque / d'écriture flash.
+- **Action & Synergie** : Activation automatique d'une prise de ventilation de l'armoire technique pour refroidir la box et envoi d'un SMS prioritaire hors Internet à l'administrateur.
 - **Plugins complémentaires associés** :
-  - [Alt Téléphonie, MMS & Portail GSM](https://alt-erre.github.io/jeedom-docs/altCellular/) : canal SMS d'urgence autonome.
-  - [Alt Éclairage & Ambiance (Philips Hue)](https://alt-erre.github.io/jeedom-docs/altHue/) : voyant rouge d'incident matériel.
+  - [Alt Habitat & Domotique (Delta Dore Tydom)](https://alt-erre.github.io/jeedom-docs/altTydom/) : pilotage local d'une prise ou d'un module de ventilation de la baie technique.
+  - [Alt Téléphonie, MMS & Portail GSM](https://alt-erre.github.io/jeedom-docs/altCellular/) : canal SMS d'urgence autonome hors connexion Internet.
+  - [Alt Éclairage & Ambiance (Philips Hue)](https://alt-erre.github.io/jeedom-docs/altHue/) : signal lumineux discret d'alerte matérielle.
 
-### 2. Redémarrage Automatique (Watchdog) des Démons Défaillants
-- **Déclencheur** : Démon muet sur son socket ou absence de battement de cœur.
-- **Action & Synergie** : Détection d'un démon muet sur son socket dédié et relance automatique sans redémarrer la box Jeedom.
+### 2. Vérification de Sobriété & Continuité de Service 24h/24
+- **Déclencheur** : Audit comparatif des ressources ou surveillance proactive d'un service tiers lourd installé sur la box.
+- **Action & Synergie** : Mesure objective en temps réel de l'empreinte ultra-sobre (`< 15 à 35 Mo` de RAM, zéro usure eMMC inutile grâce au cache `tmpfs`) des démons locaux optimisés, et auto-remédiation des plugins tiers gourmands (retour automatique d'un log `DEBUG` oublié en `Défaut` en fin de soirée).
 - **Plugins complémentaires associés** :
-  - [Alt Multiroom Audio (Sonos)](https://alt-erre.github.io/jeedom-docs/altSonos/), [Alt Éclairage & Ambiance (Philips Hue)](https://alt-erre.github.io/jeedom-docs/altHue/), [Alt Habitat & Domotique (Delta Dore Tydom)](https://alt-erre.github.io/jeedom-docs/altTydom/) : surveillance des démons locaux.
+  - [Alt Habitat & Domotique (Delta Dore Tydom)](https://alt-erre.github.io/jeedom-docs/altTydom/), [Alt Multiroom Audio (Sonos)](https://alt-erre.github.io/jeedom-docs/altSonos/), [Alt Éclairage & Ambiance (Philips Hue)](https://alt-erre.github.io/jeedom-docs/altHue/) : architecture locale haute disponibilité à empreinte minimale sur Jeedom Luna.
 
 ### 3. Tableau de Bord NOC de Santé Matérielle sur Écran TV
 - **Déclencheur** : Affichage de supervision sur écran mural ou téléviseur.
