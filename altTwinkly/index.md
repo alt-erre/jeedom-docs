@@ -2,7 +2,7 @@
 
 **Auteur :** Aurélien Léovant (`alt-erre`)  
 **Licence :** Propriétaire - Tous droits réservés  
-**Catégorie :** Lumière / Éclairages Connectés & Effets LED  
+**Catégorie :** Objets connectés (`devicecommunication`) / Éclairages & Effets LED  
 
 ---
 
@@ -116,7 +116,7 @@ En cliquant sur l'icône **Horloge** en haut à droite du widget, le **Tiroir Ex
 ## Installation & Mise en Route en 3 Étapes
 
 1. Activez le plugin **Alt Éclairages & Effets LED (Twinkly)** dans Jeedom *(et lancez l'installation des dépendances si vous souhaitez utiliser le démon Temps Réel & Streaming UDP)*.
-2. Rendez-vous dans **Plugins → Lumière → Alt Éclairages & Effets LED (Twinkly)** et cliquez sur **`Scanner le réseau Twinkly`** :
+2. Rendez-vous dans **Plugins → Objets connectés → Alt Éclairages & Effets LED (Twinkly)** et cliquez sur **`Scanner le réseau Twinkly`** :
    - Le plugin diffuse un paquet Broadcast UDP (`\x01discover`) sur le port `5555`, détecte automatiquement tous vos contrôleurs Twinkly et crée les équipements Jeedom avec leur nom, IP, MAC, UUID, modèle, famille, profil LED et nombre de LEDs.
 3. Ouvrez un équipement si besoin et cliquez sur **`Synchroniser Profil & Animations (Movies)`** pour importer ses animations enregistrées, sa playlist matérielle, sa cartographie spatiale 2D/3D et ses drivers Twinkly Music.
 

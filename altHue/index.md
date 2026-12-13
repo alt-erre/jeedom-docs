@@ -1,7 +1,7 @@
 # Alt Éclairage & Ambiance (Philips Hue) (`altHue`) - Plugin Jeedom 100 % Local
 
 **Auteur :** Aurélien Léovant (`alt-erre`)  
-**Catégorie :** Lumière (`light`)  
+**Catégorie :** Objets connectés (`devicecommunication`)  
 **Protocole :** API Locale HTTPS **CLIP v2** + Flux d'événements temps réel **Server-Sent Events (`SSE /eventstream/clip/v2`)** + API Locale **Hue Play HDMI Sync Box (`/api/v1`)**  
 **Version :** `0.1.0-beta.19`  
 **Compatibilité :** Jeedom v4.0+ (Smart, Atlas, Luna, RPi, Docker, VM Debian 11/12)

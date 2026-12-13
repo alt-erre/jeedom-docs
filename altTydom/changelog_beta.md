@@ -5,6 +5,11 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+
+## [0.2.0-beta.8] - 2026-12-13
+
+- **Documentation complète des commandes de scénarios par type d'équipement** : ajout dans la documentation en ligne d'un guide détaillé de toutes les commandes d'information (déclencheurs / conditions) et d'action utilisables dans les scénarios Jeedom pour chaque famille d'équipement Delta Dore (volets/BSO, ouvrants, éclairages, chauffage, alarme Tyxal+, compteurs d'énergie, scénarios Tydom et widgets combinés).
+- **Fiche pratique « Utilisation » sur le Jeedom Market** : ajout du récapitulatif factuel des matériels testés, prérequis réseau et conseils de mise en route directement sur la page Market du plugin.
 ## [0.2.0-beta.7] - 2026-12-10
 
 - **Correctif final fraîcheur température (plugin officiel Thermostat)** : propage désormais également la mise à jour vers les écouteurs Jeedom et la date de valeur lors du rafraîchissement léger toutes les 45 minutes, même lorsque la température n'a pas varié d'un dixième de degré.

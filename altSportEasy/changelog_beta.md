@@ -1,32 +1,14 @@
 # Changelog Beta - Alt Vie Sportive (SportEasy) (`altSportEasy`)
 
-Ce document résume les fonctionnalités en cours d'ajout et les correctifs publiés sur le **canal Beta** du plugin.
+Ce document résume les fonctionnalités et améliorations publiées sur le **canal Beta** du plugin.
 Pour les versions majeures du canal Stable, consultez le [Changelog Stable](https://alt-erre.github.io/jeedom-docs/altSportEasy/changelog).
 
 ---
 
-## [0.1.0-beta.5] - 2026-12-13
+## [0.2.0-beta.1] - 2026-12-13 (Première version Beta publique)
 
-- Amélioration de la compatibilité lors des migrations Debian 12 / 13 (recréation automatique de l'environnement Python si obsolète ou cassé lors de la réinstallation des dépendances).
-
-## [0.1.0-beta.4] - 2026-12-05
-
-- Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
-
-## [0.1.0-beta.3] - 2026-11-14
-
-- Correction de la récupération et de l'affichage de l'horaire de rendez-vous (`RDV`) sur les entraînements, matchs et tournois dans le widget et le Kiosk TV.
-- Amélioration de l'affichage des dates et plages horaires dans le bandeau d'indicateurs et le planning.
-
-## [0.1.0-beta.2] - 2026-11-08
-
-- Amélioration de la lisibilité et des contrastes du thème clair (Blanc / Light Glass) sur les widgets.
-
-## [0.1.0-beta.1] - 2026-11-07
-
-- Première version Beta.
-- Connexion Hybride.
-- Suivi complet du planning sportif familial.
-- Convocations interactives & Discussions du coach.
-- Widgets Dark Glass v1.4 & Compatibilité Kiosk TV 10-Foot.
-- Renforcement de la sécurité et mise en conformité pour le Jeedom Market.
+- **Suivi complet des entraînements, matchs, tournois et convocations SportEasy** : architecture légère sans démon résident (**0 Mo de RAM permanente** et pause nocturne automatique préservant la box Jeedom).
+- **Double mode de connexion au choix** : liaison complète via **Compte SportEasy** (Parent, Joueur ou Coach avec découverte automatique de tous les enfants et équipes rattachés) ou suivi en lecture seule via un simple lien **Calendrier iCal (`.ics` / `webcal://`)**.
+- **Gestion interactive des convocations & Alertes d'annulation** : compteurs d'événements du jour et du lendemain (horaire de début, heure de rendez-vous, stade/gymnase, adversaire), détection des séances annulées de dernière minute et réponse *Présent* / *Absent* en 1 clic depuis le widget ou un scénario.
+- **Derniers scores, résultats & Messages du coach** : remontée automatique du dernier score de l'équipe (*Victoire*, *Match nul*, *Défaite*) et des communications de l'entraîneur.
+- **Widgets Vie Sportive (9 thèmes) & Compatibilité Kiosk TV** : tuiles « Dark Glass » / « Light Glass » haute lisibilité et affichage familial sur *Alt Dashboard & Kiosk TV*.
