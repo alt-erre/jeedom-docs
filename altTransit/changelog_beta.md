@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.8] - 2026-12-13
+
+- Amélioration de la compatibilité lors des migrations Debian 12 / 13 (recréation automatique de l'environnement Python si obsolète ou cassé lors de la réinstallation des dépendances).
+
 ## [0.1.0-beta.7] - 2026-12-05
 
 - Correction d'un avertissement PHP lors de l'affichage des widgets sur certaines versions de Jeedom et amélioration de la détection de la couleur de catégorie de la barre de titre.
