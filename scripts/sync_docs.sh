@@ -25,6 +25,7 @@ PLUGINS=(
   "altHue"
   "altIos"
   "altJvcProjector"
+  "altNetgear"
   "altNetGuard"
   "altNuki"
   "altPlaystation"
@@ -75,7 +76,7 @@ readme_path = sys.argv[3]
 plugins = [
     "altAirCast", "altAirMedia", "altArlo", "altBambuLab", "altCambridgeAudio", "altCellular",
     "altDenon", "altEducartable", "altGovee", "altHue", "altIos", "altJvcProjector",
-    "altNetGuard", "altNuki", "altPlaystation", "altPronote", "altRoborock",
+    "altNetgear", "altNetGuard", "altNuki", "altPlaystation", "altPronote", "altRoborock",
     "altSamsungTv", "altSiemens", "altSocial", "altSonos", "altSportEasy", "altSwitch", "altSystemGuard", "altTesla", "altTransit", "altTvDashboard",
     "altTwinkly", "altTydom", "altXbox",
 ]
