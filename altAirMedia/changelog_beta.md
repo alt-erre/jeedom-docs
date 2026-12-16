@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.26] - 2026-12-16
+
+- Optimisation importante de la consommation mémoire du démon, en particulier lorsque plusieurs HomePod sont en lecture simultanée ou en groupe Multiroom (élimination des téléchargements redondants de pochettes, traitement regroupé des mises à jour de lecture et libération périodique de la mémoire).
+
 ## [0.1.0-beta.25] - 2026-12-10
 
 - Filtrage intelligent du panneau Multiroom AirPlay 2 : le menu *« Retirer une enceinte »* n'affiche plus que les enceintes actuellement couplées (masqué si autonome) et *« Ajouter une enceinte »* masque celles déjà dans le groupe.
