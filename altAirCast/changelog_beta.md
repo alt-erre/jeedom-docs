@@ -5,6 +5,10 @@ Pour les versions majeures du canal Stable, consultez le [Changelog Stable](http
 
 ---
 
+## [0.1.0-beta.29] - 2026-12-23
+
+- Amélioration nette de la pertinence et de la rapidité de l'explorateur de bruitages (notamment sur les thèmes rapides en français) grâce au catalogue dédié CC0 Lots of Sounds en source principale, complété par Internet Archive et Wikimedia Commons.
+
 ## [0.1.0-beta.28] - 2026-12-23
 
 - Correction de la pré-écoute et de l'import des bruitages en ligne : remplacement du catalogue SFXMint (désormais bloqué sans clé API) par Internet Archive et Wikimedia Commons (CC0 / Domaine Public, sans clé API), avec compatibilité audio renforcée sur Safari.
